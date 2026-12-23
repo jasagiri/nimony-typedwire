@@ -10,7 +10,7 @@
 {.feature: "untyped".}
 
 import std/streamio
-import shape, wire
+import shape, wire, frames
 
 export shape, wire
 
@@ -37,41 +37,6 @@ func migrates*[Out, In, Old](k: Link[Out, In, Old]): bool = k.viaOld
 func refusal*[Out, In, Old](k: Link[Out, In, Old]): string = k.refusal
   ## Empty when both ends can go on, else why not. `send` and `recv` raise
   ## `BadOperation` then.
-
-proc need(r: var Reader; n: int): bool {.passive, raises.} =
-  ## False when the data ends before its first byte; an end in the middle raises.
-  while r.buffered < n:
-    if fill(r) == 0:
-      if r.buffered == 0: return false
-      raise ProtocolError
-  result = true
-
-proc take(r: var Reader; n: int): string {.raises.} =
-  ## `n` bytes that `need` has seen.
-  if n < 0 or n > r.buffered: raise ProtocolError
-  result = newStringOfCap(n)
-  for i in 0 ..< n: result.add peek(r)[i]
-  consume r, n
-
-proc getFrame(r: var Reader; max: int; dest: var string): bool {.passive, raises.} =
-  if not need(r, 4): return false
-  let head = take(r, 4)
-  var n = 0
-  for i in 0 .. 3: n = n or (ord(head[i]) shl (8 * i))
-  if n > max: raise ProtocolError
-  if n == 0:
-    dest = ""
-  else:
-    if not need(r, n): raise ProtocolError
-    dest = take(r, n)
-  result = true
-
-proc putFrame(w: var Writer; bytes: string) {.passive, raises.} =
-  var head = ""
-  for i in 0 .. 3: head.add char((bytes.len shr (8 * i)) and 0xFF)
-  write w, head
-  write w, bytes
-  flush w
 
 proc shakeShapes(r: var Reader; w: var Writer; mine: string): string {.passive, raises.} =
   putFrame w, Hello & mine

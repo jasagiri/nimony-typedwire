@@ -52,12 +52,25 @@ proc store*[T: SomeUnsignedInt](d: var string; x: T) = putBytes d, uint64(x), si
 proc store*[T: SomeFloat](d: var string; x: T) = putBytes d, bitsOf(x), sizeof(T)
 proc store*[T: enum](d: var string; x: T) = putBytes d, unsignedOf(int64(ord(x))), 4
 
+template isPlain(T: untyped): bool =
+  ## In memory a `seq[T]` of these already is what is sent.
+  defined(littleEndian) and (T is SomeInteger or T is SomeFloat)
+
 proc store*[T](d: var string; x: seq[T]) =
   putBytes d, uint64(x.len), 4
-  for it in x:
-    let before = d.len
-    store(d, it)
-    if d.len == before: d.add '\0'      # so that a length never exceeds the data
+  when isPlain(T):
+    if x.len > 0:
+      let old = d.len
+      let size = x.len * sizeof(T)
+      let p = beginStore(d, old + size, old)
+      if p != nil:                       # else out of memory: `d` is the OOM marker
+        copyMem(p, addr x[0], size)
+        endStore(d)
+  else:
+    for it in x:
+      let before = d.len
+      store(d, it)
+      if d.len == before: d.add '\0'    # so that a length never exceeds the data
 
 proc store*[I, T](d: var string; x: array[I, T]) =
   for it in x: store(d, it)
@@ -121,12 +134,19 @@ proc load*[T](s: var Src; sh: Shape; n: int; x: var seq[T]) {.raises.} =
   inc s.depth
   if s.depth > MaxNesting: fail()
   x = @[]
-  for _ in 0 ..< count:
-    var it = default(T)
-    let before = s.pos
-    load(s, sh, sh.nodes[n].kids[0], it)
-    if s.pos == before: discard getBytes(s, 1)
-    x.add it
+  when isPlain(T):
+    if count > (s.data.len - s.pos) div sizeof(T): fail()
+    if count > 0:
+      x = newSeq[T](count)
+      copyMem(addr x[0], readRawData(s.data, s.pos), count * sizeof(T))
+      s.pos = s.pos + count * sizeof(T)
+  else:
+    for _ in 0 ..< count:
+      var it = default(T)
+      let before = s.pos
+      load(s, sh, sh.nodes[n].kids[0], it)
+      if s.pos == before: discard getBytes(s, 1)
+      x.add it
   dec s.depth
 
 proc load*[I, T](s: var Src; sh: Shape; n: int; x: var array[I, T]) {.raises.} =
