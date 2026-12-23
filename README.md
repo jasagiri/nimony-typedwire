@@ -150,7 +150,7 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 ## 確かめた環境 (2026-12-23)
 
 - Linux x86-64: `nimony c` と `nimony n`
-- macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2 だけ
+- macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2。Linux x86-64 の Iris Xe (intel-compute-runtime 26.44) でも `nimony c` で通る (2026-12-23)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
 
