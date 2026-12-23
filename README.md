@@ -183,6 +183,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - 計算の型の照合は指紋 (FNV-1a、64 ビット) の一致から始める。悪意のある相手を防ぐものではない。
 - big endian の機械では試していない。GPU は最初の 1 台だけを使う。
 - 切れた接続のやり直し・再送・生死の確認は無い。
+- `serveCalls` は、60 秒 (`idleMs`) のあいだに答えを受け取って次の依頼を送り終えない接続を `TimeoutError` で切る。黙った接続がファイル記述子を使い切り、ほかの相手に答えられなくなるため。計算の時間は数えない。つないだままにしたい側は、ときどき `checkClock` を呼ぶ。`openLink` には期限が無いので、使う側が `renew` で付ける。
 - 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 と macOS arm64。
 
 ## 確かめた環境 (2026-12-23)

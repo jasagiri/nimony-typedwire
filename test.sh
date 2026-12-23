@@ -9,7 +9,7 @@ out=$(mktemp -d); trap 'kill $server 2>/dev/null || true; rm -rf "$out"' EXIT; s
 build() { "$nimony" "$mode" --nimcache:"$out/cache" -o:"$out/$1" "$2" > "$out/log" 2>&1 || { cat "$out/log"; exit 1; }; }
 # not `| tail`: the exit code would be the one of `tail`
 run() { "$out/$1" > "$out/log" 2>&1 || { cat "$out/log"; echo "FAILURE: $1"; exit 1; }; tail -n 1 "$out/log"; }
-for t in tformat tcore tversions tslot tlink tcalls tclocks tcollatz tclstruct; do build $t tests/$t.nim; run $t; done
+for t in tformat tcore tversions tslot tlink tcalls tidle tclocks tcollatz tclstruct; do build $t tests/$t.nim; run $t; done
 if [ "$mode" = c ]; then
   if [ "$(uname)" = Darwin ] || ls /etc/OpenCL/vendors/*.icd > /dev/null 2>&1; then
     build tdevice tests/tdevice.nim; run tdevice

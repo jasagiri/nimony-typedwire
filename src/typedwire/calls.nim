@@ -26,6 +26,9 @@
 ## A computation runs at most once per `call`. After an error in the connection
 ## the caller cannot know whether it ran; nothing here tries again.
 ##
+## The serving side ends a connection that is silent for a minute (`idleMs`), so a
+## caller that wants to keep one asks something now and then; the clock will do.
+##
 ## Programs that work on something together should agree on the time first:
 ##
 ##   var clocks = Clocks(limit: 250 * Millisecond)
@@ -123,12 +126,20 @@ proc shake(r: var Reader; w: var Writer) {.passive, raises.} =
   var theirs = ""
   if not getFrame(r, 64, theirs) or theirs != Hello: raise ProtocolError
 
+proc patience(ms: int): Deadline =
+  if ms <= 0: never else: afterMs(ms)
+
 proc serveCalls*(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.nimcall.};
-                 maxFrame = 16 * 1024 * 1024) {.passive, raises.} =
+                 maxFrame = 16 * 1024 * 1024; idleMs = 60_000) {.passive, raises.} =
   ## Answer one request after the other until the peer closes. Raises
-  ## `ProtocolError` when it does not speak this protocol.
+  ## `ProtocolError` when it does not speak this protocol, and `TimeoutError` when
+  ## it takes longer than `idleMs` to take an answer and send its next request
+  ## whole: a connection costs a descriptor, and whoever opens many and says nothing
+  ## would keep everybody else out. How long a computation runs does not count. No
+  ## limit with 0, and none on a `pipe`, whose waits have no deadline.
   var rr = r
   var ww = w
+  renew rr, patience(idleMs)             # for both directions
   shake rr, ww
   let form = parseShape(shapeOf(Request))
   var bytes = ""
@@ -143,6 +154,7 @@ proc serveCalls*(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.nim
     var ans = toBytes(c.reply)
     if ans.len > maxFrame:
       ans = toBytes(Reply(status: Failed, reason: "the answer is too long"))
+    renew rr, patience(idleMs)           # the time of the computation is not the caller's
     putFrame ww, ans
   close ww
 
