@@ -26,6 +26,7 @@ func number(n: ShapeNode): string =
 func declare(sh: Shape; n: int; name, path: string; res, why: var string) =
   ## Appends `TYPE name`.
   let node = sh.nodes[n]
+  let place = if path.len == 0: "the value" else: path
   case node.kind
   of skInt, skUInt, skFloat:
     res.add number(node)
@@ -34,7 +35,7 @@ func declare(sh: Shape; n: int; name, path: string; res, why: var string) =
   of skArray:
     declare(sh, node.kids[0], name & "[" & $node.size & "]", path & "[]", res, why)
   of skObject:
-    if node.kids.len == 0 and why.len == 0: why = path & ": an object without fields"
+    if node.kids.len == 0 and why.len == 0: why = place & ": an object without fields"
     res.add "struct { "
     for i in 0 ..< node.kids.len:
       declare(sh, node.kids[i], node.names[i],
@@ -44,7 +45,7 @@ func declare(sh: Shape; n: int; name, path: string; res, why: var string) =
     res.add name
   else:
     if why.len == 0:
-      why = (if path.len == 0: "the value" else: path) & ": only numbers, arrays and objects can be passed"
+      why = place & ": only numbers, arrays and objects can be passed"
 
 proc clStruct*[T](t: typedesc[T]; name: string; why: var string): string {.raises.} =
   ## Empty, with the reason in `why`, if a `T` cannot be passed.
