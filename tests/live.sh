@@ -27,4 +27,17 @@ to nomigrate 0 "state unreadable: BadOperation" "applied"   # the state stays as
 to v3        0 "v3 <item2> 2 "  "applied"
 kill -0 $pid || fail "the program ended"
 awk '/^v/ { if ($NF != last + 1) { print "the counter went from " last " to " $NF; exit 1 } last = $NF }' $w/out.txt || fail "gap"
+kill $pid; wait $pid 2>/dev/null || true; pid=
+
+# A server that learns a new computation while a client is connected.
+$bin/nimony n --nimcache:$w/cache-asker -o:$w/asker live/asker.nim > $w/log 2>&1 || { cat $w/log; exit 1; }
+rm -rf $w/cache; cp live/server1.nim $w/prog.nim; $build > $w/log 2>&1 || { cat $w/log; exit 1; }
+"$bin/nifexec" run --build:"$build" $nif > $w/out.txt 2> $w/err.txt & pid=$!
+for _ in $(seq 100); do grep -q listening $w/out.txt && break; sleep 0.05; done
+$w/asker > $w/asker.txt & asker=$!
+for _ in $(seq 100); do grep -q nothing $w/asker.txt && break; sleep 0.05; done
+cp live/server2.nim $w/prog.nim; "$bin/nifexec" reload $nif > $w/log 2>&1 || fail "the server was not reloaded"
+wait $asker || { cat $w/asker.txt; fail "the client"; }
+printf 'twice: 42\nnothing is called `square`\nsquare: 144\ntwice: 42\n' | cmp - $w/asker.txt || { cat $w/asker.txt; fail "the client"; }
+echo 'server: learned `square` with a client connected'
 rm -rf $w; echo "live ok"
