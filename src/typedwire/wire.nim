@@ -145,7 +145,7 @@ proc load*[T](s: var Src; sh: Shape; n: int; x: var seq[T]) {.raises.} =
       var it = default(T)
       let before = s.pos
       load(s, sh, sh.nodes[n].kids[0], it)
-      if s.pos == before: discard getBytes(s, 1)
+      if s.pos == before and getBytes(s, 1) != 0'u64: fail()
       x.add it
   dec s.depth
 

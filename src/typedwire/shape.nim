@@ -122,11 +122,13 @@ func number(p: var Parser): int {.raises.} =
     result = result * 10 + (ord(p.peek) - ord('0'))
     inc p.pos
   if p.pos == start: fail()
+  if p.pos - start > 1 and p.s[start] == '0': fail()     # one way to write a number
 
 func signed(p: var Parser): int64 {.raises.} =
   if p.peek == '-':
     inc p.pos
     result = -int64(number(p))
+    if result == 0'i64: fail()
   else:
     result = int64(number(p))
 
