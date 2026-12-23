@@ -151,7 +151,7 @@ proc sendLong(r: sink Reader; w: sink Writer) {.passive.} =
   discard atomicFetchSub(left, 1)
 
 proc wait() =
-  while atomicLoad(left, moAcquire) > 0: discard poolHelp()
+  while atomicLoad(left, moAcquire) > 0: (if not poolHelp(): discard reactorPoll(1))
 
 template run(server, peer: untyped; expected: string) =
   got = ""; refusedHere = ""; refusedThere = ""

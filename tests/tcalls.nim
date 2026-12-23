@@ -128,7 +128,7 @@ block:
   var (r2, w2) = pipe()
   submit(delay(serve(r1, w2)))
   submit(delay(client(r2, w1)))
-while atomicLoad(left, moAcquire) > 0: discard poolHelp()
+while atomicLoad(left, moAcquire) > 0: (if not poolHelp(): discard reactorPoll(1))
 if got != "client done": quit "got: " & got
 got = ""
 left = 2
@@ -137,6 +137,6 @@ block:
   var (r2, w2) = pipe()
   submit(delay(serve(r1, w2)))
   submit(delay(otherProtocol(r2, w1)))
-while atomicLoad(left, moAcquire) > 0: discard poolHelp()
+while atomicLoad(left, moAcquire) > 0: (if not poolHelp(): discard reactorPoll(1))
 if got != "server raised ProtocolError": quit "got: " & got
 echo "calls ok"

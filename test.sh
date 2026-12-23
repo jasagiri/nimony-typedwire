@@ -15,6 +15,12 @@ if [ "$mode" = c ]; then
     build tdevice tests/tdevice.nim; run tdevice
   else echo "SKIPPED: tdevice, there is no OpenCL driver"; fi
 fi
+build worker examples/spread_worker.nim; build spread examples/spread.nim
+a=$((20000 + $$ % 20000)); "$out/worker" $a > "$out/a.txt" & server=$!; "$out/worker" $((a+1)) > "$out/b.txt" & server="$server $!"
+n=0; while ! grep -q "on port" "$out/a.txt" || ! grep -q "on port" "$out/b.txt"; do n=$((n+1)); [ $n -lt 100 ] || exit 1; sleep 0.05; done
+# the last address is nobody's: its part goes to the others
+"$out/spread" 10 127.0.0.1:$a 127.0.0.1:$((a+1)) 127.0.0.1:1 > "$out/log" || { cat "$out/log"; exit 1; }; kill $server
+grep -F "1 to 10000000: 8400511 takes the most steps, 685" "$out/log" || { cat "$out/log"; echo "FAILURE: spread"; exit 1; }
 build server examples/server.nim; build client examples/client.nim
 talk() { # server version, client version, expected text on the client, expected text on the server
   "$out/server" "$1" 0 > "$out/server.txt" & server=$!

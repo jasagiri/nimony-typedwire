@@ -109,6 +109,21 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 
 例 `examples/compute_server.nim` を `-d:gpu` で組むと、別の機械から頼まれた計算を GPU で行う。
 
+## 違う機械で分け合う
+
+`examples/spread.nim` は、1 つの探索を何台かに分ける。終わった機械が次を取りに来るので、速い機械が多く受け持つ。消えた機械の分は、ほかが引き継ぐ。
+
+```sh
+<nimony> c -d:release -d:gpu -o:worker examples/spread_worker.nim   # GPU の無い機械では -d:gpu を外す
+<nimony> c -d:release -o:spread examples/spread.nim
+ssh -L 7072:127.0.0.1:7072 <機械> ./worker 7072 &                   # 127.0.0.1 だけで待つ
+./spread 1000 127.0.0.1:7072 127.0.0.1:7073                         # 10 億まで
+```
+
+NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CPU で、100 億までを 16.7 秒で分け合った (2026-12-23)。答えが機械によらないのは、整数だけの計算だから。小数では機械ごとに丸めが違いうる。
+
+引き継いでよいのは、2 回動いても害の無い計算だけ。切れた相手がその分を終えていたかは、頼む側には分からない。
+
 ## 速さと限界 (2026-12-23)
 
 8 スレッドの Linux x86-64 (第 11 世代 Core、Iris Xe)、同じ機械の中の TCP、`nimony c -d:release`。`bench/scale.sh` で 1 点 2 秒ずつ測った。
@@ -145,7 +160,7 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 - 計算の型の照合は指紋 (FNV-1a、64 ビット) の一致から始める。悪意のある相手を防ぐものではない。
 - big endian の機械では試していない。GPU は最初の 1 台だけを使う。
 - 切れた接続のやり直し・再送・生死の確認は無い。
-- 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 だけ。
+- 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 と macOS arm64。
 
 ## 確かめた環境 (2026-12-23)
 
@@ -153,6 +168,8 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 - macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2。Linux x86-64 の Iris Xe (intel-compute-runtime 26.44) でも `nimony c` で通る (2026-12-23)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
+- 差し替え (`tests/live.sh`): Linux x86-64 と macOS arm64
+- WSL2 (Ubuntu 24.04) では、Linux で組んだ `examples/spread_worker.nim` だけを動かした
 
 ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (23 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0。変異検査は 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。
 

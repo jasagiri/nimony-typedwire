@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: tests/live.sh <bin directory with nimony, nifasm and nifexec>
-# Changes the type of the state of a program while it runs. Linux x86-64 only.
+# Changes the type of the state of a program while it runs. Linux x86-64 and macOS arm64.
 # The counter must go on without a gap across every reload.
 set -eu
 bin=$1; cd "$(dirname "$0")"
