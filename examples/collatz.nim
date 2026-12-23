@@ -14,6 +14,15 @@ type
     by*: string               ## what did the work
     longest*: Longest
 
+const LastNumber* = 8_528_817_510'i64
+  ## The way of the next one goes through a number that int64 cannot hold.
+
+proc check*(x: Range) {.raises.} =
+  ## To be called before a range from elsewhere is searched: the way from 0 or from
+  ## a negative number never reaches 1, and whoever searches it never returns.
+  if x.blocks < 0'i64 or x.blocks > 1_000_000'i64 or x.first < 1'i64 or
+      x.first > LastNumber - x.blocks * PerBlock + 1'i64: raise ValueError
+
 func add*(a: var Longest; b: Longest) =
   a.total += b.total
   if b.steps > a.steps or (b.steps == a.steps and b.start < a.start):
