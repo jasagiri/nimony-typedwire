@@ -25,13 +25,18 @@
 ##
 ## A computation runs at most once per `call`. After an error in the connection
 ## the caller cannot know whether it ran; nothing here tries again.
+##
+## Programs that work on something together should agree on the time first:
+##
+##   var clocks = Clocks(limit: 250 * Millisecond)
+##   checkClock k, clocks             # raises BadOperation; `reason(k)` tells why
 
 {.feature: "untyped".}
 
 import std/streamio
-import shape, wire, frames
+import shape, wire, frames, clocks
 
-export shape, wire
+export shape, wire, clocks
 
 const
   Hello = "TWC1"
@@ -111,6 +116,8 @@ proc answer*[A, B](c: var Call; version: int; f: proc (x: A): B {.nimcall, raise
   else:
     run(c, f)
 
+proc clockHere(q: ClockQuestion): ClockReading {.nimcall, raises.} = readClock()
+
 proc shake(r: var Reader; w: var Writer) {.passive, raises.} =
   putFrame w, Hello
   var theirs = ""
@@ -128,6 +135,7 @@ proc serveCalls*(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.nim
   while getFrame(rr, maxFrame, bytes):
     var c = Call(req: fromBytes(bytes, form, Request))
     offer(c)
+    if c.name == ClockCall: c.answer(1, clockHere)
     if not c.answered:
       c.reply = Reply(status: Refused, reason:
         if c.have.len == 0: "nothing is called `" & c.req.name & "`"
@@ -184,5 +192,29 @@ proc call*[A, B](k: var Caller; name: string; version: int; x: A; dest: var B) {
     # the peer was reloaded between the two questions
     k.reason = "the types changed while asking"
     raise BadOperation
+
+proc checkClock*(k: var Caller; clocks: var Clocks) {.passive, raises.} =
+  ## Raises `BadOperation` unless the clock here and the one of the peer are known to
+  ## agree and neither was set since the last time; `reason` tells which it is. A
+  ## peer that does not tell its time is refused as well.
+  var before = ClockReading()
+  var there = ClockReading()
+  var after = ClockReading()
+  var tries = 0
+  while tries < 5:
+    let b = readClock()
+    var t = ClockReading()
+    call k, ClockCall, 1, ClockQuestion(), t
+    let a = readClock()
+    let took = a.steady - b.steady
+    # The quickest answer is the one that tells most.
+    if tries == 0 or took < after.steady - before.steady:
+      before = b
+      there = t
+      after = a
+    if took <= clocks.limit div 8: break
+    inc tries
+  k.reason = judge(clocks, before, there, after)
+  if k.reason.len > 0: raise BadOperation
 
 proc close*(k: var Caller) {.passive, raises.} = close k.w

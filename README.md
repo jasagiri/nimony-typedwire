@@ -94,6 +94,28 @@ call(k, "move", 2, scene, moved)
 - `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。つないだままの相手も、次の `call` から頼める (`tests/live.sh`)。
 - 切れたときに自動でやり直さない。動いたかどうかは、頼む側には分からない。
 
+## 時刻の合わない相手とは組まない
+
+一緒に働く前と、働いている間に、相手の時計との差を確かめる。合わなければ理由を付けて断る。時計は直さない。直すのは時刻同期のサービスの仕事。
+
+```nim
+var clocks = Clocks(limit: 250 * Millisecond)   # 許す差
+checkClock k, clocks                            # 合わなければ BadOperation、理由は reason(k)
+```
+
+| 断るとき | 理由の例 |
+|---|---|
+| 差が `limit` を越える | `the clock of the peer is 601 ms ahead, more than the 250 ms allowed` |
+| 前に確かめた後で、どちらかの時計が動かされた | `the clock of the peer jumped by -1401 ms` |
+| 往復が遅くて、合っていると言い切れない | `cannot tell whether the clocks agree up to 250 ms: the answer took 600 ms` |
+| 相手が時刻を答えない (古い版) | `nothing is called `typedwire.clock`` |
+
+- 時計は途中でも動くので、**仕事の区切りごとに呼び直す**。`examples/spread.nim` は 1 区間ごとに確かめ、合わなければその答えを使わず、ほかの機械に回す。
+- 頼む側が相手を選ぶ。頼まれる側からは断らない。
+- どちらの時計が正しいかは分からない。全部の相手に断られたら、手元の時計を疑う。
+- `serveCalls` は、書かなくても `typedwire.clock` に答える。この名前は使わない。
+- 実機 (2026-12-23): 時計が進んでは戻る WSL2 に 60 回つなぎ、57 回は入口で断り、3 回は組んだ後に外した。
+
 ## GPU へ渡す
 
 ```nim
@@ -146,6 +168,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - `src/typedwire/wire.nim`: 値とバイト列。どの機械でも little endian、詰め物なし
 - `src/typedwire/link.nim`: 接続と照合
 - `src/typedwire/calls.nim`: 計算を頼む・引き受ける
+- `src/typedwire/clocks.nim`: 時計が合っているかの判定
 - `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす
 - `src/typedwire/frames.nim`: 長さ付きの電文 (内部)
 - `src/typedwire/slots.nim`: 型の変わる状態の置き場

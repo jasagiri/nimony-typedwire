@@ -1,7 +1,8 @@
 ## spread MILLIONS HOST:PORT...: spreads one search over the machines given. Each
 ## takes the next part when it is done with its last one, so a fast one does more.
 ## The part of a machine that goes away is given to another: the search changes
-## nothing, so doing a part twice does no harm.
+## nothing, so doing a part twice does no harm. A machine whose clock does not agree
+## with the one here is not let in, and has to go when that happens later.
 import std/[syncio, cmdline, strutils, streamio, ioring, threadpool, atomics, locks, monotimes]
 import "../src/typedwire/calls"
 import collatz
@@ -9,7 +10,9 @@ import collatz
 {.feature: "untyped".}
 {.feature: "assumeSync".}
 
-const PerPart = 65536'i64     # blocks: 4 million numbers
+const
+  PerPart = 65536'i64         # blocks: 4 million numbers
+  ClockLimit = 250 * Millisecond
 
 var
   todo: seq[Range] = @[]
@@ -17,6 +20,12 @@ var
   missing = 0                 # parts without an answer
   guard: Lock
   busy = 0                    # machines still at work
+
+proc agree(k: var Caller; clocks: var Clocks; problem: var string) {.passive, raises.} =
+  try: checkClock k, clocks
+  except ErrorCode as e:
+    problem = ", refused: " & reason(k)
+    raise e
 
 proc work(address: string) {.passive.} =
   var by = address
@@ -28,6 +37,8 @@ proc work(address: string) {.passive.} =
   try:
     let (r, w) = connect(address, dl = afterMs(5000))
     var k = openCalls(r, w)
+    var clocks = Clocks(limit: ClockLimit)
+    agree k, clocks, problem
     while true:
       withLock guard:
         have = todo.len > 0
@@ -35,6 +46,7 @@ proc work(address: string) {.passive.} =
       if not have: break
       var f = Found()
       call k, "collatz", 1, mine, f
+      agree k, clocks, problem          # before the answer counts
       withLock guard:
         answer.add f.longest
         dec missing
@@ -42,7 +54,8 @@ proc work(address: string) {.passive.} =
       by = f.by
       inc parts
     close k
-  except ErrorCode as e: problem = ", lost: " & $e
+  except ErrorCode as e:
+    if problem.len == 0: problem = ", lost: " & $e
   if have:
     withLock guard: todo.add mine
   let ms = (getMonoTime().ticks - begin) div 1000000

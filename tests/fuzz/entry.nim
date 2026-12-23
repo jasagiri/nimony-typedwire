@@ -161,7 +161,8 @@ proc fuzzStream(input: string): string =
     submit(delay(send(w1, "\4\0\0\0TWC1" & input)))
     submit(delay(drain(r2)))
   except ErrorCode as e: return "no pipe: " & $e
-  while atomicLoad(left, moAcquire) > 0: discard poolHelp()
+  while atomicLoad(left, moAcquire) > 0:
+    if not poolHelp(): discard reactorPoll(1)
   result = outcome
 
 # -------------------------------------------------------------------- entry --
