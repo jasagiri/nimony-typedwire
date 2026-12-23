@@ -1,5 +1,5 @@
 # On a machine with a GPU, C backend only: typed data there and back.
-import std/[syncio, assertions]
+import std/[syncio, assertions, math, strutils]
 import "../src/typedwire/device"
 import "../src/typedwire/clstruct"
 
@@ -67,6 +67,28 @@ proc main() {.raises.} =
     assert m.corner == int32(i)
   assert run(d, k, newSeq[Body](0)).len == 0
   close k
+
+  # floats mean what they mean on the CPU
+  let m = prepare[Vec, Vec](d, "void each(global const In *x, global Out *y) { y->x = x->x * x->x + x->y; y->y = 0; }")
+  var vs: seq[Vec] = @[]
+  for i in 0 ..< 4096:
+    let a = 1'f32 + float32(i) * 0.000244140625'f32
+    vs.add Vec(x: a, y: -float32(float64(a) * float64(a)))
+  for v in run(d, m, vs): assert v.x == 0'f32, "a*b + c was fused"
+  close m
+  assert not dividesFloats("long a = b / 2;") and not dividesFloats("float a; // b / c\n/* a / b */ a = 1;")
+  assert dividesFloats("float a = b / c;") and dividesFloats("float a = sqrt(b);")
+  if d.exact:
+    let q = prepare[Vec, Vec](d, "void each(global const In *x, global Out *y) { y->x = x->x / 3.0f; y->y = sqrt(x->x); }")
+    let got = run(d, q, vs)
+    for i in 0 ..< vs.len:
+      assert got[i].x == vs[i].x / 3'f32 and got[i].y == sqrt(vs[i].x)
+    close q
+  else:
+    var refused = false
+    try: close prepare[Vec, Vec](d, "void each(global const In *x, global Out *y) { y->x = x->x / 3.0f; y->y = 0; }")
+    except ErrorCode as e: refused = e == BadOperation
+    assert refused and d.problem.contains("does not promise to round")
   assert problemOf(d, 0) == "the input cannot be passed: name: only numbers, arrays and objects can be passed"
   assert problemOf(d, 1) == "the output cannot be passed: on: only numbers, arrays and objects can be passed"
   let p = problemOf(d, 2)

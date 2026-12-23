@@ -169,7 +169,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - `src/typedwire/link.nim`: 接続と照合
 - `src/typedwire/calls.nim`: 計算を頼む・引き受ける
 - `src/typedwire/clocks.nim`: 時計が合っているかの判定
-- `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす
+- `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす。小数は CPU と同じ意味にする (融合しない。正しい丸めを約束しない GPU は、小数の割り算を含む核を断る)
 - `src/typedwire/frames.nim`: 長さ付きの電文 (内部)
 - `src/typedwire/slots.nim`: 型の変わる状態の置き場
 - `src/typedwire/identity.nim`: 実行時の型の見分け (内部)

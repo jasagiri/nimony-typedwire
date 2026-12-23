@@ -9,11 +9,18 @@
 ## cannot be passed, or a kernel that does not compile, raises `BadOperation`, and
 ## `problem` tells why.
 ##
+## Floats mean the same as on the CPU: a*b + c is not fused, and division and square root
+## round as IEEE says. A GPU that does not promise that takes no kernel that divides floats
+## or takes their root (`Device.exact`). `fma` is fused because the source asks for it by
+## name; exp, log and the like may differ in the last bits. A CPU program needs
+## `--passC:-ffp-contract=off` for the same.
+##
 ## Needs the C backend: the native one makes programs that load no libraries.
 ## macOS brings OpenCL along, elsewhere it takes libOpenCL and a driver.
 
 {.feature: "untyped".}
 
+import std/strutils
 import shape, clstruct
 
 when defined(nimNativeBackend):
@@ -49,6 +56,8 @@ proc clReleaseContext(c: Handle): int32 {.importc.}
 const
   GpuKind = 4'u64
   DeviceName = 0x102B'u32
+  SingleFpConfig = 0x101B'u32
+  RoundsRight = 128'u64         # CL_FP_CORRECTLY_ROUNDED_DIVIDE_SQRT
   BuildLog = 0x1183'u32
   ReadOnlyCopy = 0x24'u64       # CL_MEM_READ_ONLY or CL_MEM_COPY_HOST_PTR
   WriteOnly = 2'u64
@@ -57,6 +66,7 @@ type
   Device* = object
     dev, ctx, queue: Handle
     name*: string
+    exact*: bool                ## it promises to round division and square root right
     problem*: string            ## why the last call raised
 
   Kernel*[A, B] = object
@@ -69,7 +79,7 @@ proc check(d: var Device; err: int32; what: string) {.raises.} =
 
 proc openDevice*(): Device {.raises.} =
   ## The first GPU. Raises `NameNotFound` when there is none.
-  result = Device(dev: nil, ctx: nil, queue: nil, name: "", problem: "")
+  result = Device(dev: nil, ctx: nil, queue: nil, name: "", exact: false, problem: "")
   var platform = Handle(nil)
   var got = 0'u32
   if clGetPlatformIDs(1, addr platform, addr got) != 0 or got == 0'u32: raise NameNotFound
@@ -79,6 +89,9 @@ proc openDevice*(): Device {.raises.} =
     for c in name:
       if c == '\0': break
       result.name.add c
+  var config = 0'u64
+  if clGetDeviceInfo(result.dev, SingleFpConfig, csize_t(sizeof(config)), addr config, nil) == 0:
+    result.exact = (config and RoundsRight) != 0'u64
   var err = 0'i32
   result.ctx = clCreateContext(nil, 1, addr result.dev, nil, nil, addr err)
   check result, err, "opening the device"
@@ -95,11 +108,34 @@ proc buildLog(d: Device; program: Handle): string =
     for c in log:
       if c != '\0': result.add c
 
+func plain(src: string): string =
+  ## Without the comments.
+  result = ""
+  var i = 0
+  while i < src.len:
+    if i + 1 < src.len and src[i] == '/' and src[i+1] == '/':
+      while i < src.len and src[i] != '\n': inc i
+    elif i + 1 < src.len and src[i] == '/' and src[i+1] == '*':
+      i += 2
+      while i + 1 < src.len and not (src[i] == '*' and src[i+1] == '/'): inc i
+      i += 2
+    else:
+      result.add src[i]
+      inc i
+
+func dividesFloats*(src: string): bool =
+  ## Whether OpenCL C may divide floats or take their root. It looks at the words only, so
+  ## a kernel that has floats and divides integers counts, too.
+  let s = plain(src)
+  result = (s.contains("float") or s.contains("half") or s.contains("double")) and
+    (s.contains("/") or s.contains("sqrt") or s.contains("rootn") or s.contains("length") or s.contains("normalize"))
+
 proc prepare*[A, B](d: var Device; body: string): Kernel[A, B] {.raises.} =
   ## `body` defines `void each(global const In *x, global Out *y)`.
   result = Kernel[A, B](program: nil, kernel: nil)
   var why = ""
-  var src = clStruct(A, "In", why)
+  var src = "#pragma OPENCL FP_CONTRACT OFF\n"
+  src.add clStruct(A, "In", why)
   if why.len > 0:
     d.problem = "the input cannot be passed: " & why
     raise BadOperation
@@ -110,12 +146,17 @@ proc prepare*[A, B](d: var Device; body: string): Kernel[A, B] {.raises.} =
   src.add body
   src.add "\nkernel void run_each(global const In *x, global Out *y) {\n" &
           "  size_t i = get_global_id(0);\n  each(&x[i], &y[i]);\n}\n"
+  if not d.exact and dividesFloats(src):
+    d.problem = d.name & " does not promise to round the division and the square root of floats right;" &
+                " this kernel needs a GPU that does, or Vulkan and nim-kernel-gen's kg_div and kg_sqrt"
+    raise BadOperation
+  var options = if d.exact: "-cl-fp32-correctly-rounded-divide-sqrt" else: ""
   var text = Handle(toCString(src))
   var len = csize_t(src.len)
   var err = 0'i32
   result.program = clCreateProgramWithSource(d.ctx, 1, addr text, addr len, addr err)
   check d, err, "creating the program"
-  if clBuildProgram(result.program, 1, addr d.dev, nil, nil, nil) != 0:
+  if clBuildProgram(result.program, 1, addr d.dev, Handle(toCString(options)), nil, nil) != 0:
     d.problem = "the kernel does not compile:\n" & buildLog(d, result.program)
     discard clReleaseProgram(result.program)
     raise BadOperation
