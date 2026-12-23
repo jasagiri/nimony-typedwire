@@ -47,11 +47,35 @@ while recv(k, j): send k, Answer(...)
 
 通信を使わず、`shapeOf`・`compare`・`toBytes`・`fromBytes` だけでも使える (状態をファイルに残す、新しいプロセスに引き継ぐ)。
 
+## 動いているプログラムの状態を、次の版へ渡す
+
+`nifexec` (nimony の HCR) は、同じ名前の型が変わった差し替えを断る。古い型の値がどこに残っているか分からないため。そこで状態の型は版ごとに名前を分け、大域変数には `Slot` だけを置く。
+
+```nim
+import typedwire/slots
+
+type State = StateV2                          # 前の版では StateV1
+proc upgrade(old: StateV1): StateV2 = ...
+var place = Slot()
+
+proc step() =
+  let s = current(place, upgrade)             # 最初の 1 回だけ変換する
+  inc s.v.ticks
+```
+
+- 欄が増えただけなら `upgrade` は要らない (`current(place, State)`)。古い型の宣言も消してよい。
+- 合わない版に差し替えると `BadOperation` が上がり、状態は元のまま残る。合う版に差し替えれば続きから動く。
+- 状態の中で使う型も、変えるなら名前を変える (`Item` → `Thing`)。
+- `current` が返す箱は毎回取り直す。変換の後に古い箱へ書いても、状態には届かない。
+- `Slot` に錠は無い。ほかの大域変数と同じように守る。
+- `save`・`restore` で、新しいプロセスやファイルへ渡せる (差し替えでは変わらない、戻らないループを変えるとき)。
+
 ## 構成
 
 - `src/typedwire/shape.nim`: 型の構造を文字にする、2 つの構造を比べる、指紋
 - `src/typedwire/wire.nim`: 値とバイト列。どの機械でも little endian、詰め物なし
 - `src/typedwire/link.nim`: 接続と照合
+- `src/typedwire/slots.nim`: 型の変わる状態の置き場
 - `src/typedwire/identity.nim`: 実行時の型の見分け (内部)
 
 ## 制限
@@ -61,7 +85,7 @@ while recv(k, j): send k, Answer(...)
 - 数の幅の違い (int32 と int64) は断る。
 - 渡せる `migrate` は 1 つ。
 - 切れた接続のやり直し・再送・生死の確認は無い。
-- nifexec の差し替え (HCR) とは、まだつながっていない。
+- 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 だけ。
 
 ## 確かめた環境 (2026-12-23)
 

@@ -1,0 +1,34 @@
+# A version of the program that tests/live.sh changes while it runs.
+import std/[syncio, os]
+import "../../../src/typedwire/slots"
+
+{.feature: "untyped".}
+{.feature: "assumeSync".}
+
+type
+  Thing = object
+    title: string
+    weight: float
+  StateV4 = object
+    ticks: int32
+    things: seq[Thing]
+    speed: int
+  State = StateV4
+
+var slot = Slot()
+
+proc step() {.noinline.} =
+  try:
+    let s = current(slot, State)
+    inc s.v.ticks
+    echo "bad ", s.v.ticks
+  except ErrorCode as e:
+    echo "state unreadable: ", $e
+  flushFile stdout
+
+proc main() {.noinline.} =
+  put slot, State()
+  while true:
+    step()
+    sleep 5
+main()
