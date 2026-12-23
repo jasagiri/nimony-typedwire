@@ -70,11 +70,69 @@ proc step() =
 - `Slot` に錠は無い。ほかの大域変数と同じように守る。
 - `save`・`restore` で、新しいプロセスやファイルへ渡せる (差し替えでは変わらない、戻らないループを変えるとき)。
 
+## 計算を頼む
+
+名前・版・型で、別のプログラムに計算を頼む。
+
+```nim
+import typedwire/calls
+
+proc offer(c: var Call) {.nimcall.} =          # 頼まれる側
+  case c.name
+  of "move":
+    c.answer(1, moveHere)                      # proc (x: Scene): Moved {.nimcall, raises.}
+    c.answer(2, moveOnGpu)
+  else: discard
+serveCalls(r, w, offer)
+
+var k = openCalls(r, w)                        # 頼む側
+call(k, "move", 2, scene, moved)
+```
+
+- 引数と答えの型は、計算を動かす前に照合する。欄が増えただけなら通り、合わなければ理由 (`reason(k)`) を付けて断る。
+- 版は意味の版。型が同じまま計算の中身を変えたときに、書く人が上げる。
+- `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。
+- 切れたときに自動でやり直さない。動いたかどうかは、頼む側には分からない。
+
+## GPU へ渡す
+
+```nim
+import typedwire/device                        # nimony c だけ
+
+var d = openDevice()
+let k = prepare[Body, Vec](d, """
+  void each(global const In *x, global Out *y) { ... }""")
+let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
+```
+
+`In` と `Out` の C の宣言は Nim の型から作り、大きさが違えばカーネルのコンパイルが止まる。渡せるのは整数・小数・配列とその object。`bool`・`string`・`seq` は理由を付けて断る。
+
+例 `examples/compute_server.nim` を `-d:gpu` で組むと、別の機械から頼まれた計算を GPU で行う。
+
+## 速さと限界 (2026-12-23)
+
+8 スレッドの Linux x86-64 (第 11 世代 Core、Iris Xe)、同じ機械の中の TCP、`nimony c -d:release`。`bench/scale.sh` で 1 点 2 秒ずつ測った。
+
+| 頼み方 | 結果 |
+|---|---|
+| 16 バイト、接続 1 本 | 毎秒 6.5 万回、中央値 14 µs、99% 点 19 µs |
+| 16 バイト、頼む側 16 プロセス・頼まれる側 1 プロセス | 毎秒 19 万回 (これ以上は増えない) |
+| 1 MB / 16 MB の往復 | 0.9 ms / 19 ms |
+| 2.8 ms の計算、1・2・4・8 組のプロセス | 毎秒 353・707・1411・2684 回 (呼ばずに手元で 8 プロセス並べると 2790) |
+| 型が違い、読み替えて受ける | 中央値 28 µs (往復が 2 回になる) |
+
+- **重い計算は、頼まれる側のプロセスを増やして並べる。** 1 プロセスに 8 本同時に頼むと、毎秒 360〜1640 回の間でぶれた。プールのスレッドが、溜まった仕事をまとめて取り、順に動かすため。
+- object の `seq` は 340〜480 MB/s。数だけの `seq` と `string` は 10 GB/s 以上なので、大きいデータは `seq[float32]` のように並べる。
+- 1 回に送れる長さは既定で 16 MB (`maxFrame`)。
+
 ## 構成
 
 - `src/typedwire/shape.nim`: 型の構造を文字にする、2 つの構造を比べる、指紋
 - `src/typedwire/wire.nim`: 値とバイト列。どの機械でも little endian、詰め物なし
 - `src/typedwire/link.nim`: 接続と照合
+- `src/typedwire/calls.nim`: 計算を頼む・引き受ける
+- `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす
+- `src/typedwire/frames.nim`: 長さ付きの電文 (内部)
 - `src/typedwire/slots.nim`: 型の変わる状態の置き場
 - `src/typedwire/identity.nim`: 実行時の型の見分け (内部)
 
@@ -84,13 +142,16 @@ proc step() =
 - 構造だけを比べる。名前と型が同じまま意味を変えた欄 (秒からミリ秒など) は見分けられない。名前を変える。
 - 数の幅の違い (int32 と int64) は断る。
 - 渡せる `migrate` は 1 つ。
+- 計算の型の照合は指紋 (FNV-1a、64 ビット) の一致から始める。悪意のある相手を防ぐものではない。
+- big endian の機械では試していない。GPU は最初の 1 台だけを使う。
 - 切れた接続のやり直し・再送・生死の確認は無い。
 - 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 だけ。
 
 ## 確かめた環境 (2026-12-23)
 
 - Linux x86-64: `nimony c` と `nimony n`
-- macOS arm64: `nimony c`
+- macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2 だけ
+- Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
 
 壊れた入力の試験 (`tests/tversions.nim`) は、値の全部の長さでの切断、1 バイトずつの 4 通りの置き換え、終わらない入れ子、不正な構造の文字列を通す。

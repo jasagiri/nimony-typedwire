@@ -7,7 +7,8 @@ nimony=$1; mode=${2:-c}
 cd "$(dirname "$0")"
 out=$(mktemp -d); trap 'kill $server 2>/dev/null || true; rm -rf "$out"' EXIT; server=
 build() { "$nimony" "$mode" --nimcache:"$out/cache" -o:"$out/$1" "$2" > "$out/log" 2>&1 || { cat "$out/log"; exit 1; }; }
-for t in tcore tversions tslot tlink; do build $t tests/$t.nim; "$out/$t" | tail -n 1; done
+for t in tcore tversions tslot tlink tcalls; do build $t tests/$t.nim; "$out/$t" | tail -n 1; done
+if [ "$mode" = c ] && [ "$(uname)" = Darwin ]; then build tdevice tests/tdevice.nim; "$out/tdevice" 2>/dev/null | tail -n 1; fi
 build server examples/server.nim; build client examples/client.nim
 talk() { # server version, client version, expected text on the client, expected text on the server
   "$out/server" "$1" 0 > "$out/server.txt" & server=$!
