@@ -160,4 +160,4 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 
 ## ライセンス
 
-Apache License 2.0。
+MIT License。
