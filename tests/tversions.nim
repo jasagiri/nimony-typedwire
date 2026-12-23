@@ -54,6 +54,19 @@ type
     v: int16
     kids: seq[Tree3]
 
+  Wrap = object                         # the recursion ends below the root
+    name: string
+    tree: Tree1
+    n: int
+  Flags = object
+    on: bool
+    mode: Mode1
+  Empty = object
+  Gaps = object
+    xs: seq[Empty]
+  Longs = object
+    xs: seq[int64]
+
 proc expect[A, B](a: typedesc[A]; b: typedesc[B]; kind: FitKind; why: string) {.raises.} =
   let f = compare(parseShape(shapeOf(A)), B)
   if f.kind != kind or f.why != why:
@@ -66,6 +79,19 @@ proc rejects(text: string) =
     assert e == ProtocolError
     return
   quit "accepted the shape " & text
+
+proc refuses[T](t: typedesc[T]; bytes: string) {.raises.} =
+  try: discard fromBytes(bytes, parseShape(shapeOf(T)), T)
+  except ErrorCode as e:
+    assert e == ProtocolError
+    return
+  quit "accepted a damaged value"
+
+proc chain(depth: int): string =
+  # a Tree1 in a Tree1 in a Tree1 …
+  result = ""
+  for _ in 1 ..< depth: result.add "\0\0\0\0\0\0\0\0\1\0\0\0"
+  result.add "\0\0\0\0\0\0\0\0\0\0\0\0"
 
 proc cut[T](x: T) {.raises.} =
   # every prefix, and every byte replaced, is a value or an error, never a crash
@@ -114,7 +140,27 @@ proc main() {.raises.} =
   assert refused
 
   for s in ["", "x", "i", "i3", "i8x", "[", "[b", "(3b)", "{", "{1:a=b}", "{9:a=b;}", "{1:a=b;1:a=b;}",
-            "^1", "{1:a=^2;}", "<1:a=;>", "{99999999999:a=b;}", "i99999999999", "{0:=b;", "(00 b)", "{01:a=b;}", "<1:a=-0;>", "i08"]: rejects s
+            "^1", "{1:a=^2;}", "<1:a=;>", "{99999999999:a=b;}", "i99999999999", "{0:=b;", "(00 b)", "{01:a=b;}", "<1:a=-0;>", "i08", "(2_b)", "[b)", "{1:a_b;}"]: rejects s
+  # the same names around another type one level further down
+  let f = compare(parseShape("{1:v=i8;4:kids=[{1:v=i2;4:kids=[^1];}];}"), Tree1)
+  assert f.kind == Differs and f.why == "kids[].v: was int16, is int64", f.why
+  let w = Wrap(name: "w", tree: Tree1(v: 1, kids: @[Tree1(v: 2, kids: @[Tree1(v: 3)])]), n: 9)
+  let w2 = fromBytes(toBytes(w), parseShape(shapeOf(Wrap)), Wrap)
+  assert w2.n == 9 and w2.tree.kids[0].kids[0].v == 3
+
+  refuses Flags, "\2\0\0\0\0"             # neither false nor true
+  refuses Flags, "\1\2\0\0\0"             # an enum value that is not in the shape
+  refuses Flags, "\1\1\0\0\0\0"           # a byte too many
+  refuses Gaps, "\1\0\0\0\1"              # an element without content is a zero
+  discard fromBytes(chain(1000), parseShape(shapeOf(Tree1)), Tree1)
+  refuses Tree1, chain(1001)
+  let wide = Tree1(kids: newSeq[Tree1](1500))
+  assert fromBytes(toBytes(wide), parseShape(shapeOf(Tree1)), Tree1).kids.len == 1500
+  # as many numbers as there are bytes: copying them would leave this memory
+  var claim = "\0\0\0\4"
+  claim.add newString(64 * 1024 * 1024)
+  refuses Longs, claim
+
   var deep = ""
   for _ in 0 ..< 100_000: deep.add "["
   rejects deep

@@ -22,12 +22,19 @@ type
 
 proc upgrade(old: V2): V3 = V3(ticks: "t" & $old.ticks, speed: old.speed + old.log.len)
 
+type V4 = object            # reads V3, or V2 through `late`
+  ticks: string
+  speed: int
+  more: int
+proc late(old: V2): V4 = quit "migrated a value that fits"
+
 proc errorOf(s: var Slot; what: int): ErrorCode =
   result = Success
   try:
     case what
     of 0: discard current(s, Other)
     of 1: discard current(s, V3)
+    of 3: discard save(s)
     else: restore s, "junk", upgrade
   except ErrorCode as e: result = e
 
@@ -35,6 +42,7 @@ proc main() {.raises.} =
   var s = Slot()
   assert s.isEmpty
   assert errorOf(s, 0) == BadOperation
+  assert errorOf(s, 3) == BadOperation
   put s, V1(ticks: 1, log: @["a"])
   let a = current(s, V1)
   a.v.ticks = 5
@@ -68,6 +76,11 @@ proc main() {.raises.} =
     assert ok and bad.isEmpty
   assert errorOf(t, 2) == ProtocolError
   assert current(t, V3).v.speed == 8
+
+  restore t, save(t), late
+  assert current(t, late).v.speed == 8
+  put t, c.v
+  assert current(t, late).v.ticks == "t5"
 
   # straight from the first version: V1 is read as V2, then upgraded
   var u = Slot()

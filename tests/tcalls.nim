@@ -42,8 +42,15 @@ proc broken(x: Ints): Sum {.nimcall, raises.} =
   if x.xs.len == 0: raise RangeError
   result = Sum(sum: x.xs[0])
 
+proc longer(x: Ints): Texts {.nimcall, raises.} =
+  # with 24 bytes around the characters
+  var s = ""
+  for i in 0 ..< x.xs[0]: s.add 'x'
+  result = Texts(xs: @[s])
+
 proc offer(c: var Call) {.nimcall.} =
   case c.name
+  of "longer": c.answer(1, longer)
   of "add":
     c.answer(1, add1)
     c.answer(2, add2)
@@ -51,7 +58,7 @@ proc offer(c: var Call) {.nimcall.} =
   else: discard
 
 proc serve(r: sink Reader; w: sink Writer) {.passive.} =
-  try: serveCalls(r, w, offer)
+  try: serveCalls(r, w, offer, 200)
   except ErrorCode as e: got.add "server raised " & $e
   discard atomicFetchSub(left, 1)
 
@@ -93,9 +100,26 @@ proc client(r: sink Reader; w: sink Writer) {.passive.} =
     assert ran == before
     call k, "broken", 1, x, s              # still usable
     assert s.sum == 1
+    var texts = Texts()
+    call k, "longer", 1, Ints(xs: @[176]), texts
+    assert texts.xs[0].len == 176
+    try:
+      call k, "longer", 1, Ints(xs: @[177]), texts
+      got.add "the answer was not too long"
+    except ErrorCode as e: assert e == Failure and reason(k) == "the answer is too long", reason(k)
     got.add "client done"
     close k
   except ErrorCode as e: got.add "client raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc otherProtocol(r: sink Reader; w: sink Writer) {.passive.} =
+  try:
+    var ww = w
+    write ww, "\4\0\0\0TWC2"
+    close ww
+    var rr = r
+    discard readAll(rr)
+  except ErrorCode as e: got.add "other raised " & $e
   discard atomicFetchSub(left, 1)
 
 left = 2
@@ -106,4 +130,13 @@ block:
   submit(delay(client(r2, w1)))
 while atomicLoad(left, moAcquire) > 0: discard poolHelp()
 if got != "client done": quit "got: " & got
+got = ""
+left = 2
+block:
+  var (r1, w1) = pipe()
+  var (r2, w2) = pipe()
+  submit(delay(serve(r1, w2)))
+  submit(delay(otherProtocol(r2, w1)))
+while atomicLoad(left, moAcquire) > 0: discard poolHelp()
+if got != "server raised ProtocolError": quit "got: " & got
 echo "calls ok"

@@ -75,6 +75,39 @@ proc client(r: sink Reader; w: sink Writer) {.passive.} =
   except ErrorCode as e: got.add "client raised " & $e
   discard atomicFetchSub(left, 1)
 
+proc serveSmall(r: sink Reader; w: sink Writer) {.passive.} =
+  # frames of up to 16 bytes: an Answer of 12 characters fits, one more does not
+  try:
+    var k = openLink[Answer, Answer](r, w, maxFrame = 16)
+    send k, Answer(text: "123456789012")
+    try: send k, Answer(text: "1234567890123")
+    except ErrorCode as e: got.add $e & " "
+    var a = Answer()
+    assert recv(k, a) and a.text == "abcdefghijkl"
+    got.add "received "
+    discard recv(k, a)
+    got.add "too much"
+  except ErrorCode as e: got.add "server raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc clientLarge(r: sink Reader; w: sink Writer) {.passive.} =
+  try:
+    var k = openLink[Answer, Answer](r, w)
+    var a = Answer()
+    assert recv(k, a) and a.text.len == 12
+    send k, Answer(text: "abcdefghijkl")
+    send k, Answer(text: "abcdefghijklm")
+  except ErrorCode as e: got.add "client raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc stranger(r: sink Reader; w: sink Writer) {.passive.} =
+  # the wrong types in both directions
+  try:
+    var k = openLink[Job1, Job1](r, w)
+    refusedHere = k.refusal
+  except ErrorCode as e: got.add "stranger raised " & $e
+  discard atomicFetchSub(left, 1)
+
 proc garbage(r: sink Reader; w: sink Writer) {.passive.} =
   try:
     var ww = w
@@ -83,6 +116,38 @@ proc garbage(r: sink Reader; w: sink Writer) {.passive.} =
     var rr = r
     discard readAll(rr)
   except ErrorCode as e: got.add "garbage raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc otherProtocol(r: sink Reader; w: sink Writer) {.passive.} =
+  try:
+    var ww = w
+    write ww, "\6\0\0\0TWX1i8"
+    close ww
+    var rr = r
+    discard readAll(rr)
+  except ErrorCode as e: got.add "other raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc echoLong(r: sink Reader; w: sink Writer) {.passive.} =
+  try:
+    var k = openLink[Answer, Answer](r, w)
+    var a = Answer()
+    while recv(k, a): send k, a
+  except ErrorCode as e: got.add "echo raised " & $e
+  discard atomicFetchSub(left, 1)
+
+proc sendLong(r: sink Reader; w: sink Writer) {.passive.} =
+  # lengths that need two and three bytes
+  try:
+    var k = openLink[Answer, Answer](r, w)
+    for n in [300, 70000]:
+      var text = ""
+      for i in 0 ..< n: text.add char(ord('a') + i mod 26)
+      send k, Answer(text: text)
+      var a = Answer()
+      assert recv(k, a) and a.text == text
+    close k
+  except ErrorCode as e: got.add "long raised " & $e
   discard atomicFetchSub(left, 1)
 
 proc wait() =
@@ -106,4 +171,10 @@ run serveOnly3, client, "server raised BadOperation"
 assert refusedThere == "cannot read what the peer sends: id: was int64, is string", refusedThere
 assert refusedHere == "the peer cannot read what we send: id: was int64, is string", refusedHere
 run serve1, garbage, "server raised ProtocolError"
+run serveSmall, clientLarge, "ValueError received server raised ProtocolError"
+run serveOnly3, stranger, "server raised BadOperation"
+assert refusedHere == "cannot read what the peer sends: text: the field is gone; " &
+  "the peer cannot read what we send: id: was int64, is string", refusedHere
+run serve1, otherProtocol, "server raised ProtocolError"
+run echoLong, sendLong, ""
 echo "link ok"
