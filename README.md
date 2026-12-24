@@ -204,6 +204,18 @@ Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 23 kinds)
 
 The test for damaged input (`tests/tversions.nim`) cuts values at every length, replaces every byte in 4 ways, and tries endless nesting and malformed structures.
 
+## nimony-fleet and commercial support
+
+typedwire connects two programs. **nimony-fleet**, a proprietary library of ours that builds on it, spreads many jobs over machines and accelerators of different make:
+
+- CPUs, GPUs (OpenCL, Vulkan) and the accelerators of Android phones work on the same jobs. It was run on macOS, Linux and Android.
+- A machine that goes away gives its job back, and a job that must not run twice is not given out again when it may have run.
+- Integer jobs, and floats within the rules it sets for CPUs and GPUs, get the same answer on every machine.
+
+It is not published yet. For this area, computing on mixed hardware, we are considering commercial support funded by sponsors. Nothing is on offer yet; if you would use or sponsor it, please open an issue here and say what you want to run on which machines. Issues are public, so leave out what is confidential.
+
+typedwire does not need nimony-fleet.
+
 ## License
 
 MIT License.
