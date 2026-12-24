@@ -4,6 +4,8 @@ English | [日本語](README.ja.md)
 
 A library that passes typed values between nimony programs, or between the old and the new version of one program.
 
+With live reload it lets the types of a **running** program change: fields may go, change their type or move into another object, also inside a `seq`, and the program goes on with its state. See [below](#hand-the-state-of-a-running-program-to-its-next-version).
+
 Right after connecting, both ends show each other the structure of their types. If the types do not fit, not a single value is sent and both ends know why.
 
 | The peer's type | What happens |
@@ -186,7 +188,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - Not tried on a big endian machine. Only the first GPU is used.
 - No reconnecting, no resending, no liveness check.
 - `serveCalls` closes a connection with a `TimeoutError` when it takes more than 60 seconds (`idleMs`) to receive an answer and send the next request. Otherwise silent connections would use up the file descriptors and nobody else would get an answer. The time of the computation does not count. A side that wants to stay connected calls `checkClock` now and then. `openLink` has no deadline; its user sets one with `renew`.
-- The live reload test (`tests/live.sh`) needs the `nifexec` of a local nimony branch (`hcr-execute-1223`). Upstream does not have it yet. Linux x86-64 and macOS arm64.
+- The live reload test (`tests/live.sh`) needs a nimony with `nifexec` (live reload), which is proposed to nimony and not merged yet. Linux x86-64 and macOS arm64.
 
 ## Where it was tested (2026-12-23)
 
