@@ -78,12 +78,18 @@ proc check(d: var Device; err: int32; what: string) {.raises.} =
     raise BadOperation
 
 proc openDevice*(): Device {.raises.} =
-  ## The first GPU. Raises `NameNotFound` when there is none.
+  ## The first GPU of the first platform that has one. Raises `NameNotFound` when there is none.
   result = Device(dev: nil, ctx: nil, queue: nil, name: "", exact: false, problem: "")
-  var platform = Handle(nil)
-  var got = 0'u32
-  if clGetPlatformIDs(1, addr platform, addr got) != 0 or got == 0'u32: raise NameNotFound
-  if clGetDeviceIDs(platform, GpuKind, 1, addr result.dev, addr got) != 0 or got == 0'u32: raise NameNotFound
+  var platforms = default(array[16, Handle])
+  var n = 0'u32
+  if clGetPlatformIDs(16, addr platforms[0], addr n) != 0: raise NameNotFound
+  var found = false
+  for i in 0 ..< min(int(n), 16):       # one may be for the CPU only
+    var got = 0'u32
+    if clGetDeviceIDs(platforms[i], GpuKind, 1, addr result.dev, addr got) == 0 and got > 0'u32:
+      found = true
+      break
+  if not found: raise NameNotFound
   var name = default(array[256, char])
   if clGetDeviceInfo(result.dev, DeviceName, 255, addr name[0], nil) == 0:
     for c in name:

@@ -134,6 +134,16 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 
 The C declarations of `In` and `Out` are made from the Nim types; if the sizes differ, the kernel does not compile. Integers, floats, arrays and objects of these can be passed. `bool`, `string` and `seq` are refused with a reason.
 
+It uses OpenCL, so NVIDIA, Apple and Intel GPUs run the same code. The GPU test (`tests/tdevice.nim`) passes on:
+
+| GPU | System | Division and square root of floats |
+|---|---|---|
+| NVIDIA RTX 2000 Ada (driver 620.85.02) | Linux x86-64 | rounded as on the CPU |
+| Apple M2 | macOS arm64 | rounded as on the CPU |
+| Intel Iris Xe (intel-compute-runtime 26.44) | Linux x86-64 | not promised; a kernel that uses them on floats is refused |
+
+On Linux it needs `libOpenCL` and the driver of the GPU. AMD GPUs were not tried.
+
 Built with `-d:gpu`, `examples/compute_server.nim` runs the computations that another machine asks for on the GPU.
 
 ## Share work between different machines
@@ -186,15 +196,16 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - Numbers of different width (int32 and int64) are refused.
 - Only one `migrate` can be given.
 - Comparing the types of a computation starts with equal fingerprints (FNV-1a, 64 bits). It is no defence against a hostile peer.
-- Not tried on a big endian machine. Only the first GPU is used.
+- Not tried on a big endian machine. Only one GPU is used: the first one of the first OpenCL platform that has any.
 - No reconnecting, no resending, no liveness check.
 - `serveCalls` closes a connection with a `TimeoutError` when it takes more than 60 seconds (`idleMs`) to receive an answer and send the next request. Otherwise silent connections would use up the file descriptors and nobody else would get an answer. The time of the computation does not count. A side that wants to stay connected calls `checkClock` now and then. `openLink` has no deadline; its user sets one with `renew`.
-- The live reload test (`tests/live.sh`) needs a nimony with `nifexec` (live reload), which is proposed to nimony and not merged yet. Linux x86-64 and macOS arm64.
+- The live reload test (`tests/live.sh`) needs a nimony with `nifexec` (live reload), which is [proposed to nimony](https://github.com/nim-lang/nimony/pull/3651) and not merged yet. Linux x86-64 and macOS arm64.
 
 ## Where it was tested (2026-12-23)
 
 - Linux x86-64: `nimony c` and `nimony n`
-- macOS arm64: `nimony c`. The GPU test (`tests/tdevice.nim`) on an Apple M2; it also passes with `nimony c` on Linux x86-64 with an Iris Xe (intel-compute-runtime 26.44) (2026-12-23)
+- macOS arm64: `nimony c`
+- GPUs: see [To the GPU](#to-the-gpu) (NVIDIA: 2026-12-24)
 - Asked from Linux, answered by the CPU and the GPU of a Mac (over `ssh`)
 - Between macOS arm64 and Linux x86-64, in both directions (over `ssh`)
 - Live reload (`tests/live.sh`): Linux x86-64 and macOS arm64
@@ -208,7 +219,7 @@ The test for damaged input (`tests/tversions.nim`) cuts values at every length, 
 
 typedwire connects two programs. **nimony-fleet**, a proprietary library of ours that builds on it, spreads many jobs over machines and accelerators of different make:
 
-- CPUs, GPUs (OpenCL, Vulkan) and the accelerators of Android phones work on the same jobs. It was run on macOS, Linux and Android.
+- CPUs, GPUs and the accelerators of Android phones work on the same jobs. It was run on macOS, Linux and Android, with GPUs from NVIDIA (RTX 2000 Ada), Apple (M2) and Intel (Iris Xe) through OpenCL and Vulkan, and with the GPUs of two phones (Mali-G78, PowerVR) through Vulkan.
 - A machine that goes away gives its job back, and a job that must not run twice is not given out again when it may have run.
 - Integer jobs, and floats within the rules it sets for CPUs and GPUs, get the same answer on every machine.
 

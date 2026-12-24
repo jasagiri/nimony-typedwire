@@ -13,6 +13,12 @@ for t in tformat tcore tversions tslot tlink tcalls tidle tclocks tcollatz tclst
 if [ "$mode" = c ]; then
   if [ "$(uname)" = Darwin ] || ls /etc/OpenCL/vendors/*.icd > /dev/null 2>&1; then
     build tdevice tests/tdevice.nim; run tdevice
+    if [ "$(uname)" = Linux ] && [ "$(tail -n 1 "$out/log")" = "device ok" ]; then # a platform without a GPU comes first
+      cc -shared -fPIC -o "$out/two.so" tests/two_platforms.c -ldl
+      LD_PRELOAD="$out/two.so" "$out/tdevice" > "$out/log" 2>&1 && grep -qx "device ok" "$out/log" ||
+        { cat "$out/log"; echo "FAILURE: tdevice, two platforms"; exit 1; }
+      echo "device ok behind a platform without a GPU"
+    fi
   else echo "SKIPPED: tdevice, there is no OpenCL driver"; fi
 fi
 build worker examples/spread_worker.nim; build spread examples/spread.nim

@@ -134,6 +134,16 @@ let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 
 `In` と `Out` の C の宣言は Nim の型から作り、大きさが違えばカーネルのコンパイルが止まる。渡せるのは整数・小数・配列とその object。`bool`・`string`・`seq` は理由を付けて断る。
 
+OpenCL を使うので、NVIDIA・Apple・Intel の GPU で同じコードが動く。GPU の試験 (`tests/tdevice.nim`) は次で通る。
+
+| GPU | 環境 | 小数の割り算と平方根 |
+|---|---|---|
+| NVIDIA RTX 2000 Ada (ドライバー 620.85.02) | Linux x86-64 | CPU と同じ丸め |
+| Apple M2 | macOS arm64 | CPU と同じ丸め |
+| Intel Iris Xe (intel-compute-runtime 26.44) | Linux x86-64 | 約束されない。小数で使う核は断る |
+
+Linux では `libOpenCL` と GPU のドライバーが要る。AMD の GPU では試していない。
+
 例 `examples/compute_server.nim` を `-d:gpu` で組むと、別の機械から頼まれた計算を GPU で行う。
 
 ## 違う機械で分け合う
@@ -186,15 +196,16 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - 数の幅の違い (int32 と int64) は断る。
 - 渡せる `migrate` は 1 つ。
 - 計算の型の照合は指紋 (FNV-1a、64 ビット) の一致から始める。悪意のある相手を防ぐものではない。
-- big endian の機械では試していない。GPU は最初の 1 台だけを使う。
+- big endian の機械では試していない。使う GPU は 1 台だけで、GPU のある最初の OpenCL プラットフォームの 1 台目。
 - 切れた接続のやり直し・再送・生死の確認は無い。
 - `serveCalls` は、60 秒 (`idleMs`) のあいだに答えを受け取って次の依頼を送り終えない接続を `TimeoutError` で切る。黙った接続がファイル記述子を使い切り、ほかの相手に答えられなくなるため。計算の時間は数えない。つないだままにしたい側は、ときどき `checkClock` を呼ぶ。`openLink` には期限が無いので、使う側が `renew` で付ける。
-- 差し替えの試験 (`tests/live.sh`) は、`nifexec` (差し替え) のある nimony が要る。本家には提案の段階で、まだ入っていない。Linux x86-64 と macOS arm64。
+- 差し替えの試験 (`tests/live.sh`) は、`nifexec` (差し替え) のある nimony が要る。本家には[提案の段階](https://github.com/nim-lang/nimony/pull/3651)で、まだ入っていない。Linux x86-64 と macOS arm64。
 
 ## 確かめた環境 (2026-12-23)
 
 - Linux x86-64: `nimony c` と `nimony n`
-- macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2。Linux x86-64 の Iris Xe (intel-compute-runtime 26.44) でも `nimony c` で通る (2026-12-23)
+- macOS arm64: `nimony c`
+- GPU: 「GPU へ渡す」の表 (NVIDIA は 2026-12-24)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
 - 差し替え (`tests/live.sh`): Linux x86-64 と macOS arm64
@@ -208,7 +219,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 
 typedwire は 2 つのプログラムをつなぐ。**nimony-fleet** は、その上に作った、同じ作者のプロプライエタリのライブラリで、たくさんの仕事を種類の違う機械と演算装置に分ける。
 
-- CPU、GPU (OpenCL・Vulkan)、Android の電話のアクセラレータが、同じ仕事を分け合う。macOS・Linux・Android で動かした。
+- CPU、GPU、Android の電話のアクセラレータが、同じ仕事を分け合う。macOS・Linux・Android で動かした。GPU は、NVIDIA (RTX 2000 Ada)・Apple (M2)・Intel (Iris Xe) を OpenCL と Vulkan で、電話 2 台 (Mali-G78・PowerVR) を Vulkan で動かした。
 - 消えた機械の仕事は、ほかが引き継ぐ。2 回動いては困る仕事は、動いたかもしれないときには渡し直さない。
 - 整数の仕事と、CPU と GPU について決めた規則の中の小数の仕事は、どの機械でも同じ答えになる。
 
