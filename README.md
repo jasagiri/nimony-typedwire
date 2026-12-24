@@ -57,12 +57,13 @@ while recv(k, j): send k, Answer(...)
 
 ```nim
 import typedwire/slots
+{.feature: "assumeSync".}                    # the global is used by one thread
 
 type State = StateV2                          # StateV1 in the version before
 proc upgrade(old: StateV1): StateV2 = ...
 var place = Slot()
 
-proc step() =
+proc step() {.raises.} =
   let s = current(place, upgrade)             # converts once, the first time
   inc s.v.ticks
 ```

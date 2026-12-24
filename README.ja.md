@@ -57,12 +57,13 @@ while recv(k, j): send k, Answer(...)
 
 ```nim
 import typedwire/slots
+{.feature: "assumeSync".}                    # 大域変数を使うのは 1 つのスレッドだけ
 
 type State = StateV2                          # 前の版では StateV1
 proc upgrade(old: StateV1): StateV2 = ...
 var place = Slot()
 
-proc step() =
+proc step() {.raises.} =
   let s = current(place, upgrade)             # 最初の 1 回だけ変換する
   inc s.v.ticks
 ```
