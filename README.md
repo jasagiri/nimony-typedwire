@@ -1,83 +1,85 @@
 # nimony-typedwire
 
-nimony のプログラムどうし、または同じプログラムの新旧の版どうしで、型の付いた値を渡すライブラリ。
+English | [日本語](README.ja.md)
 
-つないだ直後に互いの型の構造を見せ合い、合わなければ、値を 1 つも送らずに両方が理由を知る。
+A library that passes typed values between nimony programs, or between the old and the new version of one program.
 
-| 相手の型 | どうなるか |
+Right after connecting, both ends show each other the structure of their types. If the types do not fit, not a single value is sent and both ends know why.
+
+| The peer's type | What happens |
 |---|---|
-| 同じ | そのまま読む (`Same`) |
-| 受け取る側に欄や enum の値が増えた、順番が変わった | 名前で読む。無い欄は型の既定値 (`Grown`) |
-| 欄が消えた、型が変わった | 断る (`Differs`)。`migrate` を渡してあれば、それを通す |
+| the same | read as it is (`Same`) |
+| the reader has more fields or enum values, or another order | read by name; a missing field gets the default of its type (`Grown`) |
+| a field is gone or has another type | refused (`Differs`), unless a `migrate` was given: then the value goes through it |
 
-`std/channels` もストリーム越しに値を送れるが、メモリの中身をそのまま送るので、型の照合をせず、`string` や `seq` を含む型は扱わない。
+`std/channels` can send values over a stream too, but it sends the memory as it is: it does not compare the types, and it does not take types that contain a `string` or a `seq`.
 
-## 試す
+## Try it
 
 ```sh
-./test.sh <nimony>        # 試験と、版の違う 2 つのプログラムの通信 7 通り
-./test.sh <nimony> n      # ネイティブ生成 (Linux x86-64)
+./test.sh <nimony>        # the tests, and 7 conversations between programs of different versions
+./test.sh <nimony> n      # native code generation (Linux x86-64)
 ```
 
-手で動かすとき (`<nimony>` は nimony の実行ファイル):
+By hand (`<nimony>` is the nimony executable):
 
 ```sh
 <nimony> c -o:/tmp/server examples/server.nim
 <nimony> c -o:/tmp/client examples/client.nim
-/tmp/server 3 7070                  # 版 3 のサーバ。3only にすると古い版を断る
-/tmp/client 1 127.0.0.1:7070        # 別の端末で、版 1 のクライアント
+/tmp/server 3 7070                  # a server of version 3; 3only refuses older versions
+/tmp/client 1 127.0.0.1:7070        # in another terminal: a client of version 1
 ```
 
-別の機械とつなぐときは、クライアントのアドレスを変えるか、`ssh -L 7070:127.0.0.1:7070 <機械>` で転送する。**暗号化も認証も無く、例のサーバは全部のネットワークで待ち受ける。** 信頼できない網では ssh の転送か TLS のストリームを使う。
+To reach another machine, change the address the client gets, or forward the port with `ssh -L 7070:127.0.0.1:7070 <machine>`. **There is no encryption and no authentication, and the example server listens on all networks.** On a network you do not trust, use an ssh tunnel or a TLS stream.
 
-## 使い方
+## Usage
 
 ```nim
-import typedwire          # nimony に --path:<このリポジトリ>/src を渡す
+import typedwire          # pass --path:<this repository>/src to nimony
 
 func upgrade(old: JobV2): JobV3 = ...
 
-var k = openLink[Answer, JobV3, JobV2](r, w, upgrade)   # 送る型, 受け取る型, 古い型
+var k = openLink[Answer, JobV3, JobV2](r, w, upgrade)   # type to send, type to receive, older type
 if k.refusal.len > 0: echo k.refusal
 var j = default(JobV3)
 while recv(k, j): send k, Answer(...)
 ```
 
-`r`・`w` は `std/streamio` の `connect`・`openStreams`・`pipe` が返すもの。`upgrade` の引数と戻り値の型はコンパイラが確かめる。古い型より前の版も、古い型として読めれば通る (版 1 → 版 2 → `upgrade` → 版 3)。
+`r` and `w` are what `connect`, `openStreams` and `pipe` of `std/streamio` return. The compiler checks the parameter and the result type of `upgrade`. A version older than the older type works too if it can be read as that type (version 1 → version 2 → `upgrade` → version 3).
 
-通信を使わず、`shapeOf`・`compare`・`toBytes`・`fromBytes` だけでも使える (状態をファイルに残す、新しいプロセスに引き継ぐ)。
+`shapeOf`, `compare`, `toBytes` and `fromBytes` are usable without a connection, for example to keep state in a file or to hand it to a new process.
 
-## 動いているプログラムの状態を、次の版へ渡す
+## Hand the state of a running program to its next version
 
-`nifexec` (nimony の HCR) は、同じ名前の型が変わった差し替えを断る。古い型の値がどこに残っているか分からないため。そこで状態の型は版ごとに名前を分け、大域変数には `Slot` だけを置く。
+`nifexec` (live reload for nimony) refuses a reload in which a type of the same name changed, because it cannot know where values of the old type are left. So give the type of the state a name per version, and keep only a `Slot` in the global variable.
 
 ```nim
 import typedwire/slots
 
-type State = StateV2                          # 前の版では StateV1
+type State = StateV2                          # StateV1 in the version before
 proc upgrade(old: StateV1): StateV2 = ...
 var place = Slot()
 
 proc step() =
-  let s = current(place, upgrade)             # 最初の 1 回だけ変換する
+  let s = current(place, upgrade)             # converts once, the first time
   inc s.v.ticks
 ```
 
-- 欄が増えただけなら `upgrade` は要らない (`current(place, State)`)。古い型の宣言も消してよい。
-- 合わない版に差し替えると `BadOperation` が上がり、状態は元のまま残る。合う版に差し替えれば続きから動く。
-- 状態の中で使う型も、変えるなら名前を変える (`Item` → `Thing`)。
-- `current` が返す箱は毎回取り直す。変換の後に古い箱へ書いても、状態には届かない。
-- `Slot` に錠は無い。ほかの大域変数と同じように守る。
-- `save`・`restore` で、新しいプロセスやファイルへ渡せる (差し替えでは変わらない、戻らないループを変えるとき)。
+- If there are only new fields, no `upgrade` is needed (`current(place, State)`), and the declaration of the old type can go.
+- After a reload with a version that does not fit, `BadOperation` is raised and the state stays as it was. Reload a version that fits and the program goes on from there.
+- A type used inside the state needs a new name as well when it changes (`Item` → `Thing`).
+- Take the box that `current` returns anew every time. What is written to an old box after a conversion does not reach the state.
+- A `Slot` has no lock. Guard it like any other global variable.
+- `save` and `restore` pass it to a new process or a file (for changes a reload cannot make, such as a loop that never returns).
 
-## 計算を頼む
+## Ask for a computation
 
-名前・版・型で、別のプログラムに計算を頼む。
+Ask another program for a computation by name, version and types.
 
 ```nim
 import typedwire/calls
 
-proc offer(c: var Call) {.nimcall.} =          # 頼まれる側
+proc offer(c: var Call) {.nimcall.} =          # the side that is asked
   case c.name
   of "move":
     c.answer(1, moveHere)                      # proc (x: Scene): Moved {.nimcall, raises.}
@@ -85,41 +87,41 @@ proc offer(c: var Call) {.nimcall.} =          # 頼まれる側
   else: discard
 serveCalls(r, w, offer)
 
-var k = openCalls(r, w)                        # 頼む側
+var k = openCalls(r, w)                        # the side that asks
 call(k, "move", 2, scene, moved)
 ```
 
-- 引数と答えの型は、計算を動かす前に照合する。欄が増えただけなら通り、合わなければ理由 (`reason(k)`) を付けて断る。
-- 版は意味の版。型が同じまま計算の中身を変えたときに、書く人が上げる。
-- `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。つないだままの相手も、次の `call` から頼める (`tests/live.sh`)。
-- 切れたときに自動でやり直さない。動いたかどうかは、頼む側には分からない。
+- The types of the argument and the answer are compared before the computation runs. New fields are fine; what does not fit is refused with a reason (`reason(k)`).
+- The version is the version of the meaning. Its author raises it when the computation changes while the types stay the same.
+- `offer` is a proc and not a table so that a live reload can add a computation on the spot. A peer that is already connected can ask for it with its next `call` (`tests/live.sh`).
+- Nothing is retried when the connection breaks. The asking side cannot know whether the computation ran.
 
-## 時刻の合わない相手とは組まない
+## No work with a peer whose clock is off
 
-一緒に働く前と、働いている間に、相手の時計との差を確かめる。合わなければ理由を付けて断る。時計は直さない。直すのは時刻同期のサービスの仕事。
+Before and during the work, the difference to the peer's clock is checked. If it is too large, the peer is refused with a reason. The clock is not corrected: that is the job of the time synchronisation service.
 
 ```nim
-var clocks = Clocks(limit: 250 * Millisecond)   # 許す差
-checkClock k, clocks                            # 合わなければ BadOperation、理由は reason(k)
+var clocks = Clocks(limit: 250 * Millisecond)   # the difference allowed
+checkClock k, clocks                            # BadOperation if they disagree; reason(k) says why
 ```
 
-| 断るとき | 理由の例 |
+| Refused when | Example of the reason |
 |---|---|
-| 差が `limit` を越える | `the clock of the peer is 601 ms ahead, more than the 250 ms allowed` |
-| 前に確かめた後で、どちらかの時計が動かされた | `the clock of the peer jumped by -1401 ms` |
-| 往復が遅くて、合っていると言い切れない | `cannot tell whether the clocks agree up to 250 ms: the answer took 600 ms` |
-| 相手が時刻を答えない (古い版) | `nothing is called `typedwire.clock`` |
+| the difference exceeds `limit` | `the clock of the peer is 601 ms ahead, more than the 250 ms allowed` |
+| one of the clocks was set since the last check | `the clock of the peer jumped by -1401 ms` |
+| the round trip is too slow to be sure that they agree | `cannot tell whether the clocks agree up to 250 ms: the answer took 600 ms` |
+| the peer does not tell its time (an older version) | ``nothing is called `typedwire.clock` `` |
 
-- 時計は途中でも動くので、**仕事の区切りごとに呼び直す**。`examples/spread.nim` は 1 区間ごとに確かめ、合わなければその答えを使わず、ほかの機械に回す。
-- 頼む側が相手を選ぶ。頼まれる側からは断らない。
-- どちらの時計が正しいかは分からない。全部の相手に断られたら、手元の時計を疑う。
-- `serveCalls` は、書かなくても `typedwire.clock` に答える。この名前は使わない。
-- 実機 (2026-12-23): 時計が進んでは戻る WSL2 に 60 回つなぎ、57 回は入口で断り、3 回は組んだ後に外した。
+- Clocks move while the program runs, so **call it again for every piece of work**. `examples/spread.nim` checks every interval; if the clocks disagree, it drops the answer and gives the interval to another machine.
+- The asking side chooses its peers. The side that is asked does not refuse.
+- Nobody can tell which of the two clocks is right. If every peer is refused, suspect your own.
+- `serveCalls` answers `typedwire.clock` by itself. Do not use that name.
+- On real machines (2026-12-23): of 60 connections to a WSL2 whose clock runs ahead and jumps back, 57 were refused at the start and 3 were dropped after they had been accepted.
 
-## GPU へ渡す
+## To the GPU
 
 ```nim
-import typedwire/device                        # nimony c だけ
+import typedwire/device                        # nimony c only
 
 var d = openDevice()
 let k = prepare[Body, Vec](d, """
@@ -127,78 +129,78 @@ let k = prepare[Body, Vec](d, """
 let moved = run(d, k, bodies)                  # seq[Body] -> seq[Vec]
 ```
 
-`In` と `Out` の C の宣言は Nim の型から作り、大きさが違えばカーネルのコンパイルが止まる。渡せるのは整数・小数・配列とその object。`bool`・`string`・`seq` は理由を付けて断る。
+The C declarations of `In` and `Out` are made from the Nim types; if the sizes differ, the kernel does not compile. Integers, floats, arrays and objects of these can be passed. `bool`, `string` and `seq` are refused with a reason.
 
-例 `examples/compute_server.nim` を `-d:gpu` で組むと、別の機械から頼まれた計算を GPU で行う。
+Built with `-d:gpu`, `examples/compute_server.nim` runs the computations that another machine asks for on the GPU.
 
-## 違う機械で分け合う
+## Share work between different machines
 
-`examples/spread.nim` は、1 つの探索を何台かに分ける。終わった機械が次を取りに来るので、速い機械が多く受け持つ。消えた機械の分は、ほかが引き継ぐ。
+`examples/spread.nim` splits one search over several machines. A machine that is done fetches the next part, so the fast ones do more. The others take over the part of a machine that disappeared.
 
 ```sh
-<nimony> c -d:release -d:gpu -o:worker examples/spread_worker.nim   # GPU の無い機械では -d:gpu を外す
+<nimony> c -d:release -d:gpu -o:worker examples/spread_worker.nim   # without -d:gpu on a machine that has none
 <nimony> c -d:release -o:spread examples/spread.nim
-ssh -L 7072:127.0.0.1:7072 <機械> ./worker 7072 &                   # 127.0.0.1 だけで待つ
-./spread 1000 127.0.0.1:7072 127.0.0.1:7073                         # 10 億まで
+ssh -L 7072:127.0.0.1:7072 <machine> ./worker 7072 &                # listens on 127.0.0.1 only
+./spread 1000 127.0.0.1:7072 127.0.0.1:7073                         # up to 1 billion
 ```
 
-NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CPU で、100 億までを 16.7 秒で分け合った (2026-12-23)。答えが機械によらないのは、整数だけの計算だから。小数では機械ごとに丸めが違いうる。
+The GPUs of an NVIDIA RTX 2000 Ada, an Apple M2 and an Intel Iris Xe and the CPUs of macOS and WSL2 shared a search up to 10 billion in 16.7 seconds (2026-12-23). The answer does not depend on the machine because the computation uses integers only. With floats, machines may round differently.
 
-引き継いでよいのは、2 回動いても害の無い計算だけ。切れた相手がその分を終えていたかは、頼む側には分からない。
+Only a computation that may run twice without harm can be taken over. The asking side cannot know whether a peer that went away had finished its part.
 
-## 速さと限界 (2026-12-23)
+## Speed and limits (2026-12-23)
 
-8 スレッドの Linux x86-64 (第 11 世代 Core、Iris Xe)、同じ機械の中の TCP、`nimony c -d:release`。`bench/scale.sh` で 1 点 2 秒ずつ測った。
+Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the machine, `nimony c -d:release`. Measured with `bench/scale.sh`, 2 seconds per value.
 
-| 頼み方 | 結果 |
+| How it is asked | Result |
 |---|---|
-| 16 バイト、接続 1 本 | 毎秒 6.5 万回、中央値 14 µs、99% 点 19 µs |
-| 16 バイト、頼む側 16 プロセス・頼まれる側 1 プロセス | 毎秒 19 万回 (これ以上は増えない) |
-| 1 MB / 16 MB の往復 | 0.9 ms / 19 ms |
-| 2.8 ms の計算、1・2・4・8 組のプロセス | 毎秒 353・707・1411・2684 回 (呼ばずに手元で 8 プロセス並べると 2790) |
-| 型が違い、読み替えて受ける | 中央値 28 µs (往復が 2 回になる) |
+| 16 bytes, one connection | 65,000 per second, median 14 µs, 99th percentile 19 µs |
+| 16 bytes, 16 asking processes, 1 answering process | 190,000 per second (it does not get higher) |
+| 1 MB / 16 MB there and back | 0.9 ms / 19 ms |
+| a computation of 2.8 ms, 1, 2, 4 and 8 pairs of processes | 353, 707, 1411 and 2684 per second (2790 with 8 local processes and no calls) |
+| the types differ and the value is converted on arrival | median 28 µs (two round trips) |
 
-- **重い計算は、頼まれる側のプロセスを増やして並べる。** 1 プロセスに 8 本同時に頼むと、毎秒 360〜1640 回の間でぶれた。プールのスレッドが、溜まった仕事をまとめて取り、順に動かすため。
-- object の `seq` は 340〜480 MB/s。数だけの `seq` と `string` は 10 GB/s 以上なので、大きいデータは `seq[float32]` のように並べる。
-- 1 回に送れる長さは既定で 16 MB (`maxFrame`)。
+- **For heavy computations, run more answering processes.** One process that was asked by 8 connections at once varied between 360 and 1640 per second, because a thread of the pool takes the work that has piled up and runs it one after the other.
+- A `seq` of objects moves at 340 to 480 MB/s. A `seq` of plain numbers and a `string` exceed 10 GB/s, so lay out large data like `seq[float32]`.
+- One message can be 16 MB long by default (`maxFrame`).
 
-## 構成
+## Structure
 
-- `src/typedwire/shape.nim`: 型の構造を文字にする、2 つの構造を比べる、指紋
-- `src/typedwire/wire.nim`: 値とバイト列。どの機械でも little endian、詰め物なし
-- `src/typedwire/link.nim`: 接続と照合
-- `src/typedwire/calls.nim`: 計算を頼む・引き受ける
-- `src/typedwire/clocks.nim`: 時計が合っているかの判定
-- `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす。小数は CPU と同じ意味にする (融合しない。正しい丸めを約束しない GPU は、小数の割り算を含む核を断る)
-- `src/typedwire/frames.nim`: 長さ付きの電文 (内部)
-- `src/typedwire/slots.nim`: 型の変わる状態の置き場
-- `src/typedwire/identity.nim`: 実行時の型の見分け (内部)
+- `src/typedwire/shape.nim`: the structure of a type as text, comparing two of them, the fingerprint
+- `src/typedwire/wire.nim`: values and bytes; little endian on every machine, no padding
+- `src/typedwire/link.nim`: the connection and the comparison
+- `src/typedwire/calls.nim`: asking for computations and taking them on
+- `src/typedwire/clocks.nim`: deciding whether two clocks agree
+- `src/typedwire/clstruct.nim`, `device.nim`: OpenCL C declarations from types, and running on the GPU. Floats mean what they mean on the CPU (no fusing; a kernel that divides floats is refused on a GPU that does not promise correct rounding)
+- `src/typedwire/frames.nim`: messages with a length (internal)
+- `src/typedwire/slots.nim`: a place for state whose type changes
+- `src/typedwire/identity.nim`: telling types apart at run time (internal)
 
-## 制限
+## Limitations
 
-- 扱う型は bool・char・整数・小数・string・穴の無い enum・seq・array・object・tuple。`ref`・`ptr`・手続き・`set` はコンパイルが通らない。
-- 構造だけを比べる。名前と型が同じまま意味を変えた欄 (秒からミリ秒など) は見分けられない。名前を変える。
-- 数の幅の違い (int32 と int64) は断る。
-- 渡せる `migrate` は 1 つ。
-- 計算の型の照合は指紋 (FNV-1a、64 ビット) の一致から始める。悪意のある相手を防ぐものではない。
-- big endian の機械では試していない。GPU は最初の 1 台だけを使う。
-- 切れた接続のやり直し・再送・生死の確認は無い。
-- `serveCalls` は、60 秒 (`idleMs`) のあいだに答えを受け取って次の依頼を送り終えない接続を `TimeoutError` で切る。黙った接続がファイル記述子を使い切り、ほかの相手に答えられなくなるため。計算の時間は数えない。つないだままにしたい側は、ときどき `checkClock` を呼ぶ。`openLink` には期限が無いので、使う側が `renew` で付ける。
-- 差し替えの試験 (`tests/live.sh`) は、手元の nimony の枝 (`hcr-execute-1223`) の `nifexec` が要る。本家にはまだ無い。Linux x86-64 と macOS arm64。
+- Supported types: bool, char, integers, floats, string, enums without holes, seq, array, object and tuple. `ref`, `ptr`, procs and `set` do not compile.
+- Only the structure is compared. A field that kept its name and type but changed its meaning (seconds to milliseconds, say) goes unnoticed. Rename it.
+- Numbers of different width (int32 and int64) are refused.
+- Only one `migrate` can be given.
+- Comparing the types of a computation starts with equal fingerprints (FNV-1a, 64 bits). It is no defence against a hostile peer.
+- Not tried on a big endian machine. Only the first GPU is used.
+- No reconnecting, no resending, no liveness check.
+- `serveCalls` closes a connection with a `TimeoutError` when it takes more than 60 seconds (`idleMs`) to receive an answer and send the next request. Otherwise silent connections would use up the file descriptors and nobody else would get an answer. The time of the computation does not count. A side that wants to stay connected calls `checkClock` now and then. `openLink` has no deadline; its user sets one with `renew`.
+- The live reload test (`tests/live.sh`) needs the `nifexec` of a local nimony branch (`hcr-execute-1223`). Upstream does not have it yet. Linux x86-64 and macOS arm64.
 
-## 確かめた環境 (2026-12-23)
+## Where it was tested (2026-12-23)
 
-- Linux x86-64: `nimony c` と `nimony n`
-- macOS arm64: `nimony c`。GPU の試験 (`tests/tdevice.nim`) は Apple M2。Linux x86-64 の Iris Xe (intel-compute-runtime 26.44) でも `nimony c` で通る (2026-12-23)
-- Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
-- macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
-- 差し替え (`tests/live.sh`): Linux x86-64 と macOS arm64
-- WSL2 (Ubuntu 24.04) では、Linux で組んだ `examples/spread_worker.nim` だけを動かした
+- Linux x86-64: `nimony c` and `nimony n`
+- macOS arm64: `nimony c`. The GPU test (`tests/tdevice.nim`) on an Apple M2; it also passes with `nimony c` on Linux x86-64 with an Iris Xe (intel-compute-runtime 26.44) (2026-12-23)
+- Asked from Linux, answered by the CPU and the GPU of a Mac (over `ssh`)
+- Between macOS arm64 and Linux x86-64, in both directions (over `ssh`)
+- Live reload (`tests/live.sh`): Linux x86-64 and macOS arm64
+- On WSL2 (Ubuntu 24.04) only `examples/spread_worker.nim`, built on Linux, was run
 
-ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (23 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0。変異検査は 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。
+Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 23 kinds) as the structure of a type, and 2 million inputs for each of 5 other targets; the last version has no findings. Mutation testing: of 549 mutants 451 were caught, 63 survived and 35 did not compile (Linux, without `slots.nim`).
 
-壊れた入力の試験 (`tests/tversions.nim`) は、値の全部の長さでの切断、1 バイトずつの 4 通りの置き換え、終わらない入れ子、不正な構造の文字列を通す。
+The test for damaged input (`tests/tversions.nim`) cuts values at every length, replaces every byte in 4 ways, and tries endless nesting and malformed structures.
 
-## ライセンス
+## License
 
-MIT License。
+MIT License.
