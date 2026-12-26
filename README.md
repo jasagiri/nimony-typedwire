@@ -136,6 +136,7 @@ echo r.outcome, ": ", r.why                                     # AllNew, AllOld
 - When something is not known (no answer, some of the old code goes on, the way back is refused), it stops, leaves the rest alone and tells which machine runs what.
 - `brief` names procs that return soon. `nifexec` cannot tell a proc that still runs from the address it left on a stack. Whatever is not named here and may still run its old code stops the rollout. Do not name a proc with a loop that never returns.
 - **There may be no way back** once a global variable got a field: `nifexec` refuses to drop it. What helps then is a version that keeps the field and computes as before.
+- **Put a machine first that does no real work.** From the moment a machine has the new version until its answers were compared, whoever calls it gets the answers of the new version, right or wrong. In a trial with a search that was going on, this made the sum wrong although the rollout noticed and went back.
 - The questions are asked with every version, so the computation must not mind running more than once. A difference that no question shows goes unnoticed: in `examples/roll.nim` only half of the last digits show that rounding changed.
 
 `examples/roll.nim` and `examples/roll_worker.nim` are a whole program; `tests/roll.sh` gives three running workers ten versions, good and bad, while a client keeps one connection to each.

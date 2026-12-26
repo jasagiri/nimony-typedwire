@@ -9,6 +9,9 @@
 ##   roll r, "mean", 1, questions, same, change
 ##   case r.outcome ...
 ##
+## Until its answers were compared, a machine gives those of the new version, right or
+## wrong, to everybody who calls it. So the first one should do no real work.
+##
 ## How a machine gets its version is up to `change`, which is usually a command over
 ## ssh that ends in `nifexec reload` (see `changedBy`). A machine never takes code from
 ## a connection.
