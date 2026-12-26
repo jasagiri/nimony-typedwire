@@ -28,6 +28,15 @@ type V4 = object            # reads V3, or V2 through `late`
   more: int
 proc late(old: V2): V4 = quit "migrated a value that fits"
 
+type V5 = object            # a V2 can be read as this, but upgraded it says more
+  ticks: int
+  log: seq[string]
+  speed: int
+  fast: bool
+proc judged(old: V2): V5 = V5(ticks: old.ticks, log: old.log, speed: old.speed, fast: old.speed > 3)
+
+proc speedOf(s: var Slot): int {.raises.} = current(s, V2).v.speed   # leaves the box when it returns
+
 proc errorOf(s: var Slot; what: int): ErrorCode =
   result = Success
   try:
@@ -35,6 +44,7 @@ proc errorOf(s: var Slot; what: int): ErrorCode =
     of 0: discard current(s, Other)
     of 1: discard current(s, V3)
     of 3: discard save(s)
+    of 4: discard current(s, V2)
     else: restore s, "junk", upgrade
   except ErrorCode as e: result = e
 
@@ -44,20 +54,26 @@ proc main() {.raises.} =
   assert errorOf(s, 0) == BadOperation
   assert errorOf(s, 3) == BadOperation
   put s, V1(ticks: 1, log: @["a"])
-  let a = current(s, V1)
-  a.v.ticks = 5
-  assert current(s, V1).v.ticks == 5          # the same box, not a copy
-  assert s.migrations == 0
+  block:
+    let a = current(s, V1)
+    a.v.ticks = 5
+    assert current(s, V1).v.ticks == 5        # the same box, not a copy
+    assert s.migrations == 0
+    assert errorOf(s, 4) == BadOperation      # what a still writes would be lost
+    a.v.ticks = 6
+    assert current(s, V1).v.ticks == 6 and s.migrations == 0
+    a.v.ticks = 5
 
-  let b = current(s, V2)
-  assert b.v.ticks == 5 and b.v.log == @["a"] and b.v.speed == 0
-  b.v.speed = 7
-  assert current(s, V2).v.speed == 7
-  assert s.migrations == 1
+  block:
+    let b = current(s, V2)                    # nobody has it any more
+    assert b.v.ticks == 5 and b.v.log == @["a"] and b.v.speed == 0
+    b.v.speed = 7
+    assert speedOf(s) == 7
+    assert s.migrations == 1
 
   assert errorOf(s, 0) == BadOperation        # does not fit: nothing happened
   assert errorOf(s, 1) == BadOperation
-  assert current(s, V2).v.speed == 7
+  assert speedOf(s) == 7
 
   let saved = save(s)
   let c = current(s, upgrade)
@@ -81,6 +97,12 @@ proc main() {.raises.} =
   assert current(t, late).v.speed == 8
   put t, c.v
   assert current(t, late).v.ticks == "t5"
+
+  var j = Slot()                              # through the proc, although it fits
+  put j, V2(ticks: 1, log: @[], speed: 7)
+  assert current(j, judged).v.fast
+  put j, V2(ticks: 1, log: @[], speed: 7)
+  assert not current(j, V5).v.fast            # without a proc it is only read
 
   # straight from the first version: V1 is read as V2, then upgraded
   var u = Slot()

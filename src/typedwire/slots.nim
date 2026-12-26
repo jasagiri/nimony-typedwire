@@ -14,9 +14,12 @@
 ## The first `current` of the new version turns the value into the new type, all
 ## later ones find it done. The value itself never leaves the program.
 ##
-## What holds on to the old box still sees the old value; it is valid memory, but
-## no longer the state. So take the box anew in every step and do not keep it. A
-## `Slot` has no lock: guard it like any other global.
+## A value of the very type that `upgrade` takes always goes through `upgrade`, also
+## when it could be read as the new type without it.
+##
+## What somebody writes to a box after its value was turned into another type would be
+## lost. So nothing is converted while anybody else still has the box: take it anew in
+## every step and do not keep it. A `Slot` has no lock: guard it like any other global.
 
 {.feature: "untyped".}
 
@@ -32,6 +35,12 @@ type
   Slot* = object
     box: nil AnyBox
     moved: int
+
+func isHeld(s: Slot): bool =
+  ## Somebody other than the slot has the box.
+  # The cast is for the count of a ref, which nimony puts first and has no routine for:
+  # 0 stands for one owner. tests/tslot.nim fails if that changes.
+  result = s.box != nil and cast[ptr int](s.box)[] != 0
 
 proc packed[T](b: AnyBox): string {.nimcall.} = toBytes(Box[T](b).v)
 
@@ -49,12 +58,16 @@ proc become[T](s: var Slot; x: sink T): Box[T] =
   inc s.moved
 
 proc current*[T, Old](s: var Slot; migrate: proc (old: Old): T {.nimcall.}): Box[T] {.raises.} =
-  ## The state as a `T`. A value of another version is read as a `T` if it fits,
-  ## else as an `Old` that goes through `migrate`. Raises `BadOperation` if it is
-  ## neither, or if the slot is empty; the slot is unchanged then.
+  ## The state as a `T`. An `Old` goes through `migrate`. A value of any other version
+  ## is read as a `T` if it fits, else as an `Old` that goes through `migrate`. Raises
+  ## `BadOperation` if it is neither, if the slot is empty, or if the value has to be
+  ## turned into a `T` while somebody else has its box; the slot is unchanged then.
+  let held = isHeld(s)
   let box = s.box
   if box == nil: raise BadOperation
   if box of Box[T]: return Box[T](box)
+  if held: raise BadOperation
+  if box of Box[Old]: return become(s, migrate(Box[Old](box).v))
   let theirs = parseShape(box.shape)
   let f = box.pack
   let bytes = f(box)

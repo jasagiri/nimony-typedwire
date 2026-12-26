@@ -71,7 +71,8 @@ proc step() {.raises.} =
 - If there are only new fields, no `upgrade` is needed (`current(place, State)`), and the declaration of the old type can go.
 - After a reload with a version that does not fit, `BadOperation` is raised and the state stays as it was. Reload a version that fits and the program goes on from there.
 - A type used inside the state needs a new name as well when it changes (`Item` → `Thing`).
-- Take the box that `current` returns anew every time. What is written to an old box after a conversion does not reach the state.
+- A value of the very type that `upgrade` takes always goes through `upgrade`, also when it could be read as the new type.
+- Take the box that `current` returns anew every time. While anybody still has the old one, `current` does not convert but raises `BadOperation`, as what is written to it would be lost. A box is let go when the proc that took it returns.
 - A `Slot` has no lock. Guard it like any other global variable.
 - `save` and `restore` pass it to a new process or a file (for changes a reload cannot make, such as a loop that never returns).
 
