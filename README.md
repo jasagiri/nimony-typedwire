@@ -99,6 +99,47 @@ call(k, "move", 2, scene, moved)
 - `offer` is a proc and not a table so that a live reload can add a computation on the spot. A peer that is already connected can ask for it with its next `call` (`tests/live.sh`).
 - Nothing is retried when the connection breaks. The asking side cannot know whether the computation ran.
 
+## Give several machines a new version, one after the other
+
+While machines are replaced in turn, old and new ones talk to each other. `growth` tells from the types which side has to go first, before anything is touched:
+
+```nim
+import typedwire/growth
+
+let g = growth(Ask1, Answer1, Ask2, Answer2)   # question and answer, old and new
+echo g.order, ": ", g.why
+```
+
+| The change | `order` |
+|---|---|
+| the question gets a field | `ServersFirst` |
+| the answer gets a field | `ClientsFirst` |
+| both get one, or a field gets another type | `SideBySide`: offer both versions of the call, move the callers, then drop the old one |
+| only the order of the fields | `AnyOrder` |
+
+`rollout` replaces one machine, asks it which version it runs, and asks it the same questions as a machine with the old version. Only when the answers agree does the next one get its turn. When they differ, every machine that was replaced gets the old version back.
+
+```nim
+import typedwire/rollout
+
+proc change(address, version: string): Change {.nimcall.} =      # what brings the version there
+  changedBy("./change " & address & " " & version, brief = @["versionHere", "tax", "offer"])
+proc same(ask: Price; old, new: Total): bool {.nimcall.} = old.cents == new.cents
+
+var r = newRollout(@["a:7072", "b:7072"], old = "1", new = "2")
+roll r, "tax", 1, prices, same, change
+echo r.outcome, ": ", r.why                                     # AllNew, AllOld or Stopped
+```
+
+- `change` is a command of yours, over ssh for example, that ends in `nifexec reload`. No machine takes code from a connection.
+- A worker tells its version with `of VersionCall: c.answer(1, versionHere)`. So a rollout that was interrupted is continued by starting it again.
+- When something is not known (no answer, some of the old code goes on, the way back is refused), it stops, leaves the rest alone and tells which machine runs what.
+- `brief` names procs that return soon. `nifexec` cannot tell a proc that still runs from the address it left on a stack. Whatever is not named here and may still run its old code stops the rollout. Do not name a proc with a loop that never returns.
+- **There may be no way back** once a global variable got a field: `nifexec` refuses to drop it. What helps then is a version that keeps the field and computes as before.
+- The questions are asked with every version, so the computation must not mind running more than once. A difference that no question shows goes unnoticed: in `examples/roll.nim` only half of the last digits show that rounding changed.
+
+`examples/roll.nim` and `examples/roll_worker.nim` are a whole program; `tests/roll.sh` gives three running workers ten versions, good and bad, while a client keeps one connection to each.
+
 ## No work with a peer whose clock is off
 
 Before and during the work, the difference to the peer's clock is checked. If it is too large, the peer is refused with a reason. The clock is not corrected: that is the job of the time synchronisation service.
@@ -186,6 +227,8 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - `src/typedwire/clocks.nim`: deciding whether two clocks agree
 - `src/typedwire/clstruct.nim`, `device.nim`: OpenCL C declarations from types, and running on the GPU. Floats mean what they mean on the CPU (no fusing; a kernel that divides floats is refused on a GPU that does not promise correct rounding)
 - `src/typedwire/frames.nim`: messages with a length (internal)
+- `src/typedwire/growth.nim`: which side has to get its new types first
+- `src/typedwire/rollout.nim`: a new version for one machine after the other
 - `src/typedwire/slots.nim`: a place for state whose type changes
 - `src/typedwire/identity.nim`: telling types apart at run time (internal)
 
@@ -199,7 +242,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - Not tried on a big endian machine. Only one GPU is used: the first one of the first OpenCL platform that has any.
 - No reconnecting, no resending, no liveness check.
 - `serveCalls` closes a connection with a `TimeoutError` when it takes more than 60 seconds (`idleMs`) to receive an answer and send the next request. Otherwise silent connections would use up the file descriptors and nobody else would get an answer. The time of the computation does not count. A side that wants to stay connected calls `checkClock` now and then. `openLink` has no deadline; its user sets one with `renew`.
-- The live reload test (`tests/live.sh`) needs a nimony with `nifexec` (live reload), which is [proposed to nimony](https://github.com/nim-lang/nimony/pull/3651) and not merged yet. Linux x86-64 and macOS arm64.
+- The live reload tests (`tests/live.sh`, `tests/roll.sh`) and `rollout` need a nimony with `nifexec` (live reload), which is [proposed to nimony](https://github.com/nim-lang/nimony/pull/3651) and not merged yet. Linux x86-64 and macOS arm64.
 
 ## Where it was tested (2026-12-23)
 
@@ -208,7 +251,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - GPUs: see [To the GPU](#to-the-gpu) (NVIDIA: 2026-12-24)
 - Asked from Linux, answered by the CPU and the GPU of a Mac (over `ssh`)
 - Between macOS arm64 and Linux x86-64, in both directions (over `ssh`)
-- Live reload (`tests/live.sh`): Linux x86-64 and macOS arm64
+- Live reload (`tests/live.sh`; `tests/roll.sh`: 2026-12-26, all workers on one machine): Linux x86-64 and macOS arm64
 - On WSL2 (Ubuntu 24.04) only `examples/spread_worker.nim`, built on Linux, was run
 
 Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 23 kinds) as the structure of a type, and 2 million inputs for each of 5 other targets; the last version has no findings. Mutation testing: of 549 mutants 451 were caught, 63 survived and 35 did not compile (Linux, without `slots.nim`).

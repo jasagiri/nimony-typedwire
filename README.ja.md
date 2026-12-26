@@ -99,6 +99,47 @@ call(k, "move", 2, scene, moved)
 - `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。つないだままの相手も、次の `call` から頼める (`tests/live.sh`)。
 - 切れたときに自動でやり直さない。動いたかどうかは、頼む側には分からない。
 
+## 複数の機械に、新しい版を 1 台ずつ入れる
+
+順に替えている間は、新旧の機械が話し合う。どちらの側を先に替えるかを、`growth` が型から答える。どの機械にも触らないうちに分かる。
+
+```nim
+import typedwire/growth
+
+let g = growth(Ask1, Answer1, Ask2, Answer2)   # 問いと答え、古い型と新しい型
+echo g.order, ": ", g.why
+```
+
+| 変更 | `order` |
+|---|---|
+| 問いに欄を足す | `ServersFirst` (答える側が先) |
+| 答えに欄を足す | `ClientsFirst` (頼む側が先) |
+| 両方に足す、欄の型を変える | `SideBySide`: 両方の版を並べて出し、頼む側を移してから、古い版を消す |
+| 欄の順だけ | `AnyOrder` |
+
+`rollout` は 1 台を替え、どの版で動いているかを尋ね、古い版の機械と同じ問いを出す。答えが合ったときだけ次の機械へ進む。違えば、替えた機械をすべて古い版へ戻す。
+
+```nim
+import typedwire/rollout
+
+proc change(address, version: string): Change {.nimcall.} =      # その版を機械へ届ける
+  changedBy("./change " & address & " " & version, brief = @["versionHere", "tax", "offer"])
+proc same(ask: Price; old, new: Total): bool {.nimcall.} = old.cents == new.cents
+
+var r = newRollout(@["a:7072", "b:7072"], old = "1", new = "2")
+roll r, "tax", 1, prices, same, change
+echo r.outcome, ": ", r.why                                     # AllNew、AllOld、Stopped
+```
+
+- `change` は使い手のコマンド (たとえば ssh 越し) で、最後に `nifexec reload` を呼ぶ。どの機械も、接続からコードを受け取らない。
+- 働き手は `of VersionCall: c.answer(1, versionHere)` で自分の版を答える。だから途中で切れても、もう一度始めれば続きから進む。
+- 分からないこと (答えが無い、古いコードの一部が動き続ける、戻すのを断られた) があれば止まり、残りの機械には触らず、どの機械がどの版かを知らせる。
+- `brief` には、すぐ終わる手続きを書く。`nifexec` は、まだ動いている手続きと、スタックに残った番地とを見分けられない。ここに無い手続きが古いまま動いているかもしれないときは止まる。戻らないループのある手続きを書いてはいけない。
+- 全体変数に欄を足した後は、**戻れないことがある**。欄を消す差し替えを `nifexec` が断るため。そのときは、欄を残して計算だけ元に直した版を出す。
+- 問いはどの版にも出すので、2 回動いてよい計算に限る。問いに現れない違いには気づかない。`examples/roll.nim` でも、丸め方の違いが出るのは末尾の数字の半分だけ。
+
+全体は `examples/roll.nim` と `examples/roll_worker.nim`。`tests/roll.sh` は、クライアントが 3 つの働き手につないだまま、良い版と悪い版を合わせて 10 通り入れる。
+
 ## 時刻の合わない相手とは組まない
 
 一緒に働く前と、働いている間に、相手の時計との差を確かめる。合わなければ理由を付けて断る。時計は直さない。直すのは時刻同期のサービスの仕事。
@@ -186,6 +227,8 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - `src/typedwire/clocks.nim`: 時計が合っているかの判定
 - `src/typedwire/clstruct.nim`・`device.nim`: 型から OpenCL C の宣言を作る、GPU で動かす。小数は CPU と同じ意味にする (融合しない。正しい丸めを約束しない GPU は、小数の割り算を含む核を断る)
 - `src/typedwire/frames.nim`: 長さ付きの電文 (内部)
+- `src/typedwire/growth.nim`: どちらの側の型を先に替えるか
+- `src/typedwire/rollout.nim`: 新しい版を 1 台ずつ入れる
 - `src/typedwire/slots.nim`: 型の変わる状態の置き場
 - `src/typedwire/identity.nim`: 実行時の型の見分け (内部)
 
@@ -199,7 +242,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - big endian の機械では試していない。使う GPU は 1 台だけで、GPU のある最初の OpenCL プラットフォームの 1 台目。
 - 切れた接続のやり直し・再送・生死の確認は無い。
 - `serveCalls` は、60 秒 (`idleMs`) のあいだに答えを受け取って次の依頼を送り終えない接続を `TimeoutError` で切る。黙った接続がファイル記述子を使い切り、ほかの相手に答えられなくなるため。計算の時間は数えない。つないだままにしたい側は、ときどき `checkClock` を呼ぶ。`openLink` には期限が無いので、使う側が `renew` で付ける。
-- 差し替えの試験 (`tests/live.sh`) は、`nifexec` (差し替え) のある nimony が要る。本家には[提案の段階](https://github.com/nim-lang/nimony/pull/3651)で、まだ入っていない。Linux x86-64 と macOS arm64。
+- 差し替えの試験 (`tests/live.sh`、`tests/roll.sh`) と `rollout` は、`nifexec` (差し替え) のある nimony が要る。本家には[提案の段階](https://github.com/nim-lang/nimony/pull/3651)で、まだ入っていない。Linux x86-64 と macOS arm64。
 
 ## 確かめた環境 (2026-12-23)
 
@@ -208,7 +251,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - GPU: 「GPU へ渡す」の表 (NVIDIA は 2026-12-24)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
-- 差し替え (`tests/live.sh`): Linux x86-64 と macOS arm64
+- 差し替え (`tests/live.sh`。`tests/roll.sh` は 2026-12-26、働き手はすべて 1 台の中): Linux x86-64 と macOS arm64
 - WSL2 (Ubuntu 24.04) では、Linux で組んだ `examples/spread_worker.nim` だけを動かした
 
 ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (23 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0。変異検査は 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。
