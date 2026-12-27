@@ -1,0 +1,16 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip libgl1 libfontconfig1 && rm -rf /var/lib/apt/lists/*
+# JetBrains Runtime SDK 21.0.13.1-b1163.136 (Compose Hot Reload wants Java 21) and Gradle 9.9.4,
+# checked against the checksums that the two publish
+RUN curl -fsSL -o /tmp/jbr.tar.gz https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk-21.0.13.1-linux-x64-b1163.136.tar.gz \
+ && echo "ea1ea2d7b94f9e598e2867f362a9a33136a272a2f14c153d138085f42f2f8b3e4ef707eb0db69cba98c2b6ff2c605b3e2aea938173a502d854c6f5a50650ece4  /tmp/jbr.tar.gz" | sha512sum -c - \
+ && mkdir /opt/jbr && tar -xzf /tmp/jbr.tar.gz -C /opt/jbr --strip-components=1 && rm /tmp/jbr.tar.gz
+RUN curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-9.9.4-bin.zip \
+ && echo "b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  /tmp/gradle.zip" | sha256sum -c - \
+ && unzip -q /tmp/gradle.zip -d /opt && rm /tmp/gradle.zip
+ENV JAVA_HOME=/opt/jbr PATH=/opt/jbr/bin:/opt/gradle-9.9.4/bin:$PATH
+COPY . /t
+WORKDIR /t
+# The dependencies are resolved by running the test once while the image is built.
+RUN bash test.sh
+CMD ["bash", "test.sh"]

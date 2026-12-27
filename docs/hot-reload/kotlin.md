@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a Kotlin 2.5.0 program on the desktop JVM was run on Linux x86-64 with Compose Hot Reload 1.3.0 on JetBrains Runtime 21.0.13.1, in explicit mode and without a window. The program has no user interface; its source file was changed and brought in with the `reload` task. Run it again with `docs/hot-reload/run.sh kotlin`; the code is in [`kotlin/`](kotlin/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new function ran in the same process; the counter and a top-level value of the replaced file went on, and the old object kept `price` 5. |
+| `new-fields` | yes | The object made before had the new property. It held 0, not the 1 of the initializer, which a new object had. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | no | A property changed from `Int` to `String` was accepted: the old object held null, a new one `"five"`. |
+| `way-back` | partly | There is no rollback of its own. Restoring the source and reloading ran the old code, and the counter went on. |
+
+Not tried: a Compose user interface, automatic mode and Android.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | Android resets remembered values |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | Android rejects; desktop not documented |
-| Way back | unknown | not documented |
+| Keeps the state | yes | desktop; Android resets remembered values |
+| Changed types get new fields | yes | desktop; the new value is zero, not the initializer |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | desktop took a type change; Android rejects |
+| Way back | partly | restore the source and reload |
 | Meant for production | unknown | not documented |
 
 ## Tools
@@ -48,6 +62,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 ## Where nimony is ahead
 
 - nimony works on native code and needs no special virtual machine, while Compose Hot Reload needs JetBrains Runtime [^1].
+- nimony refuses a field that has another type, while Compose Hot Reload accepted it in the run above and left null in the old object.
 
 ## Sources
 
