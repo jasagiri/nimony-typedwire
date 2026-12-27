@@ -1,329 +1,365 @@
-globals, heap and threads stay	グローバル変数・ヒープ・スレッドが残る
+1.16 logs the change and goes on	1.16 は記録するだけで適用を続ける
+API allows it; tools are for development	API ではできる。道具は開発用
+CLOS instances; defstruct redefinition undefined	CLOS のインスタンスには付く。defstruct の再定義は未定義
+CPU state stays; GL uniforms reset	CPU 側の状態は残り、GL の uniform は初期値に戻る
+DEBUG builds only	DEBUG ビルドだけ
+Debug configurations only	Debug 構成だけ
+Debug mode only	Debug モードだけ
+FsiX patches the compiled program	FsiX がコンパイル済みのプログラムを書き換える
+Guile mentions long-lived systems	Guile の文書が長く動くシステムに触れている
+HMR is documented for development	HMR は開発用として説明されている
+JetBrains Runtime accepts it; HotSwap refuses	JetBrains Runtime は受け付ける。素の HotSwap は断る
+JetBrains Runtime; sbt-revolver restarts	JetBrains Runtime なら残る。sbt-revolver は再起動する
+JetBrains Runtime; the new value is zero	JetBrains Runtime では付く。値はゼロ
+JetBrains Runtime; value is zero; not HotSwap	JetBrains Runtime なら付く。値はゼロで、素の HotSwap はできない
+MARKER drops words, not deferred actions	MARKER は語を消すが DEFER の先は戻さない
+OPcache and worker restarts serve production	OPcache とワーカーの再起動が本番で使われている
+Tdef and Pdef with waits only	待ちを含む Tdef と Pdef だけ
+Unison Cloud	Unison Cloud
+Upgrades are not type checked	アップグレードは型検査されない
+a changed class is accepted silently	変えたクラスは黙って受け付ける
+a changed field type is accepted, then throws	型の変更は受理され、読むと例外になる
+a changed field type was accepted	フィールドの型の変更を受け付けた
+a changed member type is accepted	メンバーの型の変更を受け付ける
+a changed property type was accepted	プロパティの型の変更を受け付けた
+a changed record is accepted silently	変えたレコードは黙って受け付ける
+a changed record loads silently	変えたレコードも黙って読み込む
+a changed slot value is accepted	スロットの値の型の変更を受け付ける
+a changed type is applied; Visual Studio refuses	型を変えても適用される。Visual Studio は拒む
+a changed type is applied; kpatch refuses some	型を変えても適用される。kpatch は一部を拒む
+a changed type was loaded without a check	型を変えても確かめずに読み込む
+a class change drops the old objects	クラスの変更で古いオブジェクトは消える
+a function staying on a stack blocks	スタックに残り続ける関数があると進まない
+a loop calling itself by name moves on	名前で自分を呼ぶループは新しい本体に移る
+a package targets web servers	Web サーバー向けのパッケージがある
+a proposal that is not merged	提案の段階で、まだマージされていない
+a restart leaves no old object	起動し直すので古いオブジェクトが残らない
+a running call keeps its code	実行中の呼び出しは自分のコードを使い続ける
+a running function must be entered again	実行中の関数には入り直す必要がある
+a running task chain keeps old code	動いているタスクの連鎖は古いコードのまま
+a running task keeps the old copy	実行中のタスクは古い写しを使う
+a type declared again is another type	宣言し直した型は別の型になる
+a value passed through hot.data stays	hot.data で渡した値は残る
+a waiting loop is cancelled; a thread crashed	待っているループは打ち切られる。スレッドではクラッシュした
+accepted without a check	確かめずに受け付ける
+accepted; old instances keep old type	受け付ける。古いインスタンスは古い型のまま
+accepts a changed field type	フィールドの型の変更を受け付ける
+accepts another type of value	別の型の値を受け付ける
+active frames keep old bytecodes	実行中のフレームは古いバイトコードのまま
+add the old method slots again	古いメソッドのスロットを足し直す
+added fields start at the default value	追加したフィールドは既定値で始まる
+after the debugger restarts its frame	デバッガがフレームを再開したあと
+an old object is not of the new type	古いオブジェクトは新しい型にならない
+application must rebind data itself	アプリケーションがデータを結び直す必要がある
+arm64 path is experimental	arm64 の経路は実験段階
+asserted clauses survive a reload	assert した節は読み直しても残る
+author writes shadow data or conversion code	作者がシャドウデータか変換のコードを書く
+built for live performance use	ライブ演奏のために作られている
+bundler HMR is for development	バンドラの HMR は開発用
+by hand in code_change	code_change に手で書く
+by hand, as in Erlang	Erlang と同じく手で書く
+by hand; stock actor lacks change_code	手で書く。標準の actor に change_code は無い
+changed interfaces are refused	変わったインターフェースは断る
+checks global types; 2.4.4 stops program	グローバル変数の型を検査する。2.4.4 はプログラムを止める
+class changes need a recompile	クラスの変更には再コンパイルが要る
+compile errors; some edition rules	コンパイルエラーと、エディションの一部の規則
+cyclic programs yes; inner loops undocumented	周期実行のプログラムは移る。内側のループは文書に無い
+data is not checked	データは確かめない
+data is rebuilt after restart	再起動の後にデータを作り直す
+data stays; calls compiled earlier die	データは残るが、前にコンパイルした呼び出しは失敗する
+data stays; unguarded values start again	データは残り、守っていない値は初めに戻る
+debug builds only	デバッグビルドだけ
+debugger remap only; otherwise next call	移せるのはデバッガだけ。ほかは次の呼び出しから
+declared persistent state survives	永続状態と宣言したものは残る
+default accepts; gDSU not tried	既定は受け付ける。gDSU は未試行
+defun redefines primitives silently	defun は組み込み関数も黙って再定義する
+defvar keeps values in the running image	動いているイメージの中で defvar が値を残す
+defvar keeps values; eval-defun resets	defvar は値を残し、eval-defun は初期値に戻す
+deprecated, limited testing	非推奨で、試験も限られている
+described for iterative development	繰り返しながら開発する使い方として説明されている
+designed for upgrades under load	負荷のある中でのアップグレードのために設計されている
+desktop took a type change; Android rejects	デスクトップは型の変更を受け付ける。Android は断る
+desktop; Android resets remembered values	デスクトップ。Android では覚えた値が初期化される
+desktop; the new value is zero, not the initializer	デスクトップでは付く。値は初期値ではなくゼロ
+detected cases restart; documented gaps remain	見つけた場合は再起動する。文書に書かれた抜けがある
+development and debugging tools	開発とデバッグの道具
+development only	開発用だけ
+development practice	開発時のやり方
+development tool	開発用の道具
+development tools	開発用の道具
+development tools only	開発用の道具だけ
+development use	開発用
+docs: heap and globals are kept	文書では、ヒープとグローバル変数が残る
+documented as a development tool	開発用の道具として説明されている
+documented as an IDE development feature	IDE の開発用の機能として説明されている
+evaluate the old definitions again	古い定義をもう一度評価する
+evaluate the old file again	古いファイルをもう一度評価する
+evaluate the old source again	前のソースを評価し直す
+example does not detect layout changes	例は配置の変更を見つけない
+example has no layout check	例に配置の検査は無い
+example swaps between update calls only	例は更新の呼び出しの間でだけ差し替える
+existing instances get the new fields	既にあるインスタンスに新しいフィールドが付く
+existing objects are converted in place	既にあるオブジェクトをその場で変換する
+experimental, meant for development	実験段階で、開発用
+field changes need a restart	フィールドの変更には再起動が要る
+field changes not supported	フィールドの変更には対応していない
+field changes reload the page	フィールドの変更でページを読み込み直す
+fields and heap kept across reload	差し替えの後もフィールドとヒープが残る
+fields can be added, not retyped	フィールドは足せるが、型は変えられない
+gDSU research targets production	gDSU の研究は本番を対象にしている
+game memory survives, library globals reset	ゲームのメモリは残り、ライブラリのグローバル変数は初期値に戻る
+global storage is reused	グローバルの記憶域を使い続ける
+globals and threadvars are kept	グローバル変数とスレッド変数が残る
 globals do; types with values on the heap are refused	グローバル変数には付く。ヒープに値がある型の変更は断る
+globals, heap and threads stay	グローバル変数・ヒープ・スレッドが残る
+got-reload keeps package variables	got-reload はパッケージ変数を残す
+heap stays; the patched crate's statics reset	ヒープは残る。差し替えたクレートの static は初期値に戻る
+host data stays, reloaded library globals reset	ホストのデータは残り、差し替えたライブラリのグローバル変数は初期値に戻る
+host heap survives, library globals reset	ホストのヒープは残り、ライブラリのグローバル変数は初期値に戻る
+host state stays if you design for it	そのように設計すればホストの状態が残る
+host state stays; module values may not	ホストの状態は残る。モジュールの値は残らないことがある
+host state stays; plug-in initializes again	ホスト側の状態は残る。プラグインは初期化し直す
+hotfpc swaps keep them; restarts lose them	hotfpc の差し替えでは残り、再起動では失う
+imports are checked, data layout is not	インポートは検査するが、データの配置は見ない
+in-use NEWCOPY refused; layouts not checked	使用中の NEWCOPY は断る。配置は検査しない
+instances copied, new fields initialised	インスタンスを写し、新しいフィールドを初期化する
+instances get new members, empty values	インスタンスに新しいメンバが付く。値は空
+instances migrate; new variables are nil	インスタンスは移行し、新しい変数は nil になる
+instances updated; new values undocumented	インスタンスは更新される。新しい値は文書に無い
+instantiate the old module again	古いモジュールをもう一度インスタンス化する
+interface mismatch raises an error	インターフェースの食い違いはエラーになる
+jurigged API can revert its patches	jurigged の API は自分のパッチを戻せる
+jurigged patches functions, data stays	jurigged が関数を差し替え、データは残る
+keeps its old body, also inside subsecond::call	subsecond::call の内側でも古い本体のまま
+layout change forces a restart	配置が変わると再起動になる
+layout change refused while old instances live	古いインスタンスがある間、配置の変更は断る
+layout changes are not refused	配置の変更を断らない
+layout changes can corrupt memory	配置の変更でメモリが壊れうる
+library interface is not checked	ライブラリのインターフェースは検査しない
+live patching is used for security fixes	ライブパッチがセキュリティ修正に使われている
+load a replacement with the old body	古い本体の置換をもう一度読み込む
+load errors only; no type check	断るのは読み込みの失敗だけで型は見ない
+load reopens the class, data stays	load がクラスを開き直し、データは残る
+load the first library again	最初のライブラリを読み込み直す
+load the old file again	古いファイルを読み直す
+load the old source again	前のソースを読み込み直す
+mainframe transaction servers	メインフレームのトランザクションサーバーで使われる
+manual shows development use	マニュアルにあるのは開発時の使い方
+many misfits reload; some slip through	合わない変更の多くは再読み込みになるが、通り抜けるものもある
+many refused; pointer risks remain	多くは断る。ポインタの危険は残る
+members and statics kept by name	メンバと静的変数を名前で残す
+merges without any compatibility check	互換性を検査せずに合わせる
+mismatch can end in a dump	食い違うとダンプで終わることがある
+misuse is an ambiguous condition	誤用は ambiguous condition (動作の定めが無い状態) になる
+model kept while init is unchanged	init が変わらない限りモデルは残る
+module tables are merged, instances untouched	モジュールのテーブルは合わせる。インスタンスは変わらない
+needs a fully qualified self call	モジュール名を付けた自分自身の呼び出しが要る
+never-returning functions cannot be redefined	戻らない関数は定義し直せない
+new code needs a fresh symbol lookup	新しいコードを使うにはシンボルを引き直す
+new code never meets old objects	新しいコードは古いオブジェクトに出会わない
+new code only runs in a new program	新しいコードは新しいプログラムでしか動かない
+new code starts with fresh state	新しいコードは新しい状態で始まる
+new code starts; keep data in storage	新しいコードを始める。データはストレージに置く
+new code that fails to type-check against the old types	古い型のままでは型検査に通らない新しいコードだけ拒む
+new field reads nil on old objects	古いオブジェクトでは新しいフィールドが nil
+new methods reach old objects, values do not	新しいメソッドは古いオブジェクトに届くが、値は届かない
+new module fresh; caller data stays	新しいモジュールは初めから、呼ぶ側のデータは残る
+new properties get default values	新しいプロパティに既定値が入る
+new type, new table, copy data	新しい型と表を作り、データを写す
+no code replacement	コードの置き換えが無い
+no compatibility check is documented	互換性の検査は文書に無い
+no conversion; mismatches can corrupt storage	変換は無い。食い違うと記憶域が壊れうる
+no data migration documented	データの移行は文書に無い
+no data migration in library reload	ライブラリの差し替えにデータの移行は無い
+no data shape check before loading	読み込む前にデータの形を検査しない
+no data shape check described	データの形の検査の説明は無い
+no dedicated way documented	専用の方法は文書に無い
+no dedicated way found	専用の方法は見つからない
+no documented hot replacement; restart instead	動作中の置き換えは文書に無い。再起動する
+no documented replacement	置き換えは文書に無い
+no hot reload feature	ホットリロードの機能が無い
+no hot reload feature documented	ホットリロードの機能は文書に無い
+no layout check documented	配置の検査は文書に無い
+no live replacement	動作中の置き換えが無い
+no migration documented	移行の方法は文書に無い
+no migration of live data	動作中のデータの移行は無い
+no migration; restart or rebuild	移行は無い。再起動するか組み直す
+no new ivars on registered classes	登録済みのクラスにインスタンス変数を足せない
+no object update step is documented	オブジェクトを更新する手順は文書に無い
+no official statement; example is debug only	公式の記述は無い。例はデバッグ用だけ
+no record types to migrate	移行の対象になるレコード型が無い
+no replacement feature to check changes	変更を検査する置き換えの機能が無い
+no revert command described	戻す命令の説明は無い
+no revert found	戻す方法は見つからない
+no rollback; load the old object	戻す機能は無く古いオブジェクトを読み直す
+no rollback; load the old plugin	戻す機能は無く古いプラグインを読み直す
+no rollback; reload the old file	戻す機能は無く古いファイルを読み直す
+no room for it in the old object	古いオブジェクトには場所が無い
+no statement about live replacement	動作中の置き換えについての記述が無い
+none documented; rebuild older source	文書に無い。古いソースを組み直す
+not documented	文書に無い
+not documented for plain REPL	素の REPL についての文書は無い
+not in 1.16; unreleased master upgrades objects	1.16 には無い。未リリースの master はオブジェクトを更新する
+not stated	記述が無い
+not stated as production use	本番での使用についての記述が無い
+not stated for the runtime API	ランタイム API についての記述が無い
+objects stay in the image	イメージの中にオブジェクトが残る
+objects stay in the live world	動いている world の中にオブジェクトが残る
+objects stay; injected statics depend on settings	オブジェクトは残る。注入の静的変数は設定しだい
+objects stay; statics of a new library restart	オブジェクトは残る。新しいライブラリの静的変数は初めから
+old IMP returned; caller saves it	古い IMP が返るので、呼び出し側が保存する
+old body stays; calls need invokelatest	本体は古いまま。呼び出しは invokelatest が要る
+old data never meets new layouts	古いデータが新しい配置に出会わない
+old instances are not given new data	古いインスタンスに新しいデータは付かない
+old instances keep the old type	古いインスタンスは古い型のまま
+old objects get nothing	古いオブジェクトには何も付かない
+old objects keep the old class	作成済みのオブジェクトは古いクラスのまま
+old objects keep their layout	古いオブジェクトは元のレイアウトのまま
+old records do not fit new class	古いレコードは新しいクラスに合わない
+old records get nothing	古いレコードには何も付かない
+old source again; RuntimeCompiledCPlusPlus has undo	古いソースを読み直す。RuntimeCompiledCPlusPlus には undo がある
+old struct and EIEIO objects lack the slot	古い struct と EIEIO のオブジェクトにはスロットが無い
+old terms keep their shape	前の項は形が変わらない
+old values are left as they were	作成済みの値はそのまま残る
+only a loop written as a tail call	末尾呼び出しで書いたループだけ
+only a loop written with `Tailcall`	`Tailcall` で書いたループだけ
+only a loop written with `goto &sub`	`goto &sub` で書いたループだけ
+only a loop written with `tailcall`	`tailcall` で書いたループだけ
+only a property added to the metaclass	メタクラスに足したプロパティだけ
+only as a tail message to itself	自分への末尾メッセージで書いた場合だけ
+only by loading an older build	古いビルドを読み込むしかない
+only by loading the old source again	古いソースを読み直すだけ
+only by loading the older library	古いライブラリを読み直すだけ
+only by putting the older library back	古いライブラリを置き直すだけ
+only by reloading older source	古いソースを差し替えるしかない
+only data the host owns	ホストが持つデータだけ
+only functions called by name are new	新しくなるのは名前で呼ぶ関数だけ
+only functions that call each other by name	名前で呼び合う関数のループだけ
+only if each round re-reads the handle	毎回ハンドルを読み直すときだけ
+only if it looks up new code	新しいコードを引き直すときだけ
+only memory that the host passes in	ホストが渡すメモリの中身だけ
+only redefinable GOOPS classes migrate	再定義できる GOOPS のクラスだけが移行する
+only shaders change, not application loops	変わるのはシェーダーだけで、アプリケーションのループは変わらない
+only syntax and readonly errors	構文と readonly のエラーだけ
+only the live functions it calls are new	新しくなるのはループが呼ぶ live 関数だけ
+only with multi-versioned applications	multi-versioned のアプリケーションだけ
+own body stays; calls by name update	ループ本体はそのまま。名前での呼び出しは新しくなる
+own body stays; calls through vars update	ループ本体はそのまま。var 経由の呼び出しは新しくなる
+own body stays; deferred words update	ループ本体はそのまま。DEFER した語は新しくなる
+part of a static struct starts again	static な構造体の一部が初期値に戻る
+patches can be disabled or undone	パッチを無効にするか取り消せる
+patches leave data in place	パッチはデータに触れない
+pendent function keeps old definition	中断中の関数は古い定義のまま
+plug-ins aim at availability; reload is example	プラグインは可用性が目的。差し替えは例として載る
+plugins yes; hot reload not a goal	プラグインは想定内。ホットリロードは目的でない
+possible, not supported by mix release	できるが、mix release は対応していない
+process and its objects stay	プロセスとそのオブジェクトが残る
+process keeps running; code patched in place	プロセスは動き続け、コードをその場で書き換える
+process state survives a reload	差し替えの後もプロセスの状態が残る
+process state survives a switch	切り替えの後もプロセスの状態が残る
+purpose is debugging in development	目的は開発時のデバッグ
+record uid mismatch is an error	レコードの uid の食い違いはエラーになる
+recursive loops do, repeat loops do not	再帰のループは移り repeat は移らない
+redefine with the old class files	古いクラスファイルで定義し直す
+redefining a var keeps other state	var を定義し直しても、ほかの状態は残る
+redeploy the old files	古いファイルをデプロイし直す
+region data stays; working storage is per run	リージョンのデータは残る。作業領域は実行ごとに作る
+release downgrade with down instructions	down の命令を使うリリースのダウングレード
+release downgrade, as in Erlang	Erlang と同じくリリースのダウングレード
+release downgrade, written by hand	リリースのダウングレード (手書き)
+release handling for running systems	動いているシステムのためのリリース管理がある
+relink the old shader; uniforms reset	古いシェーダーをリンクし直す。uniform は 0 に戻る
+reload is a REPL feature	差し替えは REPL の機能
+reload path does not type check	差し替えの経路では型を検査しない
+reload the old source; reset values stay	古いソースを読み込み直す。消えた値は戻らない
+reload the source of the version before	前の版のソースを差し替える
+reload the version before	前の版を読み込み直す
+reload tool is Studio only	差し替えの道具は Studio だけ
+reload tools are for development	差し替えの道具は開発用
+reloaded procs must be off the stack	差し替える手続きがスタックに無いことが条件
+reloaders found are experimental	見つかった道具は実験段階
+reloading is meant for development	差し替えは開発用
+removeMetaClass restores compiled methods	removeMetaClass でコンパイルしたメソッドに戻る
+replaced methods; a reloaded script is new	メソッドの置き換えでは残る。読み直したスクリプトは新しい
+replacement ignores it; injection may crash	動的置換は黙って無視する。注入ツールは落ちることがある
+reported use on Deep Space 1	Deep Space 1 での使用が報告されている
+require the old module again	古いモジュールを require し直す
+restart cannot mix old data with new code	再起動なので、古いデータと新しいコードが混ざらない
+restart loses memory	再起動でメモリの中身を失う
+restart the program	プログラムを再起動する
+restore source version, activate again	ソースの版を戻し、有効化し直す
+restore the source and reload	ソースを戻して読み込み直す
+revert logged changes (Epicea)	記録した変更を取り消す (Epicea)
+running code is not replaced	実行中のコードは置き換わらない
+running frames keep the old function	実行中のフレームは古い関数のまま
+running functions keep old code	実行中の関数は古いコードのまま
+running loop stays old; self-calls overflow	実行中のループは古いまま。自己呼び出しはスタックがあふれる
+running method stays in old code	実行中のメソッドは古いコードのまま
+running routine keeps old code until return	実行中のルーチンは、戻るまで古いコードのまま
+running sessions are not migrated	動いているセッションは移行しない
+safe with threads; no policy	スレッドがあっても安全。本番についての方針は無い
+same shell, variables stay	同じシェルのままで、変数が残る
+save the old code; added fields must stay	古いコードを保存し直す。追加したフィールドは残す
+save the old file again	古いファイルを保存し直す
+save the old source again	古いソースを保存し直す
+server, buses and proxy settings stay	サーバー・バス・プロキシの設定が残る
+session data stays	セッションのデータが残る
+session stays; -Force resets module variables	セッションは残る。-Force はモジュールの変数を戻す
+size change restarts the state	大きさが変わると状態を最初から作る
+size check only	大きさの検査だけ
+slots added per object; copy-down	オブジェクトごとにスロットを足す。copy-down もある
+some changes raise errors on use	変更によっては、使ったときにエラーになる
+some errors, some cases undefined	エラーになる場合と、未定義の場合がある
+source keeps other objects in the session	source はセッションのほかのオブジェクトを残す
+source the old file again	古いファイルを source し直す
+stale objects are possible	古いままのオブジェクトが残りうる
+stale or broken objects are possible	古いままのオブジェクトや壊れたオブジェクトが残りうる
+state on redeploy not documented	デプロイし直したときの状態は文書に無い
+statics and instances stay	静的変数とインスタンスが残る
+stays old; closing the old library under it crashes	古いままで回り続ける。下の古いライブラリを閉じると落ちる
+stays old; unloading it crashed the process	古いまま。アンロードするとプロセスが落ちた
+stored properties cannot change	格納プロパティは変えられない
+struct changes can crash	構造体の変更でクラッシュしうる
+struct changes need a restart	構造体の変更には再起動が要る
+swap happens only between update calls	更新の呼び出しの間でだけ差し替わる
+switch edition back, with editions	エディションを使っていれば、切り替えて戻せる
+syntax errors refused; runtime mismatches dump	構文エラーは断る。実行時の食い違いはダンプになる
+table columns yes, via views and triggers	表の列は、ビューとトリガーで対応できる
+tables stay; package variables are discarded	表は残り、パッケージ変数は捨てられる
+taken without a check	確かめずに受け付ける
+the library under the loop is unloaded, and it crashes	ループの下のライブラリが外されて落ちる
+the old struct is of another type	古い struct は別の型のまま
+the process is restarted	プロセスを再起動する
+the running function keeps its old body	実行中の関数は古い本体のまま
+the running loop keeps its body	動いているループは本体が変わらない
+the running loop keeps its old body	実行中のループは古い本体のまま
+the running loop keeps the old body	実行中のループは古い本体のまま
+the running method keeps its old body	実行中のメソッドは古い本体のまま
+the running thread keeps the old body	実行中のスレッドは古い本体のまま
+third-party example hands over heap pointer	第三者の例ではヒープのポインタを引き渡す
+through release downgrade	リリースのダウングレードで戻す
+tools refuse rude edits; raw API weaker	道具は対応外の編集を断る。生の API の検査は弱い
+top level define assigns existing variable	トップレベルの define は既にある変数に代入する
+transports into production; sessions may dump	移送で本番に入る。セッションがダンプすることがある
+type changes are not migrated	型の変更は移行しない
+type changes need a restart	型の変更には再起動が要る
+type mismatch is not checked	型の食い違いは検査しない
+types erased; no migration documented	型は消える。移行は文書に無い
+types silently reset; a parse error breaks the script	型は黙って戻る。構文エラーではスクリプトが使えなくなる
+undo exists; the state is lost	undo はあるが状態は消える
+unfit layout change is a compile error	合わない配置の変更はコンパイルエラーになる
+unload-feature for libraries	ライブラリには unload-feature がある
+unsupported edits are flagged	対応していない編集を示す
+used at Meta; public library archived	Meta で使われている。公開のライブラリはアーカイブされた
+used on plants, with warnings	プラントで使われている。文書に事故の注意がある
+user migration hooks or engine reinstancing	利用者が書く移行のフックか、エンジンの作り直し
+values handed over in hot.data stay	hot.data で渡した値は残る
+variables keep values	変数が値を保つ
+variables keep values in the image	イメージの中で変数が値を保つ
+variables survive, sourced file code reruns	変数は残り、source したファイルのコードは再実行される
+warnings and fix errors only	警告と、fix のエラーだけ
+wasmCloud rolls out new instances	wasmCloud は新しいインスタンスを順に展開する
+watch-and-restart is for development	変更を見張って再起動する方法は開発用
 when the code before the loop stays the same	ループより前のコードが変わらないとき
 with the reason; it cannot see addresses the program hides	理由を示して断る。プログラムが隠した番地は見えない
-reload the source of the version before	前の版のソースを差し替える
-a proposal that is not merged	提案の段階で、まだマージされていない
-host state stays; plug-in initializes again	ホスト側の状態は残る。プラグインは初期化し直す
-no migration documented	移行の方法は文書に無い
-running code at unload not covered	外すときに実行中のコードの扱いは書かれていない
-no check documented for plug-in reload	プラグインの差し替え時の検査は文書に無い
-no dedicated command documented	専用の命令は文書に無い
-plug-ins aim at availability; reload is example	プラグインは可用性が目的。差し替えは例として載る
-process keeps running; code patched in place	プロセスは動き続け、コードをその場で書き換える
-layout change refused while old instances live	古いインスタンスがある間、配置の変更は断る
-running method stays in old code	実行中のメソッドは古いコードのまま
-unfit layout change is a compile error	合わない配置の変更はコンパイルエラーになる
-no dedicated way documented	専用の方法は文書に無い
-documented as an IDE development feature	IDE の開発用の機能として説明されている
-patches leave data in place	パッチはデータに触れない
-author writes shadow data or conversion code	作者がシャドウデータか変換のコードを書く
-a function staying on a stack blocks	スタックに残り続ける関数があると進まない
-some cases refused, not meaning changes	断る場合もあるが、意味の変更は見つけない
-patches can be disabled or undone	パッチを無効にするか取り消せる
-live patching is used for security fixes	ライブパッチがセキュリティ修正に使われている
-globals and heap stay	グローバル変数とヒープが残る
-user migration hooks or engine reinstancing	利用者が書く移行のフックか、エンジンの作り直し
-a running function must be entered again	実行中の関数には入り直す必要がある
-Visual Studio refuses, others may crash	Visual Studio は断る。ほかはクラッシュしうる
-only RuntimeCompiledCPlusPlus documents undo	取り消しを文書に書くのは RuntimeCompiledCPlusPlus だけ
-development and debugging tools	開発とデバッグの道具
-restart loses memory	再起動でメモリの中身を失う
-data is rebuilt after restart	再起動の後にデータを作り直す
-the process is restarted	プロセスを再起動する
-restart cannot mix old data with new code	再起動なので、古いデータと新しいコードが混ざらない
-none documented; rebuild older source	文書に無い。古いソースを組み直す
-watch-and-restart is for development	変更を見張って再起動する方法は開発用
-only data the host owns	ホストが持つデータだけ
-struct changes need a restart	構造体の変更には再起動が要る
-not documented	文書に無い
-no layout check documented	配置の検査は文書に無い
-reloaders found are experimental	見つかった道具は実験段階
-hotfpc swaps keep them; restarts lose them	hotfpc の差し替えでは残り、再起動では失う
-layout change forces a restart	配置が変わると再起動になる
-running routine keeps old code until return	実行中のルーチンは、戻るまで古いコードのまま
-detected cases restart; documented gaps remain	見つけた場合は再起動する。文書に書かれた抜けがある
-documented as a development tool	開発用の道具として説明されている
-host data stays, reloaded library globals reset	ホストのデータは残り、差し替えたライブラリのグローバル変数は初期値に戻る
-no data migration in library reload	ライブラリの差し替えにデータの移行は無い
-new code needs a fresh symbol lookup	新しいコードを使うにはシンボルを引き直す
-library interface is not checked	ライブラリのインターフェースは検査しない
-only by loading an older build	古いビルドを読み込むしかない
-no statement about live replacement	動作中の置き換えについての記述が無い
-got-reload keeps package variables	got-reload はパッケージ変数を残す
-field changes not supported	フィールドの変更には対応していない
-never-returning functions cannot be redefined	戻らない関数は定義し直せない
-only test patching libraries restore originals	元に戻せるのはテスト用のパッチのライブラリだけ
-development use	開発用
-third-party example hands over heap pointer	第三者の例ではヒープのポインタを引き渡す
-example does not detect layout changes	例は配置の変更を見つけない
-example swaps between update calls only	例は更新の呼び出しの間でだけ差し替える
-example has no layout check	例に配置の検査は無い
-no official statement; example is debug only	公式の記述は無い。例はデバッグ用だけ
-no documented hot replacement; restart instead	動作中の置き換えは文書に無い。再起動する
-no data migration documented	データの移行は文書に無い
-no documented replacement	置き換えは文書に無い
-no replacement feature to check changes	変更を検査する置き換えの機能が無い
-no dedicated way found	専用の方法は見つからない
-no hot reload feature documented	ホットリロードの機能は文書に無い
-globals and threadvars are kept	グローバル変数とスレッド変数が残る
-type changes are not migrated	型の変更は移行しない
-reloaded procs must be off the stack	差し替える手続きがスタックに無いことが条件
-checks global types; 2.4.4 stops program	グローバル変数の型を検査する。2.4.4 はプログラムを止める
-none documented	文書に無い
-deprecated, limited testing	非推奨で、試験も限られている
-objects stay, implementations swap	オブジェクトは残り、実装が入れ替わる
-no new ivars on registered classes	登録済みのクラスにインスタンス変数を足せない
-running methods not documented	実行中のメソッドの扱いは文書に無い
-type mismatch is not checked	型の食い違いは検査しない
-old IMP returned; caller saves it	古い IMP が返るので、呼び出し側が保存する
-not stated for the runtime API	ランタイム API についての記述が無い
-game memory survives, library globals reset	ゲームのメモリは残り、ライブラリのグローバル変数は初期値に戻る
-size change restarts the state	大きさが変わると状態を最初から作る
-swap happens only between update calls	更新の呼び出しの間でだけ差し替わる
-size check only	大きさの検査だけ
-development only	開発用だけ
-no code replacement	コードの置き換えが無い
-nothing can be loaded	何も読み込めない
-no hot reload feature	ホットリロードの機能が無い
-process memory stays, some thread locals reset	プロセスのメモリは残り、スレッドローカルの一部は初期値に戻る
-struct changes can crash	構造体の変更でクラッシュしうる
-needs a subsecond::call boundary	subsecond::call の境界が要る
-layout changes are not refused	配置の変更を断らない
-development tools	開発用の道具
-objects stay; statics depend on settings	オブジェクトは残る。静的変数は設定による
-stored properties cannot change	格納プロパティは変えられない
-running functions not documented	実行中の関数の扱いは文書に無い
-bad layout edits may crash	配置を誤って変えるとクラッシュしうる
-no revert found	戻す方法は見つからない
-debug builds only	デバッグビルドだけ
-docs: heap and globals are kept	文書では、ヒープとグローバル変数が残る
-type changes need a restart	型の変更には再起動が要る
-loop must call a live function	ループから live の関数を呼ぶ必要がある
-only by reloading older source	古いソースを差し替えるしかない
-arm64 path is experimental	arm64 の経路は実験段階
-host heap survives, library globals reset	ホストのヒープは残り、ライブラリのグローバル変数は初期値に戻る
-field changes need a restart	フィールドの変更には再起動が要る
-layout changes can corrupt memory	配置の変更でメモリが壊れうる
-rl falls back after a crash	rl はクラッシュの後に前の版へ戻る
-development practice	開発時のやり方
-process and its objects stay	プロセスとそのオブジェクトが残る
-fields can be added, not retyped	フィールドは足せるが、型は変えられない
-debugger remap only; otherwise next call	移せるのはデバッガだけ。ほかは次の呼び出しから
-tools refuse rude edits; raw API weaker	道具は対応外の編集を断る。生の API の検査は弱い
-Debug configurations only	Debug 構成だけ
-fields and heap kept across reload	差し替えの後もフィールドとヒープが残る
-existing instances get the new fields	既にあるインスタンスに新しいフィールドが付く
-running frames keep the old function	実行中のフレームは古い関数のまま
-some refused; some accepted but wrong	断るものもあるが、受け入れて誤った動作になるものもある
-only automatic rollback of failed reloads	失敗した差し替えを自動で戻すだけ
-Debug mode only	Debug モードだけ
-process state survives a switch	切り替えの後もプロセスの状態が残る
-by hand in code_change	code_change に手で書く
-needs a fully qualified self call	モジュール名を付けた自分自身の呼び出しが要る
-no data shape check before loading	読み込む前にデータの形を検査しない
-through release downgrade	リリースのダウングレードで戻す
-possible, not supported by mix release	できるが、mix release は対応していない
-release downgrade with down instructions	down の命令を使うリリースのダウングレード
-release handling for running systems	動いているシステムのためのリリース管理がある
-Fable HMR keeps the Elmish model	Fable の HMR は Elmish のモデルを残す
-changed model types not checked	変わったモデルの型は検査しない
-HMR does not check model type	HMR はモデルの型を検査しない
-DEBUG builds only	DEBUG ビルドだけ
-process state survives a reload	差し替えの後もプロセスの状態が残る
-by hand; stock actor lacks change_code	手で書く。標準の actor に change_code は無い
-Upgrades are not type checked	アップグレードは型検査されない
-only through Erlang release handling	Erlang のリリース管理を通す方法だけ
-reload tools are for development	差し替えの道具は開発用
-host state stays, script instance is new	ホストの状態は残り、スクリプトのインスタンスは新しくなる
-change applies at next run	変更は次の実行から有効になる
-global storage is reused	グローバルの記憶域を使い続ける
-not in 1.16; unreleased master upgrades objects	1.16 には無い。未リリースの master はオブジェクトを更新する
-inferred: only function entry is redirected	推定: 関数の先頭だけを付け替える
-wiki says fails; source only logs	wiki では失敗するとあるが、ソースは記録を出すだけ
-experimental, meant for development	実験段階で、開発用
-statics and instances stay	静的変数とインスタンスが残る
-plain HotSwap cannot add fields	標準の HotSwap ではフィールドを足せない
-active frames keep old bytecodes	実行中のフレームは古いバイトコードのまま
-exception, nothing redefined	例外になり、何も再定義されない
-no rollback documented; frames can be popped	戻す方法は文書に無い。フレームは取り除ける
-purpose is debugging in development	目的は開発時のデバッグ
-Android resets remembered values	Android は remember の値を初期化する
-Android rejects; desktop not documented	Android は断る。デスクトップは文書に無い
-by hand, as in Erlang	Erlang と同じく手で書く
-no data shape check described	データの形の検査の説明は無い
-not documented for LFE	LFE についての文書は無い
-manual shows development use	マニュアルにあるのは開発時の使い方
-process restarts, state is lost	プロセスを再起動するので、状態を失う
-no data survives	データは残らない
-loop ends with the process	ループはプロセスとともに終わる
-restart cannot corrupt old data	再起動なので、古いデータが壊れることは無い
-unsupported edits are flagged	対応していない編集を示す
-redefining a var keeps other state	var を定義し直しても、ほかの状態は残る
-old records do not fit new class	古いレコードは新しいクラスに合わない
-only calls through the var update	var を通した呼び出しだけが新しくなる
-not documented for plain REPL	素の REPL についての文書は無い
-defvar keeps values in the running image	動いているイメージの中で defvar が値を残す
-CLOS instances; defstruct redefinition undefined	CLOS のインスタンスには付く。defstruct の再定義は未定義
-inlined or block compiled calls stay old	インライン展開やブロックコンパイルされた呼び出しは古いまま
-some errors, some cases undefined	エラーになる場合と、未定義の場合がある
-reported use on Deep Space 1	Deep Space 1 での使用が報告されている
-defvar keeps values; eval-defun resets	defvar は値を残し、eval-defun は初期値に戻す
-old struct instances not documented	古い構造体のインスタンスの扱いは文書に無い
-defun redefines primitives silently	defun は組み込み関数も黙って再定義する
-unload-feature for libraries	ライブラリには unload-feature がある
-variables keep values in the image	イメージの中で変数が値を保つ
-only through a deferred word	defer で作ったワードを通すときだけ
-misuse is an ambiguous condition	誤用は ambiguous condition (動作の定めが無い状態) になる
-MARKER drops later words	MARKER で後から足したワードを取り除く
-only declared persistent state survives	残すと宣言した状態だけが残る
-new struct type; migration not documented	構造体は新しい型になる。移行は文書に無い
-must go through reloadable entry points	差し替えできるエントリポイントから呼ぶ必要がある
-constant redefinition raises an error	定数の再定義はエラーになる
-a package targets web servers	Web サーバー向けのパッケージがある
-top level define assigns existing variable	トップレベルの define は既にある変数に代入する
-only redefinable GOOPS classes migrate	再定義できる GOOPS のクラスだけが移行する
-only calls that were not inlined	インライン展開されなかった呼び出しだけ
-record uid mismatch is an error	レコードの uid の食い違いはエラーになる
-Guile mentions long-lived systems	Guile の文書が長く動くシステムに触れている
-objects stay in the live world	動いている world の中にオブジェクトが残る
-slots added per object; copy-down	オブジェクトごとにスロットを足す。copy-down もある
-new calls new; running frame old	新しい呼び出しは新しく、実行中のフレームは古いまま
-safe primitives; change checks undocumented	プリミティブは安全。変更の検査は文書に無い
-objects stay in the image	イメージの中にオブジェクトが残る
-instances migrate; new variables are nil	インスタンスは移行し、新しい変数は nil になる
-running activations keep old method	実行中のメソッドは古いまま
-gDSU validates; default not documented	gDSU は検証する。標準の動作は文書に無い
-replay code from changes file	changes ファイルからコードを再生する
-gDSU research targets production	gDSU の研究は本番を対象にしている
-model kept if init is unchanged	init が変わらなければモデルが残る
-field changes reload the page	フィールドの変更でページを読み込み直す
-many misfits reload; some slip through	合わない変更の多くは再読み込みになるが、通り抜けるものもある
-no code rollback documented	コードを戻す方法は文書に無い
-development tools only	開発用の道具だけ
-host state stays; module values may not	ホストの状態は残る。モジュールの値は残らないことがある
-no migration; restart or rebuild	移行は無い。再起動するか組み直す
-only if each round re-reads the handle	毎回ハンドルを読み直すときだけ
-load errors keep old code; no type check	読み込みエラーなら古いコードを残す。型は検査しない
-no rollback described	戻す方法の説明は無い
-used at Meta; public library archived	Meta で使われている。公開のライブラリはアーカイブされた
-restart the program	プログラムを再起動する
-no live replacement	動作中の置き換えが無い
-no live replacement to check	検査の対象になる動作中の置き換えが無い
-reload is a REPL feature	差し替えは REPL の機能
-host state stays if you design for it	そのように設計すればホストの状態が残る
-changed interfaces are refused	変わったインターフェースは断る
-only if it looks up new code	新しいコードを引き直すときだけ
-interface mismatch raises an error	インターフェースの食い違いはエラーになる
-plugins yes; hot reload not a goal	プラグインは想定内。ホットリロードは目的でない
-reloaded predicates follow the file	差し替えた述語はファイルの内容に合わせる
-no record layout case documented	レコードの配置の変更は文書に無い
-inferred: recursive loops do, others unclear	推定: 再帰のループは移る。ほかは分からない
-some changes error or need restart	エラーになる変更や、再起動が要る変更がある
-safe with threads; no policy	スレッドがあっても安全。本番についての方針は無い
-only with hand written save and restore	保存と復元を手で書いたときだけ
-bundler HMR is for development	バンドラの HMR は開発用
-React Hook state, when safe	安全なときに React の Hook の状態が残る
-unsuitable modules lose Fast Refresh	向かないモジュールでは Fast Refresh が効かない
-new code starts; keep data in storage	新しいコードを始める。データはストレージに置く
-new type, new table, copy data	新しい型と表を作り、データを写す
-daemon code replaced; details undocumented	デーモンのコードは置き換わる。詳細は文書に無い
-code typechecks; stored data not checked	コードは型検査する。保存したデータは検査しない
-rollback claimed; old deployments remain	戻せるとの説明がある。古いデプロイが残る
-Unison Cloud	Unison Cloud
-same shell, variables stay	同じシェルのままで、変数が残る
-no record types to migrate	移行の対象になるレコード型が無い
-only syntax and readonly errors	構文と readonly のエラーだけ
-not stated	記述が無い
-members and statics kept by name	メンバと静的変数を名前で残す
-instances get new members, empty values	インスタンスに新しいメンバが付く。値は空
-compile errors rejected, types silently reset	コンパイルエラーは断る。型が合わない値は黙って初期化する
-session data stays	セッションのデータが残る
-old instances keep the old type	古いインスタンスは古い型のまま
-only through invokelatest, else old code	invokelatest を通すときだけ。ほかは古いコード
-old and new types stay distinct	新旧の型は別のものとして残る
-development tool	開発用の道具
-old tables kept, values are overwritten	古いテーブルは残り、値は上書きされる
-module tables are merged, instances untouched	モジュールのテーブルは合わせる。インスタンスは変わらない
-merges without any compatibility check	互換性を検査せずに合わせる
-new module starts fresh	新しいモジュールは最初から始まる
-reload tool is Studio only	差し替えの道具は Studio だけ
-existing objects are converted in place	既にあるオブジェクトをその場で変換する
-new properties get default values	新しいプロパティに既定値が入る
-some changes raise errors on use	変更によっては、使ったときにエラーになる
-state on redeploy not documented	デプロイし直したときの状態は文書に無い
-process data stays, file level code reruns	プロセスのデータは残り、ファイル直下のコードは再実行される
-no object update step is documented	オブジェクトを更新する手順は文書に無い
-no compatibility check is documented	互換性の検査は文書に無い
-described for iterative development	繰り返しながら開発する使い方として説明されている
-new code starts with fresh state	新しいコードは新しい状態で始まる
-no migration of live data	動作中のデータの移行は無い
-running code is not replaced	実行中のコードは置き換わらない
-old data never meets new layouts	古いデータが新しい配置に出会わない
-redeploy the old files	古いファイルをデプロイし直す
-OPcache and worker restarts serve production	OPcache とワーカーの再起動が本番で使われている
-session stays; module variables undocumented	セッションは残る。モジュールの変数は文書に無い
-classes need a new session	クラスの変更には新しいセッションが要る
-types and assemblies cannot be changed	型とアセンブリは変えられない
-module dictionary kept, module code runs again	モジュールの辞書は残り、モジュールのコードは再実行される
-old instances are not given new data	古いインスタンスに新しいデータは付かない
-running functions keep old code	実行中の関数は古いコードのまま
-stale or broken objects are possible	古いままのオブジェクトや壊れたオブジェクトが残りうる
-jurigged API can revert its patches	jurigged の API は自分のパッチを戻せる
-not stated as production use	本番での使用についての記述が無い
-source keeps other objects in the session	source はセッションのほかのオブジェクトを残す
-syntax errors run nothing, data unchecked	構文エラーなら何も実行しない。データは検査しない
-process survives, reloaded constants start new	プロセスは残り、差し替えた定数は新しく始まる
-old instances keep the old class	古いインスタンスは古いクラスのまま
-stale objects are possible	古いままのオブジェクトが残りうる
-reloading is meant for development	差し替えは開発用
-server, buses and proxy settings stay	サーバー・バス・プロキシの設定が残る
-class changes need a recompile	クラスの変更には再コンパイルが要る
-Tdef and Pdef with waits only	待ちを含む Tdef と Pdef だけ
-some bad sources rejected, old kept	誤ったソースの一部は断り、古いものを残す
-only re-evaluate or replay history	評価し直すか、履歴を再生するだけ
-built for live performance use	ライブ演奏のために作られている
-variables survive, sourced file code reruns	変数は残り、source したファイルのコードは再実行される
-class changes reach existing instances	クラスの変更が既にあるインスタンスに届く
-only handed over data or untouched modules	引き渡したデータと、触れていないモジュールだけ
-unaccepted updates abort or reload the page	受け入れられない更新は、中止するかページを読み込み直す
-HMR is documented for development	HMR は開発用として説明されている
-types erased; no migration documented	型は消える。移行は文書に無い
-reload path does not type check	差し替えの経路では型を検査しない
-new instance, unless host shares memory	新しいインスタンスになる。ホストがメモリを共有すれば別
-only imports and element types checked	import と要素の型だけを検査する
-no rollback documented	戻す方法は文書に無い
-wasmCloud rolls out new instances	wasmCloud は新しいインスタンスを順に展開する
-running sessions are not migrated	動いているセッションは移行しない
-mismatch can end in a dump	食い違うとダンプで終わることがある
-syntax errors refused; runtime mismatches dump	構文エラーは断る。実行時の食い違いはダンプになる
-restore source version, activate again	ソースの版を戻し、有効化し直す
-transports into production; sessions may dump	移送で本番に入る。セッションがダンプすることがある
 workspace stays; class namespace emptied	ワークスペースは残り、クラスの名前空間は空になる
-instances updated; new values undocumented	インスタンスは更新される。新しい値は文書に無い
-pendent function keeps old definition	中断中の関数は古い定義のまま
-warnings and fix errors only	警告と、fix のエラーだけ
-region data stays; working storage is per run	リージョンのデータは残る。作業領域は実行ごとに作る
-no conversion; mismatches can corrupt storage	変換は無い。食い違うと記憶域が壊れうる
-a running task keeps the old copy	実行中のタスクは古い写しを使う
-in-use NEWCOPY refused; layouts not checked	使用中の NEWCOPY は断る。配置は検査しない
-only with multi-versioned applications	multi-versioned のアプリケーションだけ
-mainframe transaction servers	メインフレームのトランザクションサーバーで使われる
-variables keep values	変数が値を保つ
-instances copied, new fields initialised	インスタンスを写し、新しいフィールドを初期化する
-cyclic programs yes; inner loops undocumented	周期実行のプログラムは移る。内側のループは文書に無い
-many refused; pointer risks remain	多くは断る。ポインタの危険は残る
-no revert command described	戻す命令の説明は無い
-used on plants, with warnings	プラントで使われている。文書に事故の注意がある
-tables stay; package variables are discarded	表は残り、パッケージ変数は捨てられる
-table columns yes, via views and triggers	表の列は、ビューとトリガーで対応できる
-a running call keeps its code	実行中の呼び出しは自分のコードを使い続ける
-compile errors; some edition rules	コンパイルエラーと、エディションの一部の規則
-switch edition back, with editions	エディションを使っていれば、切り替えて戻せる
-designed for upgrades under load	負荷のある中でのアップグレードのために設計されている
-CPU state stays; GL uniforms reset	CPU 側の状態は残り、GL の uniform は初期値に戻る
-application must rebind data itself	アプリケーションがデータを結び直す必要がある
-only shaders change, not application loops	変わるのはシェーダーだけで、アプリケーションのループは変わらない
-failed compile or link keeps old shader	コンパイルかリンクに失敗すると古いシェーダーを残す
-keep the old object yourself	古いオブジェクトを自分で残しておく
-API allows it; tools are for development	API ではできる。道具は開発用

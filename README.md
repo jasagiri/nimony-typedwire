@@ -224,7 +224,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 
 ## Hot reload in other languages
 
-[docs/hot-reload](docs/hot-reload/README.md) compares nimony's live reload with that of 71 other languages: one table for all, and a page with the sources for each.
+[docs/hot-reload](docs/hot-reload/README.md) compares nimony's live reload with that of 71 other languages: one table for all, and a page with the sources for each. We ran 62 of them, and the programs are there to repeat it.
 
 ## Structure
 

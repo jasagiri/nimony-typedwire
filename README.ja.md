@@ -224,7 +224,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 
 ## ほかの言語の差し替え
 
-[docs/hot-reload](docs/hot-reload/README.ja.md) は、nimony の差し替えと、ほかの 71 言語の同じ機能を比べた文書。全部を 1 枚で比べる表と、言語ごとに出典を付けた 1 枚ずつ (英語) がある。
+[docs/hot-reload](docs/hot-reload/README.ja.md) は、nimony の差し替えと、ほかの 71 言語の同じ機能を比べた文書。全部を 1 枚で比べる表と、言語ごとに出典を付けた 1 枚ずつ (英語) がある。62 言語は実際に動かして確かめ、そのプログラムも置いた。
 
 ## 構成
 
