@@ -1,10 +1,11 @@
-## Makes the tables of README.md from the "At a glance" part of the other files, so that a
-## fact is written once.
+## Makes the tables of README.md and README.ja.md from the "At a glance" part of the other
+## files, so that a fact is written once. summary.ja.tsv has the Japanese for each of the short
+## notes; one that is missing or not used any more is an error.
 ##
 ##   nim r docs/hot-reload/summary.nim           # writes them
 ##   nim r docs/hot-reload/summary.nim --check   # exits with 1 if they are out of date
 
-import std / [algorithm, os, strutils]
+import std / [algorithm, os, strutils, tables]
 
 const
   First = "<!-- made by summary.nim -->"
@@ -14,10 +15,29 @@ const
   Questions = ["Keeps the state", "Changed types get new fields", "A running loop moves on",
                "Refuses what does not fit", "Way back", "Meant for production"]
   Answers = ["yes", "partly", "no", "unknown"]
+  Japanese = {
+    "Language": "言語", "Question": "問い", "nimony": "nimony",
+    "The other $1 languages in numbers": "ほかの $1 言語の集計",
+    "Native": "ネイティブ", "Virtual machine": "仮想マシン",
+    "Image based: Lisp, Smalltalk, Forth": "イメージ型: Lisp・Smalltalk・Forth",
+    "Functional and logic": "関数型・論理型", "Scripting": "スクリプト", "Web": "Web",
+    "Industrial and database": "産業用・データベース", "Shaders": "シェーダー",
+    "Keeps the state": "状態が残る",
+    "Changed types get new fields": "変えた型に新しいフィールドが付く",
+    "A running loop moves on": "実行中のループが新しいコードへ移る",
+    "Refuses what does not fit": "合わない変更を断る",
+    "Way back": "前の版へ戻せる", "Meant for production": "本番用",
+    "yes": "はい", "partly": "一部", "no": "いいえ", "unknown": "不明"}
 
-type Entry = object
-  file, language, group: string
-  answers: array[Questions.len, tuple[answer, short: string]]
+type
+  Entry = object
+    file, language, group: string
+    answers: array[Questions.len, tuple[answer, short: string]]
+  Words = object
+    ## A text in English -> the same in the language of the page. Empty for the English one.
+    file: string
+    known: Table[string, string]
+    used: Table[string, bool]
 
 proc fail(file, what: string) {.noreturn.} = quit file & ": " & what
 
@@ -39,45 +59,69 @@ proc read(path: string): Entry =
   for q, a in result.answers:
     if a.answer.len == 0: fail result.file, "no answer: " & Questions[q]
 
-proc row(e: Entry): string =
+proc japanese(file: string): Words =
+  result = Words(file: file.extractFilename, known: Japanese.toTable)
+  for line in lines(file):
+    let f = line.split('\t')
+    if f.len != 2 or f[1].len == 0: fail result.file, "cannot read: " & line
+    if result.known.hasKeyOrPut(f[0], f[1]): fail result.file, "twice: " & f[0]
+
+proc tr(w: var Words; text: string): string =
+  if w.file.len == 0: return text
+  if text notin w.known: fail w.file, "no translation: " & text
+  w.used[text] = true
+  result = w.known.getOrDefault(text)
+
+proc row(e: Entry; w: var Words): string =
   result = "| [" & e.language & "](" & e.file & ")"
-  for a in e.answers: result.add " | " & (if a.answer == "yes": "**yes**" else: a.answer) & ": " & a.short
+  for a in e.answers: result.add " | " & (if a.answer == "yes": "**" & w.tr("yes") & "**" else: w.tr(a.answer)) & ": " & w.tr(a.short)
   result.add " |\n"
 
-proc tables(entries: seq[Entry]): string =
-  let head = "| Language | " & Questions.join(" | ") & " |\n" & "|---".repeat(Questions.len + 1) & "|\n"
+proc tables(entries: seq[Entry]; w: var Words): string =
+  var head = "| " & w.tr("Language")
+  for q in Questions: head.add " | " & w.tr(q)
+  head.add " |\n" & "|---".repeat(Questions.len + 1) & "|\n"
   var others = 0
   var count: array[Questions.len, array[Answers.len, int]]
-  result = "## nimony\n\n" & head
+  result = "## " & w.tr("nimony") & "\n\n" & head
   for e in entries:
-    if e.file == "nimony.md": result.add row(e)
+    if e.file == "nimony.md": result.add row(e, w)
     else:
       inc others
       for q, a in e.answers: inc count[q][Answers.find(a.answer)]
-  result.add "\n## The other " & $others & " languages in numbers\n\n| Question | " & Answers.join(" | ") & " |\n" &
-    "|---".repeat(Answers.len + 1) & "|\n"
-  for q in 0 ..< Questions.len: result.add "| " & Questions[q] & " | " & count[q].join(" | ") & " |\n"
+  result.add "\n## " & w.tr("The other $1 languages in numbers") % $others & "\n\n| " & w.tr("Question")
+  for a in Answers: result.add " | " & w.tr(a)
+  result.add " |\n" & "|---".repeat(Answers.len + 1) & "|\n"
+  for q in 0 ..< Questions.len: result.add "| " & w.tr(Questions[q]) & " | " & count[q].join(" | ") & " |\n"
   for g in Groups:
-    result.add "\n## " & g & "\n\n" & head
+    result.add "\n## " & w.tr(g) & "\n\n" & head
     for e in entries:
-      if e.group == g and e.file != "nimony.md": result.add row(e)
+      if e.group == g and e.file != "nimony.md": result.add row(e, w)
 
-proc main() =
-  let dir = currentSourcePath().parentDir
-  var entries: seq[Entry] = @[]
-  for path in walkFiles(dir / "*.md"):
-    if path.extractFilename != "README.md": entries.add read(path)
-  entries.sort(proc (a, b: Entry): int = cmpIgnoreCase(a.language, b.language))
-  let readme = dir / "README.md"
+proc update(readme: string; entries: seq[Entry]; w: var Words; check: bool) =
+  let name = readme.extractFilename
   let text = readFile(readme)
   let first = text.find(First)
   let last = text.find(Last)
-  if first < 0 or last < first: fail "README.md", "the place for the tables is missing"
-  let now = text.substr(0, first + First.len - 1) & "\n" & tables(entries) & text.substr(last)
-  if paramCount() == 1 and paramStr(1) == "--check":
-    if now != text: fail "README.md", "the tables are out of date: nim r docs/hot-reload/summary.nim"
-    echo "summary ok: ", entries.len, " languages"
-  elif paramCount() == 0: writeFile readme, now
-  else: quit "usage: summary [--check]"
+  if first < 0 or last < first: fail name, "the place for the tables is missing"
+  let now = text.substr(0, first + First.len - 1) & "\n" & tables(entries, w) & text.substr(last)
+  for k in w.known.keys:
+    if k notin w.used: fail w.file, "not used: " & k
+  if not check: writeFile readme, now
+  elif now != text: fail name, "the tables are out of date: nim r docs/hot-reload/summary.nim"
+
+proc main() =
+  let check = paramCount() == 1 and paramStr(1) == "--check"
+  if paramCount() > 0 and not check: quit "usage: summary [--check]"
+  let dir = currentSourcePath().parentDir
+  var entries: seq[Entry] = @[]
+  for path in walkFiles(dir / "*.md"):
+    if path.extractFilename notin ["README.md", "README.ja.md"]: entries.add read(path)
+  entries.sort(proc (a, b: Entry): int = cmpIgnoreCase(a.language, b.language))
+  var english = Words()
+  update dir / "README.md", entries, english, check
+  var words = japanese(dir / "summary.ja.tsv")
+  update dir / "README.ja.md", entries, words, check
+  if check: echo "summary ok: ", entries.len, " languages"
 
 main()

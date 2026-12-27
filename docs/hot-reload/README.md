@@ -1,5 +1,7 @@
 # Hot reload: nimony and other languages
 
+English | [日本語](README.ja.md)
+
 What happens to a running program when its code is replaced, in nimony and in other languages. There is one file for each language, with its tools, how they work, where it is ahead of nimony and where it is not, and the sources.
 
 nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651) and not merged. It is part of the comparison because typedwire builds on it to [change the types of a running program](../../README.md#hand-the-state-of-a-running-program-to-its-next-version).
