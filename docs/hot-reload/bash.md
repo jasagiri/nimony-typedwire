@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with GNU Bash 5.3.0 (conda-forge). `docs/hot-reload/run.sh bash` does it again, and the program and its versions are in [bash/](bash/). The changed file is sourced again in the running shell, from inside the running loop. The object is an associative array.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter outside the file and one that the file sets with `: "${made:=0}"` went on under the new function, and the array made before kept `price` 5. A variable set with a plain `=` at the top of the file started again. |
+| `new-fields` | no | A new array had the added key; the old one did not. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | no | A change of `price` from a number to two words was taken without a word; the old array kept 5. |
+| `way-back` | partly | Sourcing the old file again ran the old function with the count of now. There is no command for it, and nothing keeps the version before. |
+
+Where this differs from the text below: a running loop and a way back are not "unknown".
+
+Not tried: a reload from a `trap`, and `exec`, which starts the script anew.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | same shell, variables stay |
 | Changed types get new fields | no | no record types to migrate |
-| A running loop moves on | unknown | not documented |
+| A running loop moves on | no | the running function keeps its old body |
 | Refuses what does not fit | no | only syntax and readonly errors |
-| Way back | unknown | not documented |
+| Way back | partly | source the old file again |
 | Meant for production | unknown | not stated |
 
 ## Tools

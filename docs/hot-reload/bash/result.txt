@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+bash: 5.3.0(1)-release
+keeps-state	yes	the counter elsewhere went on from 1 to 2, price 5; the counter of the file, set with : "${made:=0}", went from 1 to 2; one set with a plain = started again (1 before, 1 after)
+new-fields	no	a new array has discount 1, the old one holds nothing; Bash has no types, the record is an associative array
+loop-moves-on	no	the loop goes on with [old]
+refuses-misfit	no	accepted: price is '5' in the old array and '5 EUR' in a new one
+way-back	partly	sourcing the old file again runs the old code with the count of now (5); there is no command for it
