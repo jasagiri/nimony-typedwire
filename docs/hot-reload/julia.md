@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Julia 1.13.5 (official binary) and Revise 3.18.0. `docs/hot-reload/run.sh julia` does it again, and the program and its versions are in [julia/](julia/). Each version is saved over the file that Revise tracks, and the script calls `revise()`, as the REPL does by itself.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The counter went on from 1 to 2 under the new function, and the object made before kept `price` 5. A count that the file sets at its top level went on too, since the line had not changed. |
+| `new-fields` | no | A new object had `discount` 1. The old one stayed on the old type, without the field, and a method on the type no longer took it (MethodError). |
+| `loop-moves-on` | no | The running loop went on with its old body, and a plain call from it gave the old answer. A call through `Base.invokelatest`, written into the loop beforehand, ran the new function. |
+| `refuses-misfit` | no | A change of `price` from Int64 to a vector of strings was accepted. The old object kept the Int64, and a method on the type no longer took it. A function that names no type still read the old value. |
+| `way-back` | partly | Saving the old file again ran the old function with the count of now. There is no command for it. |
+
+Where this differs from the text below: a running loop is "no" here, not "partly", for a change of its body; only what it calls through `invokelatest` moves on. Refusing is "no", not "partly": the types stay distinct, but nothing is refused.
+
+Not tried: redefinition typed into a session without Revise.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | session data stays |
 | Changed types get new fields | no | old instances keep the old type |
-| A running loop moves on | partly | only through invokelatest, else old code |
-| Refuses what does not fit | partly | old and new types stay distinct |
-| Way back | unknown | no dedicated command documented |
+| A running loop moves on | no | old body stays; calls need invokelatest |
+| Refuses what does not fit | no | accepted; old instances keep old type |
+| Way back | partly | save the old file again |
 | Meant for production | no | development tool |
 
 ## Tools
