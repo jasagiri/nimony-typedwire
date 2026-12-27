@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+guile: 3.0.12
+chez: 10.4.1
+keeps-state	yes	the counter went on from 1 to 2, price 5
+new-fields	partly	the object of the redefinable class has the slot, the one of an ordinary class does not
+loop-moves-on	partly	a named let goes on with ("old") (a procedure it calls says ("new")), a procedure that calls itself by name goes on with ("new")
+refuses-misfit	partly	Guile: accepted, the old object holds 5 and a new one "5". Chez, nongenerative record: refused: Exception in make-record-type: incompatible record type cart - different fields; the old record still reads 5
+way-back	partly	loading the source of the version before runs the old code again, the counter at 6; the added slot of the redefinable object is dropped

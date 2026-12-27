@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Guile 3.0.12 and Chez Scheme 10.4.1. In Guile each new version of the source was loaded into the running program; Chez was used for the change of a field type. `docs/hot-reload/run.sh scheme` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | the new procedure ran, the counter went on and the object made before kept its value |
+| `new-fields` | partly | an instance of a class declared with `#:metaclass <redefinable-class>` had the added slot; an instance of an ordinary class did not |
+| `loop-moves-on` | partly | a named `let` kept its body, while the procedure it calls ran the new code; a top level procedure that calls itself by its name ran the new body |
+| `refuses-misfit` | partly | Guile accepted another type of value for a slot and the old instance kept the number; Chez refused a nongenerative record whose field changed from `integer-32` to `double-float` ("incompatible record type") and the old record stayed readable |
+| `way-back` | partly | loading the source of the version before runs the old code again with the state of now; the added slot is dropped |
+
+Where this differs from the pages: none in the answers that the page gave. In Guile a class is redefinable only when declared so.
+
+Not tried: CHICKEN, the Guile REPL server, `,reload` of a declarative module and `define-once`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | top level define assigns existing variable |
 | Changed types get new fields | partly | only redefinable GOOPS classes migrate |
-| A running loop moves on | partly | only calls that were not inlined |
+| A running loop moves on | partly | a loop calling itself by name moves on |
 | Refuses what does not fit | partly | record uid mismatch is an error |
-| Way back | unknown | not documented |
+| Way back | partly | load the old source again |
 | Meant for production | partly | Guile mentions long-lived systems |
 
 ## Tools
