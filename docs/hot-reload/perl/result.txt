@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+perl: 5.44.0
+Module::Refresh: 0.18
+keeps-state	partly	only a call by name reaches the new sub, a call Shop::step compiled before died: Undefined subroutine &Shop::step called, a reference kept from before died; the counter went on from 1 to 2, price 5; the counter of the file, declared with our and //=, went from 1 to 2; a my variable set with = started again (1 before, 1 after)
+new-fields	no	a new object has the field, the old one does not
+loop-moves-on	partly	the loop goes on with [old]; one written with goto &{Shop->can(...)} goes on with [new]; Perl warned: Shop::loop: Can't undef active subroutine
+refuses-misfit	no	accepted: price is a number in the old object and ARRAY in a new one
+way-back	partly	loading the old file again runs the old code with the count of now (8); there is no command for it
+also	with do: a call compiled before answered new, a kept reference old, the running loop [old]
