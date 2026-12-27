@@ -1,0 +1,7 @@
+{
+  "name": "host",
+  "targetType": "executable",
+  "targetPath": "../bin",
+  "dependencies": { "reloaded": { "path": "/opt/reloaded" } },
+  "dflags-ldc": ["-link-defaultlib-shared"]
+}

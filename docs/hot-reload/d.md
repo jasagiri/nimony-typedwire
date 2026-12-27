@@ -4,15 +4,34 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with ReloadeD (commit 8752638) and LDC 1.43.0. ReloadeD's README says it was tested only on Windows; here it ran on Linux after removing a stray `source/app.d` from its library sources. The host owns the data and ReloadeD watches the client library. Reproduce it with `docs/hot-reload/run.sh d`; the program and the script are in [`d/`](d/), the output in [`d/result.txt`](d/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter and the object that the host owns went on; a global of the library started again. |
+| `new-fields` | no | A library that declares one more field reads the variable behind the object (1234). |
+| `loop-moves-on` | no | New calls ran the new library; then the thread inside the loop, whose library had been unloaded, ended the process with a segmentation fault. |
+| `refuses-misfit` | no | Changing the `int` to a `float` was accepted, and the old value reads as 7.00649e-45. |
+| `way-back` | partly | ReloadeD has no revert. Only putting the older library back: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- ReloadeD worked on Linux, which its README does not claim.
+- The page had the loop, the refusal and the way back as not documented.
+
+Not tested: `Runtime.loadLibrary` without ReloadeD, LDC `@dynamicCompile`, the crash handler of ReloadeD, and the D garbage collector heap in the library.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | partly | only data the host owns |
 | Changed types get new fields | no | struct changes need a restart |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | unknown | no layout check documented |
-| Way back | unknown | not documented |
+| A running loop moves on | no | the library under the loop is unloaded, and it crashes |
+| Refuses what does not fit | no | a changed type was loaded without a check |
+| Way back | partly | only by putting the older library back |
 | Meant for production | no | reloaders found are experimental |
 
 ## Tools

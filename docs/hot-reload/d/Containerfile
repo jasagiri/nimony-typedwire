@@ -1,0 +1,16 @@
+FROM docker.io/library/debian:trixie-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils git gcc libc6-dev libcurl4-openssl-dev && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /tmp/ldc.tar.xz https://github.com/ldc-developers/ldc/releases/download/v1.43.0/ldc2-1.43.0-linux-x86_64.tar.xz \
+ && echo "35805db60f47fd1a162b2035da84d96beec37e6d1e7b1edf60498a90acfaedce  /tmp/ldc.tar.xz" | sha256sum -c - \
+ && mkdir /opt/ldc && tar -C /opt/ldc --strip-components=1 -xJf /tmp/ldc.tar.xz && rm /tmp/ldc.tar.xz
+RUN git init -q /opt/reloaded && cd /opt/reloaded \
+ && git fetch -q --depth 1 https://github.com/SrMordred/reloaded 8752638b2bf59aea90bb7378d3896483392fcbda \
+ && git checkout -q FETCH_HEAD \
+ && rm source/app.d   # a scratch main() of the author, which the library build would link
+ENV PATH=/opt/ldc/bin:$PATH
+COPY . /t
+WORKDIR /t
+RUN cd host && dub build --compiler=ldc2 && cd .. && mkdir -p lib variants \
+ && for v in v1 v2 misfit; do ldc2 -shared -link-defaultlib-shared -of=variants/$v.so $v/client.d || exit 1; done \
+ && cp variants/v1.so lib/game.so
+CMD ["bash", "test.sh"]
