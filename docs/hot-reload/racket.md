@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Racket 9.4 (minimal) and the `reloadable` package at commit 2c2320ae3f38. Each new version of the reloadable module was saved over the old file and loaded with `reload!`. `docs/hot-reload/run.sh racket` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | state that the module declares with `make-persistent-state`, the object in it and a counter outside went on; a plain variable of the module started over |
+| `new-fields` | no | the prefab struct made before is not one of the new struct type, and the new accessor raises an error on it |
+| `loop-moves-on` | partly | a named `let` kept its body, while the procedure it calls ran the new code; a procedure of the module that calls itself by its name ran the new body |
+| `refuses-misfit` | no | another type of value for a field was accepted; the kept struct still holds a number |
+| `way-back` | partly | saving the source of the version before loads the old code again; the persistent state stays |
+
+Where this differs from the pages: a loop inside the module picked up the new code without an entry point, when it calls itself or another procedure by name. A change that does not fit was not refused.
+
+Not tried: `enter!` and `dynamic-rerequire` on their own, DrRacket, a change of a constant with constant enforcement on, Typed Racket.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | only declared persistent state survives |
-| Changed types get new fields | unknown | new struct type; migration not documented |
-| A running loop moves on | partly | must go through reloadable entry points |
-| Refuses what does not fit | partly | constant redefinition raises an error |
-| Way back | unknown | not documented |
+| Keeps the state | yes | declared persistent state survives |
+| Changed types get new fields | no | the old struct is of another type |
+| A running loop moves on | partly | a loop calling itself by name moves on |
+| Refuses what does not fit | no | accepts another type of value |
+| Way back | partly | load the old source again |
 | Meant for production | partly | a package targets web servers |
 
 ## Tools

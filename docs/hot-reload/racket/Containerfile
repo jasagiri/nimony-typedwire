@@ -1,0 +1,11 @@
+FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+ADD --checksum=sha256:42ac33af8c5869a2feed711ab66d9dd9abc6d2da98417e9254aed0d62600f7df \
+    https://download.racket-lang.org/installers/9.4/racket-minimal-9.4-x86_64-linux-buster-cs.sh /tmp/racket.sh
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates openssl \
+ && sh /tmp/racket.sh --in-place --dest /opt/racket && rm /tmp/racket.sh \
+ && /opt/racket/bin/raco pkg install --auto --batch --no-docs \
+      'https://git.leastfixedpoint.com/tonyg/racket-reloadable.git#2c2320ae3f380df1f8888db1ab30486604ae49e9'
+ENV PATH=/opt/racket/bin:$PATH
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

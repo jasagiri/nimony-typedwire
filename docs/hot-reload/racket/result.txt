@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+racket: 9.4
+reloadable: commit 2c2320ae3f38
+keeps-state	yes	declared with make-persistent-state in the replaced file, the counter went on from 4 to 5 (price 5), and one outside from 4 to 5; a plain variable of the replaced file started over, from 4 to 1
+new-fields	no	the struct made before is not one of the new struct type, its accessor raises an error
+loop-moves-on	partly	a named let goes on with ("old") (a procedure it calls says ("new")), a procedure that calls itself by name goes on with ("new")
+refuses-misfit	no	accepted: the kept struct holds 5 and a new one "5"
+way-back	partly	saving the source of the version before loads the old code again, the persistent counter at 9
