@@ -4,6 +4,22 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Idris 2 0.8.0 and Chez Scheme 10.4.1, both built from their release sources. One REPL session reloads the changed file with `:reload` and runs it with `:exec`, while a program built from the first version goes on beside it. `docs/hot-reload/run.sh idris` does it again (the first run builds the compiler, which took about half an hour here), and the program and its versions are in [idris/](idris/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | After `:reload` a new run had the new code and counted from the start. The program that was already running went on with the old code. |
+| `new-fields` | no | Only the new run had the added field. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | yes | The code with the changed type ran only as a new program, which never met the old record. Nothing was checked against it. |
+| `way-back` | no | Reloading the old source and running it again started from nothing. |
+
+Where this differs from the text below: "refuses what does not fit" is "yes" here, not "unknown", because new code cannot reach the data of a running program.
+
+Not tried: other back ends than Chez Scheme.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,7 +27,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | no | restart the program |
 | Changed types get new fields | no | no live replacement |
 | A running loop moves on | no | restart the program |
-| Refuses what does not fit | unknown | no live replacement to check |
+| Refuses what does not fit | yes | new code only runs in a new program |
 | Way back | no | no live replacement |
 | Meant for production | no | reload is a REPL feature |
 

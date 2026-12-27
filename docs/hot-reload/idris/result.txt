@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+idris2: 0.8.0
+chez: 10.4.1
+keeps-state	no	no way to hand new code to a running program: after :reload a new run started again (new count=3 price=5 discount=1), while the first went on with the old code (old count=51 price=5)
+new-fields	no	only the new run has the field (new count=3 price=5 discount=1); the program that holds the old record shows old count=51 price=5
+loop-moves-on	no	the running loop goes on with the old body after :reload
+refuses-misfit	yes	the new code can only run in a new program, which never meets the old record: the new run has misfit count=3 price="5 EUR", the first program still old count=70 price=5
+way-back	no	reloading the old source and running again starts from nothing (old count=3 price=5)
