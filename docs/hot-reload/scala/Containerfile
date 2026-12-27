@@ -1,0 +1,19 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
+# JetBrains Runtime SDK 25.0.5.1-b635.117, checked against the sha512 that JetBrains publishes
+RUN curl -fsSL -o /tmp/jbr.tar.gz https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk-25.0.5.1-linux-x64-b635.117.tar.gz \
+ && echo "fa55f740a8d15d25bcb6953cc4bab75803f9ddc22436981232b074ef54277f1e9619635328a62595e467cbf1ee00b95d23f93cf49f6ffb1b00c68f99a16ac14a  /tmp/jbr.tar.gz" | sha512sum -c - \
+ && mkdir /opt/jbr && tar -xzf /tmp/jbr.tar.gz -C /opt/jbr --strip-components=1 && rm /tmp/jbr.tar.gz
+ENV PATH=/opt/jbr/bin:$PATH
+# Scala 3.10.1 from the release on GitHub, checked against the digest of the asset
+RUN curl -fsSL -o /tmp/scala.tar.gz https://github.com/scala/scala3/releases/download/3.10.1/scala3-3.10.1-x86_64-pc-linux.tar.gz \
+ && echo "54e644dc759b86d0d8124e1b9d91f0dfaf19935c5d1d4199cde48b873c3ee64d  /tmp/scala.tar.gz" | sha256sum -c - \
+ && mkdir /opt/scala && tar -xzf /tmp/scala.tar.gz -C /opt/scala --strip-components=1 && rm /tmp/scala.tar.gz
+ENV PATH=/opt/scala/bin:$PATH
+COPY . /t
+WORKDIR /t
+RUN javac -d out/agent Agent.java && printf 'Premain-Class: Agent\nCan-Redefine-Classes: true\n' > m.mf && jar cfm agent.jar m.mf -C out/agent . \
+ && for v in v1 v2 misfit; do mkdir -p out/$v && scalac -d out/$v $v/*.scala || exit 1; done \
+ && mkdir -p out/main && scalac -classpath out/v1:out/agent -d out/main Main.scala \
+ && cp /opt/scala/maven2/org/scala-lang/scala-library/*/scala-library-*.jar out/scala-library.jar
+CMD ["bash", "test.sh"]

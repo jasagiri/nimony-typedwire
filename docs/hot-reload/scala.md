@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a Scala 3.10.1 program was run on Linux x86-64 on JetBrains Runtime 25.0.5.1 with `-XX:+AllowEnhancedClassRedefinition`; its classes were replaced with `Instrumentation.redefineClasses`. This is the redefinition of the JVM, not one of the tools in the table below. Run it again with `docs/hot-reload/run.sh scala`; the code is in [`scala/`](scala/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new method ran in the same process; a `var` of the replaced object and a counter outside it went on, and the old instance kept `price` 5. |
+| `new-fields` | yes | The instance made before had the new field. It held 0, not the 1 of the initializer, which a new instance had. |
+| `loop-moves-on` | no | The running `while` loop went on with the old body. A loop written as a tail call of itself with `scala.util.control.TailCalls` moved to the new body, but there the trampoline calls each round, which does not count. |
+| `refuses-misfit` | no | A field changed from `Int` to `String` was accepted: the old instance held null, a new one `"five"`. |
+| `way-back` | partly | There is no rollback of its own. Redefining with the kept class files of the first version ran the old code, and the counter went on. |
+
+Not tried: sbt-revolver, which restarts the process, and JRebel, which needs a license. The answers at a glance are those of the run.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | no | process restarts, state is lost |
-| Changed types get new fields | no | no data survives |
-| A running loop moves on | no | loop ends with the process |
-| Refuses what does not fit | yes | restart cannot corrupt old data |
-| Way back | unknown | not documented |
+| Keeps the state | yes | JetBrains Runtime; sbt-revolver restarts |
+| Changed types get new fields | yes | JetBrains Runtime; the new value is zero |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | a changed field type was accepted |
+| Way back | partly | redefine with the old class files |
 | Meant for production | unknown | not documented |
 
 ## Tools
@@ -27,7 +41,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 - The documented way found here is a fast restart: reStart runs the program in a forked JVM and stops the previous one [^1].
 - With ~reStart this happens when sources change [^1].
 - sbt-revolver also describes loading classes with JRebel, which it no longer actively supports [^1].
-- No source read for this file says how JVM class redefinition behaves with Scala code.
+- No source read for this file says how JVM class redefinition behaves with Scala code; the run described above tried it.
 
 ## Details
 
@@ -47,7 +61,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 
 ## Where nimony is ahead
 
-- nimony keeps globals and heap while the code changes, while sbt-revolver kills the old JVM [^1].
+- nimony keeps globals and heap while the code changes without a special virtual machine, while sbt-revolver kills the old JVM [^1].
+- nimony refuses a field that has another type, while JetBrains Runtime accepted it in the run above.
 - nimony can let a running loop go on in new code, while a restart ends it [^1].
 
 ## Sources
