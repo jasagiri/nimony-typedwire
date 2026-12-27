@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Node.js 26.15.1 and Vite 8.4.6. Vite HMR is applied by Vite's module runner in a Node.js process, not in a browser. The replaced module accepts its own updates. `docs/hot-reload/run.sh javascript` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | when the replaced module hands its value on in import.meta.hot.data: that counter of shop.js went on from 31 to 62 and the one in store.js from 31 to 62; a plain let of shop.js starts again (31 to 31) |
+| `new-fields` | no | a new object has the field discount, the object made before has only price |
+| `loop-moves-on` | no | a running for loop goes on with the old body; a loop that calls itself by name again after an await (store.api.again()) does get the new one, but the event loop starts that round, so it does not count |
+| `refuses-misfit` | no | accepted without a message: price is a number in the object made before and a string in a new one |
+| `way-back` | partly | no command: saving the old file is one more update, the counter in store.js at 65 |
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them. A counter declared with a plain `let` in the replaced module starts again at each update, because the module runs again; one handed on in `import.meta.hot.data` goes on.
+
+Not tried: a browser, webpack, React Fast Refresh, Bun --hot and the LiveEdit of the inspector protocol.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | only handed over data or untouched modules |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | unaccepted updates abort or reload the page |
-| Way back | unknown | no dedicated way documented |
+| Keeps the state | yes | values handed over in hot.data stay |
+| Changed types get new fields | no | old objects keep the old class |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | a changed class is accepted silently |
+| Way back | partly | save the old file again |
 | Meant for production | no | HMR is documented for development |
 
 ## Tools
