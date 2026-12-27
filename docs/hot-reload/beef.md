@@ -4,6 +4,20 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 Beef was not run. Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release. Building the IDE from source was not tried. `docs/hot-reload/run.sh beef` prints the answers below from [`beef/`](beef/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | not tested | No release that could be run on Linux x86-64 has hot swapping. |
+| `new-fields` | not tested | No release that could be run on Linux x86-64 has hot swapping. |
+| `loop-moves-on` | not tested | No release that could be run on Linux x86-64 has hot swapping. |
+| `refuses-misfit` | not tested | No release that could be run on Linux x86-64 has hot swapping. |
+| `way-back` | not tested | No release that could be run on Linux x86-64 has hot swapping. |
+
+The answers at a glance are still those of the pages listed below.
+
 ## At a glance
 
 | Question | Answer | In short |

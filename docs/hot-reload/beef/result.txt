@@ -1,0 +1,7 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+keeps-state	not tested	Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release
+new-fields	not tested	Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release
+loop-moves-on	not tested	Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release
+refuses-misfit	not tested	Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release
+way-back	not tested	Beef swaps code only for a program that runs under its IDE; the releases are Windows installers, and hot swapping on Linux needs the IDE built from source with an LLDB backend that is in no release
