@@ -1,0 +1,9 @@
+FROM docker.io/crystallang/crystal:1.22.3@sha256:2142d8cac82c273ffb62436b3e7fdb529e8f524fa1b1130ec374e98fce9a7d8e
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /tmp/w.tar.xz https://github.com/watchexec/watchexec/releases/download/v2.9.1/watchexec-2.9.1-x86_64-unknown-linux-musl.tar.xz \
+ && echo "6f453d071770f175eae3114a43003b7d339831a72c14cfc35c05a149f07655c3  /tmp/w.tar.xz" | sha256sum -c - \
+ && tar -C /tmp -xJf /tmp/w.tar.xz && install /tmp/watchexec-2.9.1-x86_64-unknown-linux-musl/watchexec /usr/local/bin/ && rm -r /tmp/w*
+COPY . /t
+WORKDIR /t
+RUN mkdir app && cp v1/shop.cr app/ && crystal build app/shop.cr -o /tmp/shop
+CMD ["bash", "test.sh"]

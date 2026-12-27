@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+crystal: 1.22.3
+watchexec: 2.9.1
+keeps-state	no	a new process (pid 43 then 130): the counter was at 6 and starts again at 1
+new-fields	no	the object made before is gone with its process; the new process makes its own, new price=5 discount=0
+loop-moves-on	no	the loop of the first process ended with it; the new process has a new loop that writes new
+refuses-misfit	yes	nothing is refused, but the program is started again, so the new code (pid 219, misfit price=five) never meets the old object
+way-back	no	rebuilding the older source starts another process; the counter is at 6, not the value of before

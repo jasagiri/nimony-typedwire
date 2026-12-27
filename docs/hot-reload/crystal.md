@@ -4,6 +4,22 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with Crystal 1.22.3 and watchexec 2.9.1, which rebuilds the program and starts it again when the source is saved. Reproduce it with `docs/hot-reload/run.sh crystal`; the program and the script are in [`crystal/`](crystal/), the output in [`crystal/result.txt`](crystal/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | A new process ran the new code; its counter started again at 1. |
+| `new-fields` | no | The object made before was gone with its process; the new process made its own, with the field. |
+| `loop-moves-on` | no | The loop ended with its process; the new process has a new loop. |
+| `refuses-misfit` | yes | Nothing is refused, but the program is started again, so the new code never meets the old object. |
+| `way-back` | no | Saving the older source started another process; the counter did not return to what it was. |
+
+No difference from the pages below was seen.
+
+Not tested: sentry, the interpreter and ic.
+
 ## At a glance
 
 | Question | Answer | In short |
