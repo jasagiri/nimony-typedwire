@@ -222,6 +222,10 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - object の `seq` は 340〜480 MB/s。数だけの `seq` と `string` は 10 GB/s 以上なので、大きいデータは `seq[float32]` のように並べる。
 - 1 回に送れる長さは既定で 16 MB (`maxFrame`)。
 
+## ほかの言語の差し替え
+
+[docs/hot-reload](docs/hot-reload/README.md) (英語) は、nimony の差し替えと、ほかの 71 言語の同じ機能を比べた文書。全部を 1 枚で比べる表と、言語ごとに出典を付けた 1 枚ずつがある。
+
 ## 構成
 
 - `src/typedwire/shape.nim`: 型の構造を文字にする、2 つの構造を比べる、指紋

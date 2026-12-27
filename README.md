@@ -222,6 +222,10 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - A `seq` of objects moves at 340 to 480 MB/s. A `seq` of plain numbers and a `string` exceed 10 GB/s, so lay out large data like `seq[float32]`.
 - One message can be 16 MB long by default (`maxFrame`).
 
+## Hot reload in other languages
+
+[docs/hot-reload](docs/hot-reload/README.md) compares nimony's live reload with that of 71 other languages: one table for all, and a page with the sources for each.
+
 ## Structure
 
 - `src/typedwire/shape.nim`: the structure of a type as text, comparing two of them, the fingerprint

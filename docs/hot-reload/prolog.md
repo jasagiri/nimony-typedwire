@@ -1,0 +1,60 @@
+# Hot reload in Prolog (SWI-Prolog)
+
+[All languages](README.md) · Group: Functional and logic
+
+As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
+
+## At a glance
+
+| Question | Answer | In short |
+|---|---|---|
+| Keeps the state | partly | reloaded predicates follow the file |
+| Changed types get new fields | unknown | no record layout case documented |
+| A running loop moves on | yes | next recursive call uses new clauses |
+| Refuses what does not fit | partly | some changes error or need restart |
+| Way back | unknown | not documented |
+| Meant for production | unknown | safe with threads; no policy |
+
+## Tools
+
+| Tool | From | Way | What it does | Status |
+|---|---|---|---|---|
+| make/0 and consult | official tool | replaces code, keeps state | make/0 loads again every source file that changed since it was loaded [^1][^2]. | SWI-Prolog 11.0.4, 2026-12-21 [^5] |
+| Logical update view | language | replaces code, keeps state | A running goal does not see clauses added or removed after it started [^3]. | part of the ISO standard behaviour [^3] |
+
+## How it works
+
+- Edit the files and call make/0 in the running system [^1][^2].
+- The loader compares new clauses with the old ones and changes only what differs [^1].
+- Other threads see the change to a file atomically [^1].
+- You can fix code at a debugger break, reload, and retry the predicate [^1].
+
+## Details
+
+- **What is replaced**: A source file, applied predicate by predicate [^1][^2].
+- **State**: Predicates of a reloaded file are made to match the file [^1]. initialization/1 goals run again after loading [^1][^6]. Global variables are kept per thread [^7].
+- **Changed types**: Unknown: not documented in the sources below.
+- **Calls and loops in progress**: A goal keeps seeing the clauses that existed when it started; a new call sees the new ones [^3].
+- **Old and new code together**: Old clauses stay until the clause garbage collector reclaims them [^1][^3].
+- **Unsafe changes**: Operator, module name and multifile changes can need a restart, usually shown by permission, syntax or existence errors [^1].
+- **Way back**: Unknown: not documented in the sources below.
+- **Production**: The manual says reloading is safe while other threads run the code [^1]. It does not state a production policy.
+- **Platforms**: Versions before 7.3.12 wiped all clauses of a file first [^1].
+
+## Where Prolog (SWI-Prolog) is ahead
+
+- A running goal keeps a consistent view while new calls get the new code [^3].
+- Reloading is a single call, make/0, inside the running system [^2].
+
+## Where nimony is ahead
+
+- nimony keeps globals and heap and can add fields to a global object; SWI-Prolog documents reload in terms of clauses, not record layouts [^1].
+
+## Sources
+
+[^1]: [SWI-Prolog manual 4.3 Loading files and reloading](https://www.swi-prolog.org/pldoc/man?section=consulting), 11.x
+[^2]: [SWI-Prolog make/0](https://www.swi-prolog.org/pldoc/doc_for?object=make/0)
+[^3]: [SWI-Prolog manual 4.14.1.1 Update view](https://www.swi-prolog.org/pldoc/man?section=update)
+[^5]: [SWI-Prolog stable downloads](https://www.swi-prolog.org/download/stable/src), 2026-12-21
+[^6]: [SWI-Prolog initialization/1](https://www.swi-prolog.org/pldoc/doc_for?object=%28initialization%29/1)
+[^7]: [SWI-Prolog manual, Global variables](https://www.swi-prolog.org/pldoc/man?section=gvar)
