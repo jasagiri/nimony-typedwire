@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a Groovy 6.0.2 program was run on Linux x86-64 on JetBrains Runtime 25.0.5.1 without class redefinition. The classes were compiled with `groovyc`, and the running program loaded scripts that replace methods through `ExpandoMetaClass`, enabled globally at its start. Run it again with `docs/hot-reload/run.sh groovy`; the code is in [`groovy/`](groovy/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new method ran in the same process; a static counter of the class and one of the program went on, and the old object kept `price` 5. |
+| `new-fields` | partly | The old object read the new property once a line added it to the metaclass. Without such a line there is no new property. |
+| `loop-moves-on` | no | The running `while` loop went on with the old body. A loop written as a tail call of itself by name, with `trampoline()`, moved to the new body, but there the trampoline calls each round, which does not count. |
+| `refuses-misfit` | no | A getter that turns the number `price` into a `String` was accepted. |
+| `way-back` | yes | `removeMetaClass` ran the compiled methods again, and the counter went on. |
+
+Not tried: GroovyScriptEngine, Spring Loaded and class redefinition of the JVM. The answers at a glance are those of the run.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | host state stays, script instance is new |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | no | change applies at next run |
-| Refuses what does not fit | unknown | not documented |
-| Way back | unknown | not documented |
+| Keeps the state | yes | replaced methods; a reloaded script is new |
+| Changed types get new fields | partly | only a property added to the metaclass |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | a changed property type was accepted |
+| Way back | yes | removeMetaClass restores compiled methods |
 | Meant for production | unknown | not documented |
 
 ## Tools
@@ -50,6 +64,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 ## Where nimony is ahead
 
 - nimony replaces the code of the whole running program, while GroovyScriptEngine reloads only the scripts run through it [^1].
+- nimony refuses a field that has another type, while ExpandoMetaClass accepted a getter of another type in the run above.
 
 ## Sources
 

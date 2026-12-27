@@ -1,0 +1,15 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
+# JetBrains Runtime SDK 25.0.5.1-b635.117, checked against the sha512 that JetBrains publishes
+RUN curl -fsSL -o /tmp/jbr.tar.gz https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk-25.0.5.1-linux-x64-b635.117.tar.gz \
+ && echo "fa55f740a8d15d25bcb6953cc4bab75803f9ddc22436981232b074ef54277f1e9619635328a62595e467cbf1ee00b95d23f93cf49f6ffb1b00c68f99a16ac14a  /tmp/jbr.tar.gz" | sha512sum -c - \
+ && mkdir /opt/jbr && tar -xzf /tmp/jbr.tar.gz -C /opt/jbr --strip-components=1 && rm /tmp/jbr.tar.gz
+ENV PATH=/opt/jbr/bin:$PATH
+# Apache Groovy 6.0.2, checked against the sha256 that Apache publishes
+RUN curl -fsSL -o /tmp/groovy.zip https://archive.apache.org/dist/groovy/6.0.2/distribution/apache-groovy-binary-6.0.2.zip \
+ && echo "b8556abcdd2b9b397b0ae66ca60a9d6ef4ff8002b62dce4d6083964f29005ad2  /tmp/groovy.zip" | sha256sum -c - \
+ && unzip -q /tmp/groovy.zip -d /opt && rm /tmp/groovy.zip
+ENV PATH=/opt/groovy-6.0.2/bin:$PATH
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

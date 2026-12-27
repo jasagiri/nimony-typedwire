@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+groovy: 6.0.2, OpenJDK 64-Bit Server VM 25.0.5.1+1-b635.117
+keeps-state	yes	the counter of the program went on from 3 to 4 and the static one of the replaced class from 3 to 4, price 5
+new-fields	partly	with a line that adds the property to the metaclass: the old object reads 1
+loop-moves-on	no	the running while loop goes on with [old]; a loop written as a tail call of itself by name, with trampoline(), goes on with [new]
+refuses-misfit	no	accepted: price reads as String five
+way-back	yes	removeMetaClass runs the compiled methods again, the counter goes on from 4 to 5
