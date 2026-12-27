@@ -5,7 +5,8 @@
 set -u
 [ $# -ge 1 ] || { sed -n '2,4p' "$0"; exit 2; }
 HERE=$(cd "$(dirname "$0")" && pwd)
-LIMIT=${LIMIT:-600}
+LIMIT=${LIMIT:-600}               # seconds for a test
+BUILD_LIMIT=${BUILD_LIMIT:-3600}  # seconds for its image or its setup.sh
 export PREFIX=${PREFIX:-$HOME/.cache/hot-reload}
 ENGINE=$(command -v podman || command -v docker || true)
 bad=0
@@ -13,10 +14,10 @@ for lang in "$@"; do
   dir="$HERE/$lang"; out="$dir/result.txt"; tmp=$(mktemp)
   if [ -f "$dir/Containerfile" ]; then
     [ -n "$ENGINE" ] || { echo "$lang: needs podman or docker"; bad=1; continue; }
-    "$ENGINE" build -q -t "hot-reload-$lang" "$dir" > "$tmp.build" 2>&1 || { tail -20 "$tmp.build"; echo "$lang: the image does not build"; bad=1; continue; }
+    timeout "$BUILD_LIMIT" "$ENGINE" build -q -t "hot-reload-$lang" "$dir" > "$tmp.build" 2>&1 || { rc=$?; tail -20 "$tmp.build"; echo "$lang: the image does not build, exit code $rc (124: over $BUILD_LIMIT s)"; bad=1; continue; }
     timeout "$LIMIT" "$ENGINE" run --rm --init --network=none --cpus=2 --memory=4g "hot-reload-$lang" > "$tmp" 2> "$tmp.err"; rc=$?
   else
-    [ ! -f "$dir/setup.sh" ] || bash "$dir/setup.sh" > "$tmp.build" 2>&1 || { tail -20 "$tmp.build"; echo "$lang: the setup fails"; bad=1; continue; }
+    [ ! -f "$dir/setup.sh" ] || timeout "$BUILD_LIMIT" bash "$dir/setup.sh" > "$tmp.build" 2>&1 || { rc=$?; tail -20 "$tmp.build"; echo "$lang: the setup fails, exit code $rc (124: over $BUILD_LIMIT s)"; bad=1; continue; }
     work=$(mktemp -d); cp -R "$dir/." "$work"
     (cd "$work" && timeout "$LIMIT" bash test.sh) > "$tmp" 2> "$tmp.err"; rc=$?
     rm -rf "$work"
