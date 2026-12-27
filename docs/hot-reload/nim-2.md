@@ -4,6 +4,25 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with Nim 2.4.4, `--hotCodeReloading:on --mm:orc --threads:off`. The program calls `performCodeReload()` on command after the reloadable module was built again. Reproduce it with `docs/hot-reload/run.sh nim-2`; the program and the script are in [`nim-2/`](nim-2/), the output in [`nim-2/result.txt`](nim-2/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new code ran; the counter of the reloaded module and one in the main module both went on, and the object kept its value. |
+| `new-fields` | no | Adding a field ended the program at the reload: `the type of global shop changed`. The global is a `ref` to the object. |
+| `loop-moves-on` | no | A loop that called `performCodeReload()` itself went on with its old body, and a proc it called was still the old one. |
+| `refuses-misfit` | partly | A changed type that a global shows ended the whole program, so the new code never met the old object. A changed type of an object that only a `RootRef` global refers to was accepted, and its `int32` 3 reads as a `float32`. |
+| `way-back` | partly | There is no revert. Only loading the old source again: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- A changed field type behind a `ref` global was detected too. An object held only through its base type was not checked; the page had types used only for heap objects as unknown.
+- Building while the program runs stopped with `Text file busy` on the main program file; the script removes the file before it builds.
+
+Not tested: std/dynlib, hotreload-nim, the devel compiler (which refuses instead of ending), Windows, macOS and arm64.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -12,7 +31,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Changed types get new fields | no | type changes are not migrated |
 | A running loop moves on | no | reloaded procs must be off the stack |
 | Refuses what does not fit | partly | checks global types; 2.4.4 stops program |
-| Way back | no | none documented |
+| Way back | partly | only by loading the old source again |
 | Meant for production | no | deprecated, limited testing |
 
 ## Tools

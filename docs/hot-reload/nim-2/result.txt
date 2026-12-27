@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+nim: 2.4.4
+keeps-state	yes	the counter of the reloaded module and the one of main both went on from 2 to 3 in the new code, price is still 5
+way-back	partly	there is no revert; only loading the old source again, which ran the old code with the counter going on at 4
+loop-moves-on	no	a loop that reloads from inside keeps its old body, and a proc it calls is old too: body=old called=old round=2
+new-fields	no	the program ends at the reload: the type of global shop changed (size 8 -> 8); reloading cannot keep its value, restart the program
+refuses-misfit	partly	a changed type that a global shows ends the program (the type of global shop changed (size 8 -> 8); reloading cannot keep its value, restart the program); an object that only a RootRef refers to is not checked: its int32 3 is read as a float32, held=4e-45 price=5 stock=7

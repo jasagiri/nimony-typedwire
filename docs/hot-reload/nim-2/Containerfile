@@ -1,0 +1,8 @@
+FROM docker.io/nimlang/nim:2.4.4@sha256:ae1e8e304495338d8041d75ccfb15231e81b5e640708852f8248b576458421c7
+COPY . /t
+WORKDIR /t
+RUN mkdir app && cp main.nim app/ && cp v1/logic.nim app/ && cd app \
+ && nim c --hints:off --outdir:. -d:release /opt/nim/lib/nimhcr.nim \
+ && nim c --hints:off --outdir:. -d:release /opt/nim/lib/nimrtl.nim \
+ && nim c --hints:off --hotCodeReloading:on --mm:orc --threads:off main.nim
+CMD ["bash", "test.sh"]
