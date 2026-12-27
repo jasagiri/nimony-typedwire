@@ -20,8 +20,9 @@
 ## does not run module-level code again: what `offer` gains is on offer at once.
 ##
 ## The version is for the MEANING of a computation, which no compiler sees. The
-## types are compared like those of a link: more fields or enum values are fine,
-## anything else is refused with the reason before the proc runs.
+## types are compared like those of a link: the side that reads may have more fields or
+## enum values than it is sent, or another order. Anything else, so also a field that it
+## does not know, is refused with the reason before the proc runs.
 ##
 ## A computation runs at most once per `call`. After an error in the connection
 ## the caller cannot know whether it ran; nothing here tries again.

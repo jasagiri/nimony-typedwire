@@ -1,16 +1,18 @@
 ## Gives a new version of a program to the machines that run it, one after the other.
 ##
-## Each machine is replaced, asked which version it runs, and asked the same questions
-## as a machine that still runs the old one. Only when the answers agree is the next
-## machine touched. When they differ, the machines that were replaced get the old
-## version back, the last one first. When something is not known, nothing more is done.
+## Before anything is changed, a machine with the old version answers the questions.
+## Then each machine is replaced, asked which version it runs, and asked the same
+## questions. Only when its answers agree with the old ones is the next machine
+## touched. When they differ, the machines that were replaced get the old version back,
+## the last one first. When something is not known, nothing more is done.
 ##
 ##   var r = newRollout(@["a:7072", "b:7072"], old = "1", new = "2")
 ##   roll r, "mean", 1, questions, same, change
 ##   case r.outcome ...
 ##
-## Until its answers were compared, a machine gives those of the new version, right or
-## wrong, to everybody who calls it. So the first one should do no real work.
+## Until its answers were compared, and when they differ until it has the old version
+## back, a machine gives those of the new version, right or wrong, to everybody who
+## calls it. So the first one should do no real work.
 ##
 ## How a machine gets its version is up to `change`, which is usually a command over
 ## ssh that ends in `nifexec reload` (see `changedBy`). A machine never takes code from

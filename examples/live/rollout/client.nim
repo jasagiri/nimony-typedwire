@@ -1,4 +1,4 @@
-# One connection to each of the three workers: asks them for the tax on 9.95 all the time.
+# One connection to each of the three workers: asks them for 9.95 with tax all the time.
 import std/[syncio, os, streamio, ioring]
 import typedwire/[calls, rollout]
 

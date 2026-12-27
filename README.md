@@ -97,7 +97,7 @@ var k = openCalls(r, w)                        # the side that asks
 call(k, "move", 2, scene, moved)
 ```
 
-- The types of the argument and the answer are compared before the computation runs. New fields are fine; what does not fit is refused with a reason (`reason(k)`).
+- The types of the argument and the answer are compared before the computation runs. The side that reads may have more fields than it is sent, but not fewer: a caller that does not know a new field of the answer is refused, with a reason (`reason(k)`).
 - The version is the version of the meaning. Its author raises it when the computation changes while the types stay the same.
 - `offer` is a proc and not a table so that a live reload can add a computation on the spot. A peer that is already connected can ask for it with its next `call` (`tests/live.sh`).
 - Nothing is retried when the connection breaks. The asking side cannot know whether the computation ran.
@@ -120,7 +120,7 @@ echo g.order, ": ", g.why
 | both get one, or a field gets another type | `SideBySide`: offer both versions of the call, move the callers, then drop the old one |
 | only the order of the fields | `AnyOrder` |
 
-`rollout` replaces one machine, asks it which version it runs, and asks it the same questions as a machine with the old version. Only when the answers agree does the next one get its turn. When they differ, every machine that was replaced gets the old version back.
+`rollout` replaces one machine, asks it which version it runs, and asks it the questions that a machine with the old version answered before anything was changed. Only when the answers agree does the next one get its turn. When they differ, every machine that was replaced gets the old version back.
 
 ```nim
 import typedwire/rollout
@@ -139,7 +139,7 @@ echo r.outcome, ": ", r.why                                     # AllNew, AllOld
 - When something is not known (no answer, some of the old code goes on, the way back is refused), it stops, leaves the rest alone and tells which machine runs what.
 - `brief` names procs that return soon. `nifexec` cannot tell a proc that still runs from the address it left on a stack. Whatever is not named here and may still run its old code stops the rollout. Do not name a proc with a loop that never returns.
 - **There may be no way back** once a global variable got a field: `nifexec` refuses to drop it. What helps then is a version that keeps the field and computes as before.
-- **Put a machine first that does no real work.** From the moment a machine has the new version until its answers were compared, whoever calls it gets the answers of the new version, right or wrong. In a trial with a search that was going on, this made the sum wrong although the rollout noticed and went back.
+- **Put a machine first that does no real work.** From the moment a machine has the new version until its answers were compared, and when they differ until it has the old version back, whoever calls it gets the answers of the new version, right or wrong. In a trial with a search that was going on, this made the sum wrong although the rollout noticed and went back.
 - The questions are asked with every version, so the computation must not mind running more than once. A difference that no question shows goes unnoticed: in `examples/roll.nim` only half of the last digits show that rounding changed.
 
 `examples/roll.nim` and `examples/roll_worker.nim` are a whole program; `tests/roll.sh` gives three running workers ten versions, good and bad, while a client keeps one connection to each.
