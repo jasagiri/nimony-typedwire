@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+r: 4.5.3
+keeps-state	yes	the counter elsewhere went on from 1 to 2, price 5; the counter of the file, set only if exists() says it is not there, went from 1 to 2; one set with a plain <- started again (1 before, 1 after)
+new-fields	no	a new object has discount 1, the old one reads NULL
+loop-moves-on	partly	the loop goes on with [old]; one written with Tailcall moves on, and ran 20000 rounds
+refuses-misfit	no	accepted: price is numeric in the old object and character in a new one
+way-back	partly	sourcing the old file again runs the old code with the count of now (8); there is no command for it
+also	a file with a syntax error was refused and none of it ran

@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with R 4.5.3 (conda-forge). `docs/hot-reload/run.sh r` does it again, and the program and its versions are in [r/](r/). The changed file is sourced again into the global environment of the running session, from inside the running loop.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter outside the file and one that the file sets only if `exists()` says it is not there went on under the new function, and the object made before kept `price` 5. A variable set with a plain `<-` at the top of the file started again. |
+| `new-fields` | no | A new object had `discount` 1; the old one read NULL. |
+| `loop-moves-on` | partly | A plain loop went on with the old body. A loop that ends each round with `Tailcall`, which R documents as experimental, ran the new body, over 20000 rounds. |
+| `refuses-misfit` | no | A change of `price` from a number to two strings was taken without a word; the old object kept the number. |
+| `way-back` | partly | Sourcing the old file again ran the old function with the count of now. There is no command for it, and nothing keeps the version before. |
+
+Also observed: a file with a syntax error after a good line was refused, and none of it ran.
+
+Where this differs from the text below: "refuses what does not fit" is "no" here. The "partly" was for syntax errors, which say nothing about whether the data fits. A running loop, new fields and a way back are not "unknown".
+
+Not tried: `pkgload::load_all`, `box::reload`, `assignInNamespace` and Shiny.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | source keeps other objects in the session |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | syntax errors run nothing, data unchecked |
-| Way back | unknown | not documented |
+| Changed types get new fields | no | old objects get nothing |
+| A running loop moves on | partly | only a loop written with `Tailcall` |
+| Refuses what does not fit | no | data is not checked |
+| Way back | partly | source the old file again |
 | Meant for production | no | development use |
 
 ## Tools
