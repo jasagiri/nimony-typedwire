@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Elm 0.19.1, elm-watch 1.2.9 and Node.js 26.15.1. `elm-watch hot` compiles the saved file and its client swaps the code in a Node.js process, not in a browser. The program is a `Platform.worker`. `docs/hot-reload/run.sh elm` does it again, and the program and its versions are in [elm/](elm/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | While `init` gave the same value, the counter that the program starts at 0 and a counter outside it went on under the new `update`, and the record kept `price` 5. |
+| `new-fields` | no | With a field added to the record, elm-watch asked for a full reload. In a browser that starts the model anew. |
+| `loop-moves-on` | no | A chain of tasks that never ends went on with its old body, while `update` was already the new one. |
+| `refuses-misfit` | partly | A change of `price` from Int to String, which changes the value of `init`, asked for a full reload. A field that `init` leaves `Nothing`, changed from `Maybe Int` to `Maybe String`, was swapped in without a message, and the new code read the old number. |
+| `way-back` | partly | Saving the old file again was one more swap, with the state of now. There is no command for it. |
+
+Where this differs from the text below: keeping state is "yes" for a change that leaves `init` alone, and going back is possible by saving the old file, so it is not "no". The slip that elm-watch documents was seen.
+
+Not tried: a browser, elm-hot and a `Browser` program with a view.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | model kept if init is unchanged |
+| Keeps the state | yes | model kept while init is unchanged |
 | Changed types get new fields | no | field changes reload the page |
-| A running loop moves on | unknown | not documented |
+| A running loop moves on | no | a running task chain keeps old code |
 | Refuses what does not fit | partly | many misfits reload; some slip through |
-| Way back | no | no code rollback documented |
+| Way back | partly | save the old file again |
 | Meant for production | no | development tools only |
 
 ## Tools

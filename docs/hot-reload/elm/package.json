@@ -1,0 +1,7 @@
+{
+  "name": "hot-reload-elm",
+  "private": true,
+  "devDependencies": {
+    "elm-watch": "1.2.9"
+  }
+}

@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+elm: 0.19.1
+elm-watch: 1.2.9
+node: 26.15.1
+keeps-state	yes	while init gives the same value: the counter elsewhere went on from 31 to 63, the one that the program starts at 0 from 31 to 63
+loop-moves-on	no	the running loop of tasks goes on with the old body, while update is the new one
+way-back	partly	no command: saving the old file is one more swap, the counter at 75
+new-fields	no	a full reload is asked for, which in a browser starts the model anew
+refuses-misfit	partly	only where the value of init shows the change: price from Int to String asked for a full reload; a Maybe Int that init left Nothing, changed to Maybe String, was swapped in without a word, and the new code met the old number 5
