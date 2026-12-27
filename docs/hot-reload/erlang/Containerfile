@@ -1,0 +1,4 @@
+FROM docker.io/library/erlang:29.2.1.0-slim
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]
