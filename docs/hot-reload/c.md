@@ -4,6 +4,27 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with libpulp 0.3.17 (the openSUSE Leap 16.0 package) and gcc 15.3.0. The program calls into a shared library built with `-fpatchable-function-entry`, and `ulp trigger` patches it while one thread stays in a loop. Reproduce it with `docs/hot-reload/run.sh c`; the program and the script are in [`c/`](c/), the output in [`c/result.txt`](c/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new code ran; the counter of the patched library and one in `main.c` both went on, and the object kept its value. |
+| `new-fields` | no | A patch that declares one more field reads the variable that happens to lie behind the object (1234). |
+| `loop-moves-on` | no | New calls ran the new code; the thread already inside the loop went on with the old body. |
+| `refuses-misfit` | no | A patch that reads the `int` as a `float` was applied, and printed 7.00649e-45 for the value 5. |
+| `way-back` | yes | `ulp trigger --revert-all` made the old code run again with the counter of now. |
+
+At a glance, the partly for new fields is from the documents (shadow variables), not from this run.
+
+Differences from the pages below:
+
+- libpulp did not refuse the changed type. The refusals under Unsafe changes are those of kpatch, Ksplice and libcare.
+- `ulp packer` writes the metadata into the patch `.so` itself; `ulp trigger` is given that file.
+
+Not tested: the kernel tools (livepatch, kpatch, Ksplice), which need root on the machine that runs the kernel, shadow variables with them, and libcare.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,7 +32,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | yes | patches leave data in place |
 | Changed types get new fields | partly | author writes shadow data or conversion code |
 | A running loop moves on | no | a function staying on a stack blocks |
-| Refuses what does not fit | partly | some cases refused, not meaning changes |
+| Refuses what does not fit | no | a changed type is applied; kpatch refuses some |
 | Way back | yes | patches can be disabled or undone |
 | Meant for production | yes | live patching is used for security fixes |
 

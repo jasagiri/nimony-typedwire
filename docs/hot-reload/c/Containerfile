@@ -1,0 +1,6 @@
+FROM registry.opensuse.org/opensuse/leap:16.0@sha256:9c71cb03e42739b62259be4c3e9d671e118b6e834fd77ed40c8a233f17df037f
+RUN zypper --non-interactive install --no-recommends gcc libpulp0 libpulp-tools
+COPY . /t
+WORKDIR /t
+RUN bash build.sh
+CMD ["bash", "test.sh"]

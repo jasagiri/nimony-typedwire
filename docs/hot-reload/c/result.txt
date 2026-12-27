@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+gcc: 15.3.0
+libpulp: 0.3.17-160000.2.1
+keeps-state	yes	the counter of the patched library and the one of main.c both went on from 2 to 3 in the new code, price is still 5
+new-fields	no	no field was added: the new code reads discount=1234, the value of the variable behind the object
+loop-moves-on	no	new calls run the new code, the thread already in the loop still writes old
+refuses-misfit	no	accepted: the int 5 is read as a float, price=7.00649e-45
+way-back	yes	ulp trigger --revert-all: the old code runs again, the counter is at 5
