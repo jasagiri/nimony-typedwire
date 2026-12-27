@@ -4,6 +4,27 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 on 2026-12-27 with Gleam 1.19.2 on Erlang/OTP 29.1.1 (image ghcr.io/gleam-lang/gleam:v1.19.2-erlang), with release_handler, .appup and relup. `docs/hot-reload/run.sh gleam` repeats it; the code is in [gleam/](gleam/).
+
+One program runs in one OS process. Its gen_server and its two loops are upgraded from release 1 to release 2 with release_handler:install_release, taken back to release 1, then upgraded to release 2 and to release 3, where the type of a field differs. The .appup, .rel and relup files are made by the script in harness/ with systools. The gen_server is written in Gleam, without gleam_otp.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The same process ran the new code. The counter that init/1 of the replaced module starts at 0 and one in an ETS table outside it both went on, and so did the record of the object. |
+| `new-fields` | partly | code_change, written by hand, has to look at the size of the record, which the types cannot say. A record made before the upgrade raises badarg. |
+| `loop-moves-on` | partly | Only a loop that calls itself through erlang:apply runs the new body. A normal Gleam loop still runs the old one. |
+| `refuses-misfit` | no | Release 3 changes the price from an integer to a pair of strings and converts nothing. It was installed without a complaint. |
+| `way-back` | yes | Installing release 1 again ran the old code with the counter of now. code_change also has to handle this direction. |
+
+Differences from the documentation:
+
+- Way back is possible through Erlang release handling, as for Erlang. The files and the conversion are written by hand.
+- An external function that names its own module is still compiled as a local call. The loop had to use erlang:apply to get a fully qualified self call.
+
+Not tried: radiate, olive, halo, glcode, the gleam_otp actor and the JavaScript target.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -12,7 +33,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Changed types get new fields | partly | by hand; stock actor lacks change_code |
 | A running loop moves on | partly | needs a fully qualified self call |
 | Refuses what does not fit | no | Upgrades are not type checked |
-| Way back | partly | only through Erlang release handling |
+| Way back | yes | release downgrade, written by hand |
 | Meant for production | partly | reload tools are for development |
 
 ## Tools

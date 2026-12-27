@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+gleam: 1.19.2
+erlang/otp: 29.1.1
+keeps-state	yes	release upgrade, same process: the counter that init/1 of the replaced module starts at 0 went on from 2 to 3, the one in an ETS table from 2 to 3, price 5
+new-fields	partly	only what code_change/3 converts by hand: the object in the server state got the field, a copy made before the upgrade raises badarg
+loop-moves-on	partly	only a loop that calls itself with the module name: that one runs [new], the one with a local call still runs [old]
+refuses-misfit	no	installed: price is 5 in the old object and {<<"5">>,<<"EUR">>} in a new one
+way-back	yes	release downgrade with release_handler:install_release: the old code ran again, the counter at 4, price 5
