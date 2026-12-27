@@ -1,0 +1,36 @@
+{.feature: "untyped".}
+{.feature: "assumeSync".}   # one thread
+import std/[syncio, os]
+import typedwire/slots
+
+type
+  AccountV1 = object
+    name: string
+    euros: int
+  BankV1 = object
+    day: int
+    accounts: seq[AccountV1]
+
+var place = Slot()
+
+proc step() {.raises.} =
+  let bank = current(place, BankV1)
+  inc bank.v.day
+  var line = "day " & $bank.v.day
+  let all = bank.v.accounts
+  for a in all: line.add ", " & a.name & " " & $a.euros & " euros"
+  echo line
+
+proc open() =
+  put place, BankV1(day: 0, accounts: @[
+    AccountV1(name: "Ada", euros: 12), AccountV1(name: "Bob", euros: 7)])
+
+proc main() =
+  open()
+  while true:
+    try: step()
+    except ErrorCode as e: echo "cannot read the state: ", $e
+    flushFile stdout
+    sleep 700
+
+main()

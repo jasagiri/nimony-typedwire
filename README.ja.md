@@ -76,6 +76,8 @@ proc step() {.raises.} =
 - `Slot` に錠は無い。ほかの大域変数と同じように守る。
 - `save`・`restore` で、新しいプロセスやファイルへ渡せる (差し替えでは変わらない、戻らないループを変えるとき)。
 
+[`examples/live`](examples/live) に、差し替えて試せるプログラムが 3 つと、それを順に行う台本がある。1 つは状態を変換する。
+
 ## 計算を頼む
 
 名前・版・型で、別のプログラムに計算を頼む。
@@ -253,7 +255,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 - GPU: 「GPU へ渡す」の表 (NVIDIA は 2026-12-24)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
-- 差し替え (`tests/live.sh`。`tests/roll.sh` は 2026-12-26、働き手はすべて 1 台の中): Linux x86-64 と macOS arm64
+- 差し替え (`tests/live.sh`。`examples/live/demo.sh`: 2026-12-27、`tests/roll.sh` は 2026-12-26、働き手はすべて 1 台の中): Linux x86-64 と macOS arm64
 - WSL2 (Ubuntu 24.04) では、Linux で組んだ `examples/spread_worker.nim` だけを動かした
 
 ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (23 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0。変異検査は 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。

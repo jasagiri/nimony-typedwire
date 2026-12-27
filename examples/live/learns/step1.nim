@@ -1,6 +1,6 @@
-# A version of the server that tests/live.sh changes while a client is connected.
+# The server. It is changed while a client is connected (also by tests/live.sh).
 import std/[syncio, socket, streamio, threadpool, ioring]
-import "../../../src/typedwire/calls"
+import typedwire/calls
 
 {.feature: "untyped".}
 {.feature: "assumeSync".}
@@ -9,12 +9,10 @@ type Num = object
   n: int
 
 proc twice(x: Num): Num {.nimcall, raises.} = Num(n: x.n * 2)
-proc square(x: Num): Num {.nimcall, raises.} = Num(n: x.n * x.n)
 
 proc offer(c: var Call) {.nimcall.} =
   case c.name
   of "twice": c.answer(1, twice)
-  of "square": c.answer(1, square)
   else: discard
 
 proc serve(fd: cint) {.passive.} =

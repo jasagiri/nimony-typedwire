@@ -76,6 +76,8 @@ proc step() {.raises.} =
 - A `Slot` has no lock. Guard it like any other global variable.
 - `save` and `restore` pass it to a new process or a file (for changes a reload cannot make, such as a loop that never returns).
 
+[`examples/live`](examples/live) has three programs to reload, among them one that converts its state, and a script that does it.
+
 ## Ask for a computation
 
 Ask another program for a computation by name, version and types.
@@ -253,7 +255,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 - GPUs: see [To the GPU](#to-the-gpu) (NVIDIA: 2026-12-24)
 - Asked from Linux, answered by the CPU and the GPU of a Mac (over `ssh`)
 - Between macOS arm64 and Linux x86-64, in both directions (over `ssh`)
-- Live reload (`tests/live.sh`; `tests/roll.sh`: 2026-12-26, all workers on one machine): Linux x86-64 and macOS arm64
+- Live reload (`tests/live.sh`; `examples/live/demo.sh`: 2026-12-27; `tests/roll.sh`: 2026-12-26, all workers on one machine): Linux x86-64 and macOS arm64
 - On WSL2 (Ubuntu 24.04) only `examples/spread_worker.nim`, built on Linux, was run
 
 Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 23 kinds) as the structure of a type, and 2 million inputs for each of 5 other targets; the last version has no findings. Mutation testing: of 549 mutants 451 were caught, 63 survived and 35 did not compile (Linux, without `slots.nim`).
