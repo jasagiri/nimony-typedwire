@@ -4,6 +4,24 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with the .NET SDK 11.0.101 and its `dotnet watch`. `docs/hot-reload/run.sh visual-basic` does it again. `dotnet watch` does not hot reload Visual Basic, and Visual Studio, which the answers below "At a glance" rest on, was not run.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | dotnet watch cannot apply a change to a .vb file (error ENC1009: Visual Basic does not support Hot Reload); the restarted process has another id and its counter is at 21 after 31 |
+| `new-fields` | no | the object made before is gone with its process; the new process makes its object with the field (discount 7) |
+| `loop-moves-on` | no | the running loop ends with its process; a new process runs the new loop (loop=new) |
+| `refuses-misfit` | yes | the new code never meets the object made before: the program is restarted, and the price of its new object is a String |
+| `way-back` | no | saving the version before restarts the program: its counter is at 21 after 62 |
+
+Where this differs from the pages read:
+
+- `dotnet watch` says that Visual Basic does not support hot reload (ENC1009) and offers a restart. It is not a way to replace code that keeps state for a Visual Basic project.
+
+Not tried: Visual Studio and its debugger, Windows, and a direct call of `MetadataUpdater.ApplyUpdate`. The answers in "At a glance" come from the pages, not from a run.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -20,7 +38,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Tool | From | Way | What it does | Status |
 |---|---|---|---|---|
 | .NET Hot Reload / Edit and Continue (Visual Studio) | official tool | replaces code, keeps state | Applies edits to the running program from the debugger, or in break mode [^1][^3]. | Current; documentation dated 2026-10-08 [^1] |
-| dotnet watch | official tool | replaces code, keeps state | Hot reloads or restarts on file changes; the page does not say explicitly that Visual Basic files hot reload [^4]. | Part of the .NET SDK since .NET 6 [^4] |
+| dotnet watch | official tool | restarts | Restarts on a change of a Visual Basic file: version 11.0.101 reports that Visual Basic does not support hot reload (see above) [^4]. | Part of the .NET SDK since .NET 6 [^4] |
 
 ## How it works
 
