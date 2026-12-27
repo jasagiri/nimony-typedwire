@@ -1,0 +1,9 @@
+FROM docker.io/library/rust:slim-trixie@sha256:997d77b94b731f0a9fb2ece9f9f7619dd524f7239b141e6d5d6b39ef1b218a1b
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates procps && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /tmp/dx.tar.gz https://github.com/DioxusLabs/dioxus/releases/download/v0.7.10/dx-x86_64-unknown-linux-gnu.tar.gz \
+ && echo "4363e4ed2a3f1eb7f4d38d2d59aed59ce43271c44c16b425e92c89a64761fbe7  /tmp/dx.tar.gz" | sha256sum -c - \
+ && tar -C /usr/local/bin -xzf /tmp/dx.tar.gz && rm /tmp/dx.tar.gz
+COPY . /t
+WORKDIR /t
+RUN mkdir -p app/src && cp Cargo.toml Cargo.lock app/ && cp v1/main.rs app/src/main.rs && cd app && cargo fetch --locked && cargo build
+CMD ["bash", "test.sh"]

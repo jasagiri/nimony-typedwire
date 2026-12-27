@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+rustc: 1.100.1
+dx: 0.7.10
+subsecond: 0.7.10
+keeps-state	partly	the object and a counter on the heap went on (7 to 15, price 5); a static that counted the same calls started again: 6
+new-fields	no	no field was added: the new code reads discount=1234, the value of the variable behind the object
+loop-moves-on	no	the loop keeps its old body, also when it is as a whole inside subsecond::call, with or without a call through HotFn in it; only the function it calls that way is new
+refuses-misfit	no	accepted: the i32 5 is read as an f32, price=0.000000000000000000000000000000000000000000007
+way-back	partly	no revert is offered; only loading the old source again, which ran the old code with the counter on the heap going on at 40

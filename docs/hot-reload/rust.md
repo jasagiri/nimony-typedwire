@@ -4,15 +4,36 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with Subsecond 0.7.10, dx 0.7.10 and rustc 1.100.1, a debug build. `dx serve --hot-patch` patches the running program; the object and a counter are on the heap, and `tick` is called through `subsecond::HotFn`. Reproduce it with `docs/hot-reload/run.sh rust`; the program and the script are in [`rust/`](rust/), the output in [`rust/result.txt`](rust/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The object and the counter on the heap went on. A `static` in `main.rs` that counted the same calls started again from zero. |
+| `new-fields` | no | A field added to the struct reads the variable behind the object (1234). |
+| `loop-moves-on` | no | The running loop kept its old body: a plain one, and one that was as a whole inside `subsecond::call`, with and without a call through `subsecond::HotFn` in it. Only the function called that way was new, in the next round. |
+| `refuses-misfit` | no | Changing the `i32` to an `f32` was accepted, and the old value reads as a float. |
+| `way-back` | partly | No revert is offered. Only loading the old source again: it ran the old code and the counter on the heap went on. |
+
+Differences from the pages below:
+
+- The Subsecond documentation says that globals are kept; each patch had its own copy of the statics of `main.rs`, so they started from their initial values.
+- A closure that captures exactly one pointer-sized value, given to `subsecond::call`, was never patched: `HotFn::try_call` takes it for a function pointer. The program uses `HotFn::current(function).call(arguments)`.
+- The documentation says that a stale call unwinds to the nearest call boundary, which then runs again with the new code. A loop inside `subsecond::call` was not started again: no code in subsecond 0.7.10 raises the `HotFnPanic` that the boundary catches.
+- No crash was seen with the changed struct layout.
+
+Not tested: hot-lib-reloader, and crates other than the one with `main`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | yes | process memory stays, some thread locals reset |
+| Keeps the state | partly | heap stays; the patched crate's statics reset |
 | Changed types get new fields | no | struct changes can crash |
-| A running loop moves on | partly | needs a subsecond::call boundary |
+| A running loop moves on | no | keeps its old body, also inside subsecond::call |
 | Refuses what does not fit | no | layout changes are not refused |
-| Way back | unknown | not documented |
+| Way back | partly | only by loading the old source again |
 | Meant for production | no | development tools |
 
 ## Tools
@@ -44,7 +65,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 ## Where Rust is ahead
 
 - Subsecond supports Linux, macOS, Windows, Android, the iOS simulator and WebAssembly, but not iOS devices [^1].
-- Subsecond can restart a changed loop by unwinding to a call boundary, without waiting for the next round, when the loop is inside that boundary [^1].
+- The documentation says that Subsecond can restart a changed loop by unwinding to a call boundary, when the loop is inside that boundary [^1]; this was not seen with 0.7.10.
 - hot-lib-reloader gives the program hooks before and after each reload [^6].
 
 ## Where nimony is ahead

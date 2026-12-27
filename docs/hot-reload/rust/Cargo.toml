@@ -1,0 +1,10 @@
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+dioxus-devtools = "=0.7.10"
+subsecond = "=0.7.10"
