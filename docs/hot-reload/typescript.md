@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Node.js 26.15.1 and Vite 8.4.6. Vite HMR is applied by Vite's module runner in a Node.js process, not in a browser. The replaced module accepts its own updates. `docs/hot-reload/run.sh typescript` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | when the replaced module hands its value on in import.meta.hot.data: that counter of shop.ts went on from 31 to 62 and the one in store.js from 31 to 62; a plain let of shop.ts starts again (31 to 31) |
+| `new-fields` | no | a new object has the field discount, the object made before has only price |
+| `loop-moves-on` | no | a running for loop goes on with the old body; a loop that calls itself by name again after an await (store.api.again()) does get the new one, but the event loop starts that round, so it does not count |
+| `refuses-misfit` | no | accepted without a message although it is a type error: price, a number in the interface, is a number in the object made before and a string in a new one |
+| `way-back` | partly | no command: saving the old file is one more update, the counter in store.js at 66 |
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them.
+
+Not tried: a browser, Bun --hot, `tsx watch`, Node.js type stripping and `tsc --watch`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | only handed over data or untouched modules |
+| Keeps the state | yes | values handed over in hot.data stay |
 | Changed types get new fields | no | types erased; no migration documented |
-| A running loop moves on | unknown | not documented |
+| A running loop moves on | no | the running loop keeps the old body |
 | Refuses what does not fit | no | reload path does not type check |
-| Way back | unknown | no dedicated way documented |
+| Way back | partly | save the old file again |
 | Meant for production | no | HMR is documented for development |
 
 ## Tools
