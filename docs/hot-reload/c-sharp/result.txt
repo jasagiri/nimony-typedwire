@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+dotnet: 11.0.101
+keeps-state	yes	in the same process the counter that Shop.cs starts at 0 went on from 31 to 80 and the one of Program.cs from 31 to 80, price 5
+new-fields	yes	the old object has the field, with the value 0; an object made after the change has 7
+loop-moves-on	no	the running loop goes on with the old body (no debugger is attached)
+refuses-misfit	yes	refused (error ENC0009: Updating the type of field requires restarting the application.), a restart is offered; after No the program goes on, and hot reload stays suspended until a restart
+way-back	partly	no command: saving the old bodies with the added field left in runs them again with the state of now; saving the whole version before is refused (error ENC0033: Deleting field 'Discount' requires restarting the application.)

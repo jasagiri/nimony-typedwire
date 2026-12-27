@@ -4,15 +4,36 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with the .NET SDK 11.0.101 and its `dotnet watch`, without a debugger. `docs/hot-reload/run.sh c-sharp` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | in the same process the counter that Shop.cs starts at 0 went on from 31 to 80 and the one of Program.cs from 31 to 80, price 5 |
+| `new-fields` | yes | the old object has the field, with the value 0; an object made after the change has 7 |
+| `loop-moves-on` | no | the running loop goes on with the old body (no debugger is attached) |
+| `refuses-misfit` | yes | refused (error ENC0009: Updating the type of field requires restarting the application.), a restart is offered; after No the program goes on, and hot reload stays suspended until a restart |
+| `way-back` | partly | no command: saving the old bodies with the added field left in runs them again with the state of now; saving the whole version before is refused (error ENC0033: Deleting field 'Discount' requires restarting the application.) |
+
+Where this differs from the pages read:
+
+- After the answer No to the restart question, `dotnet watch` says that hot reload is suspended until Ctrl+R. The program goes on, but later saves are not applied to it.
+- Removing a field that an earlier reload added needs a restart too (ENC0033), so the whole source of the version before cannot be saved back.
+- An object made before the change has the added field with the default value of its type (0), not with the value of its initializer (7).
+- `dotnet watch` reads the answer to its question only from a terminal. The test gives it one with `script`.
+
+Not tried: Visual Studio and its debugger (so no remap of a running frame; the "partly" for the running loop at a glance comes from its documentation), Windows, a direct call of `MetadataUpdater.ApplyUpdate`, and collectible `AssemblyLoadContext`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | process and its objects stay |
-| Changed types get new fields | partly | fields can be added, not retyped |
+| Changed types get new fields | yes | added fields start at the default value |
 | A running loop moves on | partly | debugger remap only; otherwise next call |
 | Refuses what does not fit | yes | tools refuse rude edits; raw API weaker |
-| Way back | unknown | no revert found |
+| Way back | partly | save the old code; added fields must stay |
 | Meant for production | no | Debug configurations only |
 
 ## Tools
