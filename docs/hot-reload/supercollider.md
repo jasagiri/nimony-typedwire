@@ -4,6 +4,24 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with SuperCollider 3.14.1 from the Arch Linux packages, and JACK with its dummy driver in place of a sound device. The test types code into `sclang` while it runs, with `Tdef` and `Ndef`. `docs/hot-reload/run.sh supercollider` does it again, on an Arch Linux of the same time.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | with ~keptCount = ~keptCount ? 0 in the replaced file: that counter went on from 39 to 53 and the one outside from 39 to 53 in the same interpreter, the object and the bus of the sound stay (bus 4); a plain ~plainCount = 0 starts again (39 to 14) |
+| `loop-moves-on` | partly | only a loop started as a Tdef runs the new body, from its top (its local count of turns went from 63 to 11); a loop of a plain Routine goes on with the old body |
+| `new-fields` | no | the class gets the field only by compiling the library again, which drops the interpreter's objects: ~cart is nil afterwards |
+| `refuses-misfit` | yes | a changed class is compiled only with the objects dropped, so no new code meets the old object; a source of another rate or channel count given to a playing proxy is converted with a message |
+| `way-back` | partly | no command: evaluating the old definitions again brings the old code back, the counter at 98 |
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them.
+
+Not tried: `Pdef`, the IDE, a real sound device and what is heard, and `History`.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +29,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | yes | server, buses and proxy settings stay |
 | Changed types get new fields | no | class changes need a recompile |
 | A running loop moves on | partly | Tdef and Pdef with waits only |
-| Refuses what does not fit | partly | some bad sources rejected, old kept |
-| Way back | unknown | only re-evaluate or replay history |
+| Refuses what does not fit | yes | a class change drops the old objects |
+| Way back | partly | evaluate the old definitions again |
 | Meant for production | unknown | built for live performance use |
 
 ## Tools

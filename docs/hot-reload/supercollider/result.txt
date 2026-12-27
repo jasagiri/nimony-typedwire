@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+SuperCollider: 3.14.1
+keeps-state	yes	with ~keptCount = ~keptCount ? 0 in the replaced file: that counter went on from 39 to 53 and the one outside from 39 to 53 in the same interpreter, the object and the bus of the sound stay (bus 4); a plain ~plainCount = 0 starts again (39 to 14)
+loop-moves-on	partly	only a loop started as a Tdef runs the new body, from its top (its local count of turns went from 63 to 11); a loop of a plain Routine goes on with the old body
+new-fields	no	the class gets the field only by compiling the library again, which drops the interpreter's objects: ~cart is nil afterwards
+refuses-misfit	yes	a changed class is compiled only with the objects dropped, so no new code meets the old object; a source of another rate or channel count given to a playing proxy is converted with a message
+way-back	partly	no command: evaluating the old definitions again brings the old code back, the counter at 98
