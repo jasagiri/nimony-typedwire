@@ -4,15 +4,35 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with PowerShell 7.7.1. One session runs a script whose loop never returns, and an event action evaluates the file of the functions again when it is replaced. `docs/hot-reload/run.sh powershell` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | with $global:kept ??= 0 in the replaced file: that counter went on from 20 to 52 and the one outside from 20 to 52 in the same session, price 5; a plain $global:plain = 0 starts again (20 to 31) |
+| `new-fields` | no | a new object has the field Discount, the object made before has only Price |
+| `loop-moves-on` | no | the running loop goes on with the old body; a function it calls by name is the new one |
+| `refuses-misfit` | no | accepted without a message: Price is Int32 in the object made before and String in a new one |
+| `way-back` | partly | no command: evaluating the old file again defines the old functions, the counter at 76 |
+
+Also seen: after `Import-Module -Force`, a script variable of the module starts again from its first value (the third call of a counter answers 1).
+
+Where this differs from the pages read:
+
+- A class can be defined again in a running session by evaluating its file again. New objects are of the new class, objects made before stay as they were, and nothing is reported. The pages read say that classes cannot be reloaded in a session.
+
+Not tried: `Add-Type`, binary modules, nested modules, Pode, PowerShell Universal and Windows.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | session stays; module variables undocumented |
-| Changed types get new fields | no | classes need a new session |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | types and assemblies cannot be changed |
-| Way back | unknown | no revert found |
+| Keeps the state | yes | session stays; -Force resets module variables |
+| Changed types get new fields | no | old objects keep the old class |
+| A running loop moves on | no | only functions called by name are new |
+| Refuses what does not fit | no | a changed class is accepted silently |
+| Way back | partly | evaluate the old file again |
 | Meant for production | unknown | not stated |
 
 ## Tools
@@ -49,8 +69,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 
 ## Where nimony is ahead
 
-- nimony can give a global of an object type new fields and keep its value. PowerShell classes cannot be reloaded in a session [^3].
-- nimony refuses changes to types with possible heap values before applying anything. The PowerShell pages do not describe such a check [^3].
+- nimony can give a global of an object type new fields and keep its value. In PowerShell an object made before keeps the old class (see above).
+- nimony refuses changes to types with possible heap values before applying anything. PowerShell accepted a class with a changed field type without a message (see above).
 
 ## Sources
 

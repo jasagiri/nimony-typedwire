@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+pwsh: 7.7.1
+keeps-state	yes	with $global:kept ??= 0 in the replaced file: that counter went on from 20 to 52 and the one outside from 20 to 52 in the same session, price 5; a plain $global:plain = 0 starts again (20 to 31)
+new-fields	no	a new object has the field Discount, the object made before has only Price
+loop-moves-on	no	the running loop goes on with the old body; a function it calls by name is the new one
+refuses-misfit	no	accepted without a message: Price is Int32 in the object made before and String in a new one
+way-back	partly	no command: evaluating the old file again defines the old functions, the counter at 76
+Import-Module -Force: new 1 (two calls before the reload)
