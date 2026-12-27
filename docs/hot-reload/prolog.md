@@ -10,7 +10,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 |---|---|---|
 | Keeps the state | partly | reloaded predicates follow the file |
 | Changed types get new fields | unknown | no record layout case documented |
-| A running loop moves on | yes | next recursive call uses new clauses |
+| A running loop moves on | partly | inferred: recursive loops do, others unclear |
 | Refuses what does not fit | partly | some changes error or need restart |
 | Way back | unknown | not documented |
 | Meant for production | unknown | safe with threads; no policy |
@@ -34,7 +34,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 - **What is replaced**: A source file, applied predicate by predicate [^1][^2].
 - **State**: Predicates of a reloaded file are made to match the file [^1]. initialization/1 goals run again after loading [^1][^6]. Global variables are kept per thread [^7].
 - **Changed types**: Unknown: not documented in the sources below.
-- **Calls and loops in progress**: A goal keeps seeing the clauses that existed when it started; a new call sees the new ones [^3].
+- **Calls and loops in progress**: A goal keeps seeing the clauses that existed when it started; a new call sees the new ones [^3]. From this we infer that a loop made of recursive calls reaches the new code with its next call. For a loop that never calls its own predicate again, such as one with `repeat`, nothing is documented.
 - **Old and new code together**: Old clauses stay until the clause garbage collector reclaims them [^1][^3].
 - **Unsafe changes**: Operator, module name and multifile changes can need a restart, usually shown by permission, syntax or existence errors [^1].
 - **Way back**: Unknown: not documented in the sources below.

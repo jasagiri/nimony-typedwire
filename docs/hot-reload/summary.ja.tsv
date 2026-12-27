@@ -218,7 +218,7 @@ interface mismatch raises an error	インターフェースの食い違いはエ
 plugins yes; hot reload not a goal	プラグインは想定内。ホットリロードは目的でない
 reloaded predicates follow the file	差し替えた述語はファイルの内容に合わせる
 no record layout case documented	レコードの配置の変更は文書に無い
-next recursive call uses new clauses	次の再帰呼び出しから新しい節を使う
+inferred: recursive loops do, others unclear	推定: 再帰のループは移る。ほかは分からない
 some changes error or need restart	エラーになる変更や、再起動が要る変更がある
 safe with threads; no policy	スレッドがあっても安全。本番についての方針は無い
 only with hand written save and restore	保存と復元を手で書いたときだけ

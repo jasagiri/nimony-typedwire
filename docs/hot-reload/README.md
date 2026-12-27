@@ -35,7 +35,7 @@ nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651)
 |---|---|---|---|---|
 | Keeps the state | 36 | 25 | 10 | 0 |
 | Changed types get new fields | 6 | 14 | 38 | 13 |
-| A running loop moves on | 1 | 20 | 24 | 26 |
+| A running loop moves on | 0 | 21 | 24 | 26 |
 | Refuses what does not fit | 7 | 32 | 21 | 11 |
 | Way back | 4 | 12 | 11 | 44 |
 | Meant for production | 7 | 11 | 31 | 22 |
@@ -103,7 +103,7 @@ nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651)
 | [Haskell](haskell.md) | partly: host state stays; module values may not | no: no migration; restart or rebuild | partly: only if each round re-reads the handle | partly: load errors keep old code; no type check | unknown: no rollback described | partly: used at Meta; public library archived |
 | [Idris 2](idris.md) | no: restart the program | no: no live replacement | no: restart the program | unknown: no live replacement to check | no: no live replacement | no: reload is a REPL feature |
 | [OCaml](ocaml.md) | partly: host state stays if you design for it | no: changed interfaces are refused | partly: only if it looks up new code | partly: interface mismatch raises an error | unknown: no rollback described | partly: plugins yes; hot reload not a goal |
-| [Prolog (SWI-Prolog)](prolog.md) | partly: reloaded predicates follow the file | unknown: no record layout case documented | **yes**: next recursive call uses new clauses | partly: some changes error or need restart | unknown: not documented | unknown: safe with threads; no policy |
+| [Prolog (SWI-Prolog)](prolog.md) | partly: reloaded predicates follow the file | unknown: no record layout case documented | partly: inferred: recursive loops do, others unclear | partly: some changes error or need restart | unknown: not documented | unknown: safe with threads; no policy |
 | [PureScript](purescript.md) | partly: only with hand written save and restore | unknown: not documented | unknown: not documented | unknown: not documented | unknown: not documented | no: bundler HMR is for development |
 | [ReScript](rescript.md) | partly: React Hook state, when safe | unknown: no migration documented | unknown: not documented | partly: unsuitable modules lose Fast Refresh | unknown: not documented | no: development only |
 | [Unison](unison.md) | no: new code starts; keep data in storage | no: new type, new table, copy data | unknown: daemon code replaced; details undocumented | partly: code typechecks; stored data not checked | partly: rollback claimed; old deployments remain | **yes**: Unison Cloud |
