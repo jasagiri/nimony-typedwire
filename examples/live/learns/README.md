@@ -2,6 +2,8 @@
 
 Video 16 in [the comment on nimony#3651](https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263).
 
+[Explained on one page](explained/README.md), with a figure and what was printed in the video ([Japanese](explained/README.ja.md)); `explained/dist/` has it as HTML.
+
 | File | In the video |
 |---|---|
 | `client.nim` | Asks for `twice` and `square` over one connection, all the time |

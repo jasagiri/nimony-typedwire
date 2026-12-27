@@ -1,0 +1,13 @@
+{
+ "labels": [
+  "1. The server has no square",
+  "17: twice 12 is 24, nothing is called",
+  "  `square`",
+  "2. Add square to the server",
+  "of \"square\": c.answer(1, square)",
+  "applied",
+  "18: twice 12 is 24, square 12 is 144",
+  "code",
+  "data"
+ ]
+}

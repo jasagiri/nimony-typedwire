@@ -1,0 +1,62 @@
+# Video 15, as it was recorded on macOS arm64. Seconds since the first line of output.
+# "|" is what the program printed, "$" is a command, below it its answer.
+
+  0.00 | day 1, Ada 12 euros, Bob 7 euros
+  0.70 | day 2, Ada 12 euros, Bob 7 euros
+  1.41 | day 3, Ada 12 euros, Bob 7 euros
+  2.11 | day 4, Ada 12 euros, Bob 7 euros
+  2.81 | day 5, Ada 12 euros, Bob 7 euros
+  3.52 | day 6, Ada 12 euros, Bob 7 euros
+  4.22 | day 7, Ada 12 euros, Bob 7 euros
+  4.93 | day 8, Ada 12 euros, Bob 7 euros
+  5.63 | day 9, Ada 12 euros, Bob 7 euros
+  6.33 | day 10, Ada 12 euros, Bob 7 euros
+  7.04 | day 11, Ada 12 euros, Bob 7 euros
+  7.74 | day 12, Ada 12 euros, Bob 7 euros
+  8.44 | day 13, Ada 12 euros, Bob 7 euros
+  9.14 | day 14, Ada 12 euros, Bob 7 euros
+  9.85 | day 15, Ada 12 euros, Bob 7 euros
+ 10.55 | day 16, Ada 12 euros, Bob 7 euros
+ 11.02   the changed source is saved
+ 11.26 | day 17, Ada 12 euros, Bob 7 euros
+ 11.96 | day 18, Ada 12 euros, Bob 7 euros
+ 12.66 | day 19, Ada 12 euros, Bob 7 euros
+ 13.19 $ nifexec reload nimcache/n/baniocl1g1/baniocl1g1.asm.nif
+         applied in 2150.0 ms (build 1585.9 ms, link 561.3 ms, program stopped 2.8 ms)
+         changed: step.0.baniocl1g1
+         exit code 0
+ 13.36 | cannot read the state: BadOperation
+ 14.07 | cannot read the state: BadOperation
+ 14.77 | cannot read the state: BadOperation
+ 15.47 | cannot read the state: BadOperation
+ 16.18 | cannot read the state: BadOperation
+ 16.88 | cannot read the state: BadOperation
+ 17.58 | cannot read the state: BadOperation
+ 18.29 | cannot read the state: BadOperation
+ 18.99 | cannot read the state: BadOperation
+ 19.69 | cannot read the state: BadOperation
+ 20.40 | cannot read the state: BadOperation
+ 21.10 | cannot read the state: BadOperation
+ 21.80 | cannot read the state: BadOperation
+ 22.50 | cannot read the state: BadOperation
+ 23.21 | cannot read the state: BadOperation
+ 23.91 | cannot read the state: BadOperation
+ 24.62 | cannot read the state: BadOperation
+ 25.20   the changed source is saved
+ 25.32 | cannot read the state: BadOperation
+ 26.03 | cannot read the state: BadOperation
+ 26.28 $ nifexec reload nimcache/n/baniocl1g1/baniocl1g1.asm.nif
+         applied in 1055.9 ms (build 701.0 ms, link 350.4 ms, program stopped 4.4 ms)
+         changed: fit.9.I31l8is1
+         changed: step.0.baniocl1g1
+         exit code 0
+ 26.73 | day 20, Ada 1200 cents, Bob 700 cents
+ 27.43 | day 21, Ada 1200 cents, Bob 700 cents
+ 28.14 | day 22, Ada 1200 cents, Bob 700 cents
+ 28.84 | day 23, Ada 1200 cents, Bob 700 cents
+ 29.54 | day 24, Ada 1200 cents, Bob 700 cents
+ 30.24 | day 25, Ada 1200 cents, Bob 700 cents
+ 30.94 | day 26, Ada 1200 cents, Bob 700 cents
+ 31.65 | day 27, Ada 1200 cents, Bob 700 cents
+ 32.35 | day 28, Ada 1200 cents, Bob 700 cents
+ 33.06 | day 29, Ada 1200 cents, Bob 700 cents

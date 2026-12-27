@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>いくつものプログラムを替え、まちがいなら戻すには</title>
+<style>:root { --bg: #ffffff; --fg: #1f2328; --muted: #57606a; --line: #d0d7de; --code: #f6f8fa; --accent: #0550ae; --fig: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0d1117; --fg: #e6edf3; --muted: #9da7b3; --line: #30363d; --code: #161b22; --accent: #79c0ff; --fig: #ffffff; }
+}
+:root[data-theme="dark"] { --bg: #0d1117; --fg: #e6edf3; --muted: #9da7b3; --line: #30363d; --code: #161b22; --accent: #79c0ff; --fig: #ffffff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 96px; }
+h1 { font-size: 1.8rem; line-height: 1.35; }
+h2 { margin-top: 2.6em; padding-top: .6em; border-top: 1px solid var(--line); font-size: 1.35rem; }
+h3 { margin-top: 1.8em; font-size: 1.1rem; }
+a { color: var(--accent); }
+code { background: var(--code); padding: .1em .3em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: .93rem; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+figure { margin: 1.5em 0; }
+figure svg { display: block; max-width: 100%; max-height: 720px; width: auto; height: auto; margin: 0 auto; background: var(--fig); border-radius: 6px; }
+figcaption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: .4em; }
+details { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: .6em 0; }
+summary { cursor: pointer; font-weight: 600; }
+nav.book { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .93rem; }
+</style>
+</head>
+<body><main>
+
+<h1>いくつものプログラムを替え、まちがいなら戻すには</h1>
+<blockquote>
+<p>想定読者: Nim を読めて、動画か題名だけを見た人。live reload のコードは読んでいない (聞いて確かめたのではなく、そう想定した)。省いたもの: 差し替えの内部のしくみ (PR の <code>doc/live_reload.md</code> にある)。目安: 3 分。</p>
+</blockquote>
+<p><a href="index.html">English</a> · <a href="https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263">動画 17</a> · <a href="https://github.com/jasagiri/nimony-typedwire/tree/main/examples/live/rollout">ソース</a></p>
+<p><strong>1 つずつ替える。次へ進む前に試しの質問をして、答えが違えば古い版に戻す。</strong></p>
+<h2>一枚で</h2>
+<figure role="img" aria-label="上から下へ順に並べた手順と、途切れない 2 本の帯 (使っているコードと、データ)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 468" width="520" height="468" font-family="Helvetica, Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif" role="img" aria-label="上から下へ順に並べた手順と、途切れない 2 本の帯 (使っているコードと、データ)"><rect width="520" height="468" fill="#ffffff"/>
+<text x="46" y="24" font-size="15" fill="#0550ae" text-anchor="end">コード</text>
+<text x="52" y="24" font-size="15" fill="#7d4e00">データ</text>
+<rect x="16" y="34" width="28" height="420" fill="#ddf4ff" stroke="#0550ae"/>
+<rect x="52" y="34" width="28" height="420" fill="#fff8c5" stroke="#9a6700"/>
+<circle cx="30" cy="64" r="11" fill="#0550ae"/>
+<text x="30" y="69" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<circle cx="30" cy="213" r="11" fill="#0550ae"/>
+<text x="30" y="218" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<circle cx="30" cy="242" r="11" fill="#0550ae"/>
+<text x="30" y="247" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<circle cx="30" cy="377" r="11" fill="#0550ae"/>
+<text x="30" y="382" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="96" y="70" font-size="17" fill="#1f2328" font-weight="700" xml:space="preserve">1. 3 つとも版 1</text>
+<line x1="80" y1="101" x2="92" y2="101" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="106" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">v1 1094   v1 1094   v1 1094</text>
+<line x1="96" y1="126" x2="504" y2="126" stroke="#d0d7de"/>
+<text x="96" y="152" font-size="17" fill="#1f2328" font-weight="700" xml:space="preserve">2. 版 2 は端数が違う</text>
+<rect x="96" y="166" width="286.9" height="28" fill="#f6f8fa" stroke="#57606a"/>
+<text x="104" y="185" font-size="15" fill="#1f2328" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">p.cents + (p.cents + 5) div 10</text>
+<line x1="150" y1="213" x2="47" y2="213" stroke="#b42318" stroke-width="2"/>
+<line x1="150" y1="194" x2="150" y2="214" stroke="#b42318" stroke-width="2"/>
+<path d="M48 208 L40 213 L48 218 Z" fill="#b42318"/>
+<text x="160" y="218" font-size="15" fill="#b42318" font-weight="700" xml:space="preserve">戻した</text>
+<line x1="80" y1="243" x2="92" y2="243" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="248" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">v2 1095   v1 1094   v1 1094</text>
+<line x1="80" y1="265" x2="92" y2="265" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="270" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">v1 1094   v1 1094   v1 1094</text>
+<line x1="96" y1="290" x2="504" y2="290" stroke="#d0d7de"/>
+<text x="96" y="316" font-size="17" fill="#1f2328" font-weight="700" xml:space="preserve">3. 版 3 は同じ答えになる</text>
+<rect x="96" y="330" width="232.72" height="28" fill="#f6f8fa" stroke="#57606a"/>
+<text x="104" y="349" font-size="15" fill="#1f2328" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">p.cents + p.cents div 10</text>
+<line x1="150" y1="377" x2="47" y2="377" stroke="#1a7f37" stroke-width="2"/>
+<line x1="150" y1="358" x2="150" y2="378" stroke="#1a7f37" stroke-width="2"/>
+<path d="M48 372 L40 377 L48 382 Z" fill="#1a7f37"/>
+<text x="160" y="382" font-size="15" fill="#1a7f37" font-weight="700" xml:space="preserve">適用</text>
+<line x1="80" y1="407" x2="92" y2="407" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="412" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">v3 1094   v1 1094   v1 1094</text>
+<line x1="80" y1="429" x2="92" y2="429" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="434" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">v3 1094   v3 1094   v3 1094</text>
+</svg>
+<figcaption>上から下へ順に並べた手順と、途切れない 2 本の帯 (使っているコードと、データ)</figcaption></figure>
+<p>帯は 1 つ目のワーカーのもの。左がコードで数字は版、右がデータと接続。</p>
+<table>
+<thead>
+<tr>
+<th>変わるもの</th>
+<th>残るもの</th>
+<th>なぜ残せるか</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tax</code> と版の名前。1 度に 1 つのワーカーだけ</td>
+<td>クライアントの 3 本の接続</td>
+<td>戻すのも差し替えの 1 つ。古いソースを入れるだけ</td>
+</tr>
+</tbody></table>
+<h2>順に見る</h2>
+<h3>1. 3 つとも版 1</h3>
+<p>同じプログラムが 3 つ、税を足している。クライアントは 3 つに、版と「9.95 の税込み」を尋ね続ける。</p>
+<h3>2. 版 2 は端数が違う</h3>
+<p>版 2 は端数の扱いが違う。1 つずつ配ってみる。</p>
+<pre><code class="language-diff">&lt;   VersionAnswer(name: &quot;1&quot;)
+&gt;   VersionAnswer(name: &quot;2&quot;)
+...
+&lt;   Total(cents: p.cents * 110 div 100)
+&gt;   Total(cents: p.cents + (p.cents + 5) div 10)
+</code></pre>
+<p>1 つ目の答えが 1094 でなく 1095。版 1 に戻され、残りの 2 つには触れていない。</p>
+<pre><code> 13.09 | round 33:   v1 1094   v1 1094   v1 1094
+ 13.49 | round 34:   v2 1095   v1 1094   v1 1094
+</code></pre>
+<pre><code> 15.11 | round 38:   v2 1095   v1 1094   v1 1094
+ 15.24 $ ./roll 1 2 ./change.sh 127.0.0.1:7071 127.0.0.1:7072 127.0.0.1:7073
+         127.0.0.1:7071 gets version 2
+         995 cents: 1094 before, 1095 now
+         127.0.0.1:7071 gets version 1
+         127.0.0.1:7071: Old, version 1
+         127.0.0.1:7072: Old, version 1
+         127.0.0.1:7073: Old, version 1
+         AllOld: 127.0.0.1:7071 answers differently: question 6 of 20
+         exit code 2
+ 15.52 | round 39:   v1 1094   v1 1094   v1 1094
+ 15.93 | round 40:   v1 1094   v1 1094   v1 1094
+</code></pre>
+<h3>3. 版 3 は同じ答えになる</h3>
+<p>版 3 は、版 1 と同じ答えになる。</p>
+<pre><code class="language-diff">&lt;   VersionAnswer(name: &quot;2&quot;)
+&gt;   VersionAnswer(name: &quot;3&quot;)
+...
+&lt;   Total(cents: p.cents + (p.cents + 5) div 10)
+&gt;   Total(cents: p.cents + p.cents div 10)
+</code></pre>
+<p>3 つとも版 3 になった。クライアントの 3 本の接続は、ずっとつながったまま。</p>
+<pre><code> 29.38 | round 73:   v1 1094   v1 1094   v1 1094
+ 29.79 | round 74:   v3 1094   v1 1094   v1 1094
+</code></pre>
+<pre><code> 34.30 | round 85:   v3 1094   v3 1094   v1 1094
+ 34.45 $ ./roll 1 3 ./change.sh 127.0.0.1:7071 127.0.0.1:7072 127.0.0.1:7073
+         127.0.0.1:7071 gets version 3
+         127.0.0.1:7072 gets version 3
+         127.0.0.1:7073 gets version 3
+         127.0.0.1:7071: Current, version 3
+         127.0.0.1:7072: Current, version 3
+         127.0.0.1:7073: Current, version 3
+         AllNew
+         exit code 0
+ 34.70 | round 86:   v3 1094   v3 1094   v3 1094
+ 35.10 | round 87:   v3 1094   v3 1094   v3 1094
+</code></pre>
+<h2>なぜ続けられるか</h2>
+<p><code>roll</code> は、替える前に、古い版のワーカー (ここでは 1 つ目自身) に 20 問を尋ねて、答えを取っておく。それから 1 つ目に新しい版を渡し、版の名前を確かめ、新しい答えを取っておいた答えと比べる。6 つ目の質問は 995 セントで、前は 1094、今度は 1095。そこで 1 つ目は版 1 に戻され、残りの 2 つには触れない。</p>
+<h2>どこまでできるか</h2>
+<ul>
+<li>古い版に戻し終わるまでは、そのワーカーのクライアントに新しい答えが見える。収録でも <code>v2 1095</code> が 5 周続いている。</li>
+<li>比べるのは、質問したことだけ。20 問に表れないまちがいは通ってしまう。</li>
+<li>ライブラリ nimony-typedwire が要り、PR には入っていない。</li>
+<li>出力は動画の収録そのもの (macOS arm64)。<code>$</code> の行の時刻は、打った時でなく、答えが出た時。時間や回数は、動かすたびに変わる。</li>
+</ul>
+<p>05 や 16 のような番号は、ほかの例を指す: <a href="https://github.com/jasagiri/nimony/tree/live-examples/examples/live">01〜14</a>、<a href="https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263">15〜22</a>。</p>
+<h2>理解度チェック</h2>
+<ol>
+<li><code>roll</code> が <code>AllOld</code>、終了コード 2 で終わった。3 つのワーカーの版は。</li>
+</ol>
+<details><summary>答え</summary>3 つとも版 1。途中のまま残ったものは無い、という意味になる。</details><ol start="2">
+<li>正解の一覧でなく、古い版の答えと比べるのはなぜか。</li>
+</ol>
+<details><summary>答え</summary>知りたいのは「振る舞いが変わったか」なので、今使っている版が基準になる。</details><ol start="3">
+<li>端数の扱いを、わざと変えたいときは。</li>
+</ol>
+<details><summary>答え</summary>このままでは入らない。答えが違うものを戻す仕組みだから。</details><h2>動かしてみる</h2>
+<p>PR で加わる <code>nifexec</code> を含む nimony が要る。そのうえで、nimony-typedwire の中で:</p>
+<pre><code>examples/live/demo.sh &lt;bin directory&gt; rollout
+</code></pre>
+
+
+</main></body>
+</html>

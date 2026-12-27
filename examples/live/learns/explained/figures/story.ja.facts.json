@@ -1,0 +1,13 @@
+{
+ "labels": [
+  "1. square が無い",
+  "17: twice 12 is 24, nothing is called",
+  "  `square`",
+  "2. square を足す",
+  "of \"square\": c.answer(1, square)",
+  "適用",
+  "18: twice 12 is 24, square 12 is 144",
+  "コード",
+  "データ"
+ ]
+}

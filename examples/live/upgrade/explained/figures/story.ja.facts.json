@@ -1,0 +1,15 @@
+{
+ "labels": [
+  "1. 単位はユーロ",
+  "day 19, Ada 12 euros, Bob 7 euros",
+  "2. 型だけ替え、移し方が無い",
+  "current(place, BankV2)",
+  "適用",
+  "cannot read the state: BadOperation",
+  "3. 移し方を足す",
+  "current(place, upgrade)",
+  "day 20, Ada 1200 cents, Bob 700 cents",
+  "コード",
+  "データ"
+ ]
+}

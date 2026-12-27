@@ -1,0 +1,36 @@
+# Video 16, as it was recorded on macOS arm64. Seconds since the first line of output.
+# "|" is what the program printed, "$" is a command, below it its answer.
+
+  0.00 | 1: twice 12 is 24, nothing is called `square`
+  0.70 | 2: twice 12 is 24, nothing is called `square`
+  1.41 | 3: twice 12 is 24, nothing is called `square`
+  2.11 | 4: twice 12 is 24, nothing is called `square`
+  2.82 | 5: twice 12 is 24, nothing is called `square`
+  3.52 | 6: twice 12 is 24, nothing is called `square`
+  4.23 | 7: twice 12 is 24, nothing is called `square`
+  4.93 | 8: twice 12 is 24, nothing is called `square`
+  5.64 | 9: twice 12 is 24, nothing is called `square`
+  6.34 | 10: twice 12 is 24, nothing is called `square`
+  7.05 | 11: twice 12 is 24, nothing is called `square`
+  7.75 | 12: twice 12 is 24, nothing is called `square`
+  8.46 | 13: twice 12 is 24, nothing is called `square`
+  9.16 | 14: twice 12 is 24, nothing is called `square`
+  9.87 | 15: twice 12 is 24, nothing is called `square`
+ 10.51   the changed source is saved
+ 10.58 | 16: twice 12 is 24, nothing is called `square`
+ 11.28 | 17: twice 12 is 24, nothing is called `square`
+ 11.51 $ nifexec reload nimcache/n/serz854ct1/serz854ct1.asm.nif
+         applied in 982.8 ms (build 599.2 ms, link 372.0 ms, program stopped 11.6 ms)
+         changed: offer.0.serz854ct1
+         exit code 0
+ 11.99 | 18: twice 12 is 24, square 12 is 144
+ 12.69 | 19: twice 12 is 24, square 12 is 144
+ 13.39 | 20: twice 12 is 24, square 12 is 144
+ 14.10 | 21: twice 12 is 24, square 12 is 144
+ 14.80 | 22: twice 12 is 24, square 12 is 144
+ 15.51 | 23: twice 12 is 24, square 12 is 144
+ 16.21 | 24: twice 12 is 24, square 12 is 144
+ 16.92 | 25: twice 12 is 24, square 12 is 144
+ 17.62 | 26: twice 12 is 24, square 12 is 144
+ 18.33 | 27: twice 12 is 24, square 12 is 144
+ 19.04 | 28: twice 12 is 24, square 12 is 144

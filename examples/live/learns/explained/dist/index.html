@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a client that is already connected use a function that is new?</title>
+<style>:root { --bg: #ffffff; --fg: #1f2328; --muted: #57606a; --line: #d0d7de; --code: #f6f8fa; --accent: #0550ae; --fig: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0d1117; --fg: #e6edf3; --muted: #9da7b3; --line: #30363d; --code: #161b22; --accent: #79c0ff; --fig: #ffffff; }
+}
+:root[data-theme="dark"] { --bg: #0d1117; --fg: #e6edf3; --muted: #9da7b3; --line: #30363d; --code: #161b22; --accent: #79c0ff; --fig: #ffffff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px 96px; }
+h1 { font-size: 1.8rem; line-height: 1.35; }
+h2 { margin-top: 2.6em; padding-top: .6em; border-top: 1px solid var(--line); font-size: 1.35rem; }
+h3 { margin-top: 1.8em; font-size: 1.1rem; }
+a { color: var(--accent); }
+code { background: var(--code); padding: .1em .3em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: .93rem; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+blockquote { margin: 1em 0; padding: .2em 1em; border-left: 4px solid var(--line); color: var(--muted); }
+figure { margin: 1.5em 0; }
+figure svg { display: block; max-width: 100%; max-height: 720px; width: auto; height: auto; margin: 0 auto; background: var(--fig); border-radius: 6px; }
+figcaption { color: var(--muted); font-size: .9rem; text-align: center; margin-top: .4em; }
+details { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: .6em 0; }
+summary { cursor: pointer; font-weight: 600; }
+nav.book { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .93rem; }
+</style>
+</head>
+<body><main>
+
+<h1>Can a client that is already connected use a function that is new?</h1>
+<blockquote>
+<p>Written for: someone who can read Nim and has seen the video, or only its title, but has not read the code of the live reload (assumed, not asked). Left out: how a reload works inside, which is in <code>doc/live_reload.md</code> of the pull request. Time: 3 minutes.</p>
+</blockquote>
+<p><a href="index.ja.html">日本語</a> · <a href="https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263">Video 16</a> · <a href="https://github.com/jasagiri/nimony-typedwire/tree/main/examples/live/learns">Source</a></p>
+<p><strong>Yes, with its next request. The server looks up each call in a proc, and that proc has been replaced.</strong></p>
+<h2>On one page</h2>
+<figure role="img" aria-label="The steps from top to bottom, beside two lanes that never break: the code in use and the data"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 302" width="520" height="302" font-family="Helvetica, Arial, 'Hiragino Sans', 'Noto Sans JP', sans-serif" role="img" aria-label="The steps from top to bottom, beside two lanes that never break: the code in use and the data"><rect width="520" height="302" fill="#ffffff"/>
+<text x="46" y="24" font-size="15" fill="#0550ae" text-anchor="end">code</text>
+<text x="52" y="24" font-size="15" fill="#7d4e00">data</text>
+<rect x="16" y="34" width="28" height="254" fill="#ddf4ff" stroke="#0550ae"/>
+<rect x="52" y="34" width="28" height="254" fill="#fff8c5" stroke="#9a6700"/>
+<circle cx="30" cy="64" r="11" fill="#0550ae"/>
+<text x="30" y="69" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<circle cx="30" cy="233" r="11" fill="#0550ae"/>
+<text x="30" y="238" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="96" y="70" font-size="17" fill="#1f2328" font-weight="700" xml:space="preserve">1. The server has no square</text>
+<line x1="80" y1="101" x2="92" y2="101" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="106" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">17: twice 12 is 24, nothing is called</text>
+<text x="96" y="126" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">  `square`</text>
+<line x1="96" y1="146" x2="504" y2="146" stroke="#d0d7de"/>
+<text x="96" y="172" font-size="17" fill="#1f2328" font-weight="700" xml:space="preserve">2. Add square to the server</text>
+<rect x="96" y="186" width="304.96" height="28" fill="#f6f8fa" stroke="#57606a"/>
+<text x="104" y="205" font-size="15" fill="#1f2328" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">of "square": c.answer(1, square)</text>
+<line x1="150" y1="233" x2="47" y2="233" stroke="#1a7f37" stroke-width="2"/>
+<line x1="150" y1="214" x2="150" y2="234" stroke="#1a7f37" stroke-width="2"/>
+<path d="M48 228 L40 233 L48 238 Z" fill="#1a7f37"/>
+<text x="160" y="238" font-size="15" fill="#1a7f37" font-weight="700" xml:space="preserve">applied</text>
+<line x1="80" y1="263" x2="92" y2="263" stroke="#0550ae" stroke-width="1.5"/>
+<text x="96" y="268" font-size="15" fill="#0550ae" font-family="ui-monospace, Menlo, monospace"  xml:space="preserve">18: twice 12 is 24, square 12 is 144</text>
+</svg>
+<figcaption>The steps from top to bottom, beside two lanes that never break: the code in use and the data</figcaption></figure>
+<p>The left lane is the code of the server: the number is the step whose code new calls reach. The right lane is its data and its connection. The lines of output come from the client, a second process that is not reloaded.</p>
+<table>
+<thead>
+<tr>
+<th>What changes</th>
+<th>What stays</th>
+<th>Why it can stay</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>offer</code> of the server, and the new proc <code>square</code></td>
+<td>The client, and its one connection</td>
+<td><code>offer</code> is an ordinary proc, called for every request. A table filled at the start would have stayed as it was</td>
+</tr>
+</tbody></table>
+<h2>Step by step</h2>
+<h3>1. The server has no <code>square</code></h3>
+<p>Two programs, one connection. The client also asks for a computation the server does not have.</p>
+<h3>2. Add <code>square</code> to the server</h3>
+<p>Add the computation to the server.</p>
+<pre><code class="language-diff">&gt; proc square(x: Num): Num {.nimcall, raises.} = Num(n: x.n * x.n)
+...
+&gt;   of &quot;square&quot;: c.answer(1, square)
+</code></pre>
+<p>The next request gets its answer. The connection was never closed.</p>
+<pre><code> 11.28 | 17: twice 12 is 24, nothing is called `square`
+ 11.51 $ nifexec reload nimcache/n/serz854ct1/serz854ct1.asm.nif
+         applied in 982.8 ms (build 599.2 ms, link 372.0 ms, program stopped 11.6 ms)
+         changed: offer.0.serz854ct1
+         exit code 0
+ 11.99 | 18: twice 12 is 24, square 12 is 144
+ 12.69 | 19: twice 12 is 24, square 12 is 144
+</code></pre>
+<h2>Why it goes on</h2>
+<p><code>serve</code> waits for the next request in its old version, as in 09. But for each request it calls <code>offer</code>, and that call lands in the new one. The client was not changed at all: it has been asking for <code>square</code> from the start and got the reason why not.</p>
+<h2>Where it ends</h2>
+<ul>
+<li>The types are compared with every call. The side that reads may have more fields than it is sent, but not fewer: a new field in the question is fine for this client, a new one in the answer is refused. For such a change offer the function under another number.</li>
+<li>Needs the library nimony-typedwire; the pull request does not contain it.</li>
+<li>The outputs are from the recording of the video (macOS arm64). The time at <code>$</code> is when the answer came, not when the command was given. Times and counts differ from run to run.</li>
+</ul>
+<p>Numbers such as 05 or 16 are other examples: <a href="https://github.com/jasagiri/nimony/tree/live-examples/examples/live">01 to 14</a>, <a href="https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263">15 to 22</a>.</p>
+<h2>Check yourself</h2>
+<ol>
+<li>Which of the two programs was reloaded?</li>
+</ol>
+<details><summary>Answer</summary>Only the server. The client runs in the code it was started with.</details><ol start="2">
+<li>The client gets no answer for <code>square</code>. Why does it not stop?</li>
+</ol>
+<details><summary>Answer</summary>It gets a reason instead, <code>nothing is called ...</code>, and goes on. Other errors end it.</details><ol start="3">
+<li>The names are kept in a global table that is filled in <code>main</code>. What happens then?</li>
+</ol>
+<details><summary>Answer</summary>The reload would not change the table, so <code>square</code> would stay unknown.</details><h2>Run it</h2>
+<p>It needs a nimony with <code>nifexec</code>, which the pull request adds. Then, in a checkout of nimony-typedwire:</p>
+<pre><code>examples/live/demo.sh &lt;bin directory&gt; learns
+</code></pre>
+
+
+</main></body>
+</html>

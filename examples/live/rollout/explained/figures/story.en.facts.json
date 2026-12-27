@@ -1,0 +1,17 @@
+{
+ "labels": [
+  "1. Three workers, version 1",
+  "v1 1094   v1 1094   v1 1094",
+  "2. Version 2 rounds differently",
+  "p.cents + (p.cents + 5) div 10",
+  "taken back",
+  "v2 1095   v1 1094   v1 1094",
+  "3. Version 3 computes the same",
+  "p.cents + p.cents div 10",
+  "applied",
+  "v3 1094   v1 1094   v1 1094",
+  "v3 1094   v3 1094   v3 1094",
+  "code",
+  "data"
+ ]
+}

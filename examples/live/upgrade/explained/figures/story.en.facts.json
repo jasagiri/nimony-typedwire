@@ -1,0 +1,15 @@
+{
+ "labels": [
+  "1. Accounts in euros",
+  "day 19, Ada 12 euros, Bob 7 euros",
+  "2. New types, no conversion",
+  "current(place, BankV2)",
+  "applied",
+  "cannot read the state: BadOperation",
+  "3. Add the conversion",
+  "current(place, upgrade)",
+  "day 20, Ada 1200 cents, Bob 700 cents",
+  "code",
+  "data"
+ ]
+}
