@@ -1,0 +1,12 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+php: 8.5.14
+server: php -S with OPcache
+keeps-state	no	one server process, but each request starts anew: the static counter of the file was 1 before and 1 after the change, a counter outside it 1 and 1
+new-fields	no	a later request makes an object with the field; no object outlives the request that made it
+loop-moves-on	no	the running request goes on with [old], the next one has the new code
+refuses-misfit	yes	no object of an earlier request was there for the new code to meet: price was integer, the next request makes it array
+way-back	no	the old file put back runs in the next request, with no state to take over (counter 1)
+also	command line, a closure included again: the new code ran and the counter went on to 2
+also	serialized object read by the new class: the added property is 1
+also	serialized object read by a class with another property type: refused with TypeError

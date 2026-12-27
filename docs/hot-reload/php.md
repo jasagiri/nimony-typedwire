@@ -4,6 +4,27 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with PHP 8.5.14 (conda-forge), its built-in server and OPcache. `docs/hot-reload/run.sh php` does it again, and the program and its versions are in [php/](php/). `shop.php` is replaced while one server process runs, and OPcache is told with `opcache_invalidate`.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | The new code ran in the same server process, but each request starts anew: a static counter of the file and a counter outside it read 1 before the change and 1 after it. |
+| `new-fields` | no | A later request made an object with the added property. No object outlived the request that made it. |
+| `loop-moves-on` | no | A loop that was running when the file changed went on with the old body; the next request ran the new one. |
+| `refuses-misfit` | yes | A change of `price` from an integer to an array was accepted, and no object of an earlier request was there for the new code to meet. |
+| `way-back` | no | The old file put back ran in the next request, with no state to take over. |
+
+Where this differs from the text below: nothing differs in the answers. What a program itself keeps between requests, such as a session, does meet the new class; see below.
+
+Also observed, not ways that the tools table lists:
+
+- A long running command line program that includes a file returning closures kept its variables, and the new closure ran (`cli.php`).
+- An object kept serialized, as in a session, got the added property with its default when the new class read it. A class that had changed an `int` property to `array` refused it with a TypeError (`session.php`).
+
+Not tried: FrankenPHP, Swoole and RoadRunner, which restart workers.
+
 ## At a glance
 
 | Question | Answer | In short |
