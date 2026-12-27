@@ -1,0 +1,9 @@
+FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+ADD --checksum=sha256:acce0d9dc21925a43668ff127d7cd322cde14ffb359b87144569805185a68dae \
+    https://downloads.sourceforge.net/project/sbcl/sbcl/2.6.11/sbcl-2.6.11-x86-64-linux-binary.tar.bz2 /tmp/sbcl.tar.bz2
+RUN apt-get update && apt-get install -y --no-install-recommends bzip2 make \
+ && mkdir /tmp/sbcl && tar xjf /tmp/sbcl.tar.bz2 -C /tmp/sbcl --strip-components=1 \
+ && cd /tmp/sbcl && sh install.sh && rm -rf /tmp/sbcl /tmp/sbcl.tar.bz2
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

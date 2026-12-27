@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with SBCL 2.6.11. Each new version of the source was compiled and loaded into the running image. `docs/hot-reload/run.sh common-lisp` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | the new function ran; a counter outside and one that the replaced file declares with `defvar` both went on, and the object made before kept its value |
+| `new-fields` | yes | the CLOS instance made before has the added slot with its `:initform` |
+| `loop-moves-on` | partly | a loop form kept its body while a global function that it calls ran the new code; a function declared `notinline` that calls itself by name in tail position ran the new body, and ten million such calls did not exhaust the stack |
+| `refuses-misfit` | partly | a `defstruct` whose slot type changed was refused with an error and the program went on; a `defclass` whose slot type changed was accepted, and the old object still held a number in a slot declared `string` |
+| `way-back` | partly | loading the source of the version before runs the old code again with the state of now; the added slot and its value are dropped |
+
+Where this differs from the pages: the loop moves on only when it is written as a function that calls itself. SBCL also took the return type of a function from the file it compiled: without `notinline`, the running loop of the first version signalled a type error, and the process ended, once a later version returned a string of another length. The test declares that function `notinline`; `KEEP_DERIVED_TYPES=1` leaves the declaration out and shows the error.
+
+Not tried: SLIME, restarting a frame in the debugger, `update-instance-for-redefined-class`, block compilation and other implementations.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | defvar keeps values in the running image |
 | Changed types get new fields | yes | CLOS instances; defstruct redefinition undefined |
-| A running loop moves on | partly | inlined or block compiled calls stay old |
+| A running loop moves on | partly | a loop calling itself by name moves on |
 | Refuses what does not fit | partly | some errors, some cases undefined |
-| Way back | unknown | not documented |
+| Way back | partly | load the old source again |
 | Meant for production | partly | reported use on Deep Space 1 |
 
 ## Tools

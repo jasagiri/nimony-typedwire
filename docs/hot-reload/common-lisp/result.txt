@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+SBCL: 2.6.11
+keeps-state	yes	the counter outside went on from 1 to 2, the one that the replaced file declares with defvar from 1 to 2, price 5
+new-fields	yes	the CLOS object made before has the slot, with its initform 1
+loop-moves-on	partly	a loop form goes on with ("old") (a function it calls says ("new")); a notinline function that calls itself by name in tail position goes on with ("new"), and 10000000 such calls do not exhaust the stack
+refuses-misfit	partly	defstruct: refused, attempt to redefine the STRUCTURE-OBJECT class ITEM incompatibly with the current definition. defclass: accepted, the old object holds 5 in a slot now declared string
+way-back	partly	loading the source of the version before runs the old code again, the counter at 7; the added slot and its value are dropped (not there)
