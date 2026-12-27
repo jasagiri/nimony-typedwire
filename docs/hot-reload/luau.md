@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with the standalone Luau 0.751 of the official release, not in Roblox. `docs/hot-reload/run.sh luau` does it again, and the program and its versions are in [luau/](luau/). The standalone runtime cannot watch or read files, so each version is a module file of its own which the running program requires; that stands for the copy that Rewire makes of a ModuleScript.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | When the program put the new module in the place of the old one, the counter it holds went on from 1 to 2 and the object kept `price` 5. The counter kept inside the module started fresh, and a module cannot keep one in `_G`, which is read-only in this runtime. |
+| `new-fields` | no | A new object had `discount` 1; the old one read nil. |
+| `loop-moves-on` | no | The running loop went on with the old body. A loop that returns a call of the current loop reached the new body, but it is not a tail call here: it ended with a stack overflow after about 20000 rounds. |
+| `refuses-misfit` | no | A change of `price` from a number to a table was taken without a word; the old object still had the number. |
+| `way-back` | partly | `require` returned the first version again from its cache, with its own count as it was left. The program has to put it back itself. |
+
+Where this differs from the text below: what was seen answers four questions that are "unknown" there, for the standalone runtime. Keeping state is "partly" rather than "no", because data that the program holds outside the module goes on.
+
+Not tried: Roblox itself, so Rewire and restarting servers were not run. Studio needs an account and does not run on this system.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | no | new module starts fresh |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | unknown | not documented |
-| Way back | unknown | not documented |
+| Keeps the state | partly | new module fresh; caller data stays |
+| Changed types get new fields | no | old objects get nothing |
+| A running loop moves on | no | the running function keeps its old body |
+| Refuses what does not fit | no | taken without a check |
+| Way back | partly | require the old module again |
 | Meant for production | no | reload tool is Studio only |
 
 ## Tools

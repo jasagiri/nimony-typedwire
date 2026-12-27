@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+luau: 0.751
+keeps-state	partly	the program puts the new module in place itself: the counter elsewhere went on from 1 to 2, price 5; the counter of the module was 1 before and 1 after, and no way to keep it: writing _G fails (attempt to modify a readonly table)
+new-fields	no	a new object has discount 1, the old one reads nil
+loop-moves-on	no	the loop goes on with [old]; one that returns a call of the current loop reaches the new body and ended after 19995 rounds: stack overflow
+refuses-misfit	no	accepted: price is a number in the old object and a table in a new one
+way-back	partly	require returns the first version again from its cache, and the program puts it back itself; the count of the program is 7, the count of that module is the one it was left with plus this call, 3
