@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+purs: 0.15.17
+node: 26.15.1
+vite: 8.4.6
+keeps-state	yes	the counter in store.js went on from 32 to 63; a counter that Shop.purs hands on through import.meta.hot.data, with a foreign function of its own, went from 32 to 63; a plain top level value started again, from 32 to 31
+new-fields	no	a new object has the field discount, the object made before has only price
+loop-moves-on	no	the running loop goes on with the old body
+refuses-misfit	no	accepted without a message: price is a number in the object made before and a string in a new one
+way-back	partly	no command: saving the old file is one more update, the counter in store.js at 67

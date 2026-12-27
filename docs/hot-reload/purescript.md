@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with PureScript 0.15.17, Node.js 26.15.1 and Vite 8.4.6. `purs` compiles the saved file, and Vite HMR is applied by Vite's module runner in a Node.js process, not in a browser. The host accepts the new version of the module. No PureScript package is used. `docs/hot-reload/run.sh purescript` does it again, and the program and its versions are in [purescript/](purescript/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The counter that the host holds went on under the new module, and the object made before kept its `price`. A counter of the replaced module went on where the module hands it to its next version through `import.meta.hot.data`, with a foreign function written for it. A plain top level value started again. |
+| `new-fields` | no | A new record had the field `discount`; the one made before had only `price`. |
+| `loop-moves-on` | no | The loop that was running went on with the old body. |
+| `refuses-misfit` | no | A change of `price` from Int to String was accepted without a message. The compiler checks the new source, not the records already made. |
+| `way-back` | partly | Saving the old file again was one more update, with the counter of the host going on. There is no command for it. |
+
+Where this differs from the text below: keeping state is "yes" under the condition above, which is the hand written save and restore that the text describes. Four questions that are "unknown" there are answered for this setup.
+
+Not tried: spago, a browser, Halogen and the halogen-hmr example.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | only with hand written save and restore |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | unknown | not documented |
-| Way back | unknown | not documented |
+| Keeps the state | yes | a value passed through hot.data stays |
+| Changed types get new fields | no | old records get nothing |
+| A running loop moves on | no | the running loop keeps its old body |
+| Refuses what does not fit | no | accepted without a check |
+| Way back | partly | save the old file again |
 | Meant for production | no | bundler HMR is for development |
 
 ## Tools
