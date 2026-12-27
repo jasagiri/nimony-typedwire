@@ -1,0 +1,11 @@
+FROM docker.io/library/debian:bookworm-slim
+# The Self VM is 32-bit x86: it is built from the source of the release 2024.1, with i386 libraries.
+RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake make gcc-multilib g++-multilib libx11-dev:i386 libxext-dev:i386 libncurses-dev:i386 && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL -o /tmp/self.tar.gz https://github.com/russellallen/self/archive/6a493566dcd518f5e043f568b49682a92ceebf00.tar.gz \
+ && echo "5d4689fc78ad2229e14106cbabd05e3fa51764938363bc9877eeb6fdf4a50587  /tmp/self.tar.gz" | sha256sum -c - \
+ && mkdir /opt/self && tar -xzf /tmp/self.tar.gz -C /opt/self --strip-components=1 && rm /tmp/self.tar.gz \
+ && cmake -S /opt/self/vm -B /opt/self/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_LIBRARY_PATH=/usr/lib/i386-linux-gnu \
+ && cmake --build /opt/self/build -j2 && cp /opt/self/build/Self /usr/local/bin/Self
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

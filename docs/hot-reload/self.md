@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 the VM of Self 2024.1 was built from its source for 32-bit x86 and run on Linux x86-64, with a world built from the same source without its user interface. The program ran as Self processes while commands typed at the prompt replaced slots. `docs/hot-reload/run.sh self` runs this again; the code is in [`self/`](self/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The change names only the slots that change, so a counter declared with the first version went on, as did one outside it. |
+| `new-fields` | no | A data slot added to the prototype reached new clones, not the object cloned before. |
+| `loop-moves-on` | no | The running `loop` kept the old block. A method that calls itself took up the new body, but each call grows the stack: 100000 calls deep ended with `the stack has grown too big`. |
+| `refuses-misfit` | no | Changing the initial value of a slot from a number to a string was accepted without a message; the old object kept its number. |
+| `way-back` | partly | Adding the old method slots again ran the old code with the state of now. |
+
+Not tried: the programming environment with its outliners, its copy-down of slots and its debugger. The answer at a glance on new fields stays that of the pages, because of the copy-down.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | objects stay in the live world |
 | Changed types get new fields | partly | slots added per object; copy-down |
-| A running loop moves on | partly | new calls new; running frame old |
-| Refuses what does not fit | unknown | safe primitives; change checks undocumented |
-| Way back | unknown | not documented |
+| A running loop moves on | no | running loop stays old; self-calls overflow |
+| Refuses what does not fit | no | a changed slot value is accepted |
+| Way back | partly | add the old method slots again |
 | Meant for production | unknown | not documented |
 
 ## Tools

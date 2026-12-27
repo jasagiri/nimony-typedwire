@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+self: VM and world of the release 2024.1
+keeps-state	yes	the change names only the slots that change; the counter declared in the replaced file went on from 3 to 4, the one outside it from 3 to 4
+new-fields	no	a data slot added to the prototype: the object cloned before reads (price, has discount) 5 false, a new clone 5 true
+refuses-misfit	no	accepted without a message: the old object keeps 5 false, a new clone has 'five' true
+way-back	partly	no command for it: the old method slots are added again, the counter goes on from 5 to 6
+loop-moves-on	no	the running [ ] loop writes old; a method that calls itself writes new, but each call grows the stack: a method that calls itself 100000 deep ends with "the stack has grown too big"
