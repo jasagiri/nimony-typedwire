@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Ruby 4.0.10 (conda-forge) and no gem. `docs/hot-reload/run.sh ruby` does it again, and the program and its versions are in [ruby/](ruby/). The way is `load` of the changed file in the running process, which reopens the class and the module.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter outside the file and one that the file sets with `||=` went on under the new method, and the object made before kept `price` 5. A counter set with a plain `=` at the top of the file started again. |
+| `new-fields` | no | A new object had `discount` 1. The old object had the reader method, and it returned nil. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | no | A change of `price` from Integer to Array was taken without a word; the old object still had the Integer. |
+| `way-back` | partly | Loading the old file again ran the old method with the count of now. There is no command for it, and nothing keeps the version before. |
+
+Where this differs from the text below: with `load` the old object stays in the same class, so its methods change. The old class of a Rails reload does not come into it. A running loop and a way back are not "unknown".
+
+Not tried: Zeitwerk and Rails reloading.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | process survives, reloaded constants start new |
-| Changed types get new fields | no | old instances keep the old class |
-| A running loop moves on | unknown | not documented |
+| Keeps the state | yes | load reopens the class, data stays |
+| Changed types get new fields | no | new field reads nil on old objects |
+| A running loop moves on | no | the running method keeps its old body |
 | Refuses what does not fit | no | stale objects are possible |
-| Way back | unknown | not documented |
+| Way back | partly | load the old file again |
 | Meant for production | no | reloading is meant for development |
 
 ## Tools

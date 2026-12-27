@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+ruby: 4.0.10
+keeps-state	yes	the counter elsewhere went on from 2 to 3, price 5; the counter of the file, set with ||=, went from 2 to 3; one set with a plain = started again (2 before, 1 after)
+new-fields	no	a new object has discount 1, the old one reads nil
+loop-moves-on	no	the loop goes on with ["old"]
+refuses-misfit	no	accepted: price is Integer in the old object and Array in a new one
+way-back	partly	loading the old file again runs the old code with the count of now (7); there is no command for it
