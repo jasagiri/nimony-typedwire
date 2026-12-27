@@ -4,6 +4,20 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 hotfpc 1.2.1 was run on Linux x86-64 with Free Pascal 3.2.2, with `--no-restart` and once without it. Delphi itself needs a license and was not run. Run it again with `docs/hot-reload/run.sh delphi-object-pascal`; the code is in [`delphi-object-pascal/`](delphi-object-pascal/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new routine ran in the same process; a counter of the replaced unit and one of another unit went on, and the object kept its value. |
+| `new-fields` | no | hotfpc reported `restart needed` for the changed class and did not swap. Without `--no-restart` the program was started again and the counter began anew. |
+| `loop-moves-on` | no | The running routine went on with the old body. A routine that calls itself in tail position, compiled with `-O2`, also went on with the old body. |
+| `refuses-misfit` | yes | A field changed from `Integer` to `Single` was not swapped and the program went on, with `--no-restart`. Without it the program is started again, so new code never meets the old object. |
+| `way-back` | partly | There is no command for it. Saving the old source swapped the old code in, and the counter went on. |
+
+The answer at a glance stays `partly` because of the gaps that the hotfpc documentation names, which were not tried. Not tried: delphi-hotreload, runtime packages, and Free Pascal dynamic packages.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -12,7 +26,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Changed types get new fields | no | layout change forces a restart |
 | A running loop moves on | no | running routine keeps old code until return |
 | Refuses what does not fit | partly | detected cases restart; documented gaps remain |
-| Way back | unknown | no dedicated command documented |
+| Way back | partly | save the old source again |
 | Meant for production | no | documented as a development tool |
 
 ## Tools

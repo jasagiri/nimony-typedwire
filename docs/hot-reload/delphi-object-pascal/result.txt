@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+object pascal: fpc 3.2.2, hotfpc 1.2.1
+keeps-state	yes	the counter went on from 11 to 25 and the one of the replaced unit from 11 to 25, in the same process; the object has price=5
+new-fields	no	not swapped, the program keeps its old code: restart needed: cart.TCart: the declaration changed its layout or type (not applied; compile 128.0 ms)
+refuses-misfit	yes	not swapped, the program goes on (without --no-restart it is started again, so new code never meets the old object): restart needed: cart.TCart: the declaration changed its layout or type (not applied; compile 119.0 ms)
+way-back	partly	no command for it: saving the old source swaps the old code in again, the counter goes on from 50 to 62
+default: after adding a field, process 238 with counter 11 became process 286 with counter 11: restart needed: cart.TCart: the declaration changed its layout or type (not applied; compile 280.0 ms)
+loop-moves-on	no	the running routine writes old; a routine that calls itself in tail position, compiled with -O2 and run on a 64 KB stack, went on with the old body

@@ -1,0 +1,9 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl fp-compiler-3.2.2=3.2.2+dfsg-46 fp-units-rtl-3.2.2 fp-utils-3.2.2 binutils libc6-dev && rm -rf /var/lib/apt/lists/*
+# hotfpc 1.2.1 from its release, checked against the digest of the asset
+RUN curl -fsSL -o /tmp/hotfpc.tar.gz https://github.com/frostney/hotfpc/releases/download/1.2.1/hotfpc-1.2.1-linux-x64.tar.gz \
+ && echo "af2dd910fbbf85048a2d9bcd954be3fccc6b062fd425698d8a855408be1f7fb3  /tmp/hotfpc.tar.gz" | sha256sum -c - \
+ && mkdir /tmp/hotfpc && tar -xzf /tmp/hotfpc.tar.gz -C /tmp/hotfpc && install -m 755 "$(find /tmp/hotfpc -type f -name hotfpc)" /usr/local/bin/hotfpc && rm -rf /tmp/hotfpc*
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]
