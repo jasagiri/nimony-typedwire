@@ -1,0 +1,7 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+keeps-state	not tested	the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted
+new-fields	not tested	the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted
+loop-moves-on	not tested	the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted
+refuses-misfit	not tested	the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted
+way-back	not tested	the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted

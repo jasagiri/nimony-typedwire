@@ -4,6 +4,19 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 Mojo was not run: the Mojo 1.3.0 packages are under the MAX Platform Software License, whose terms have to be agreed to before use, and a build of the compiler from source was not attempted. `docs/hot-reload/run.sh mojo` prints the answers below from [`mojo/`](mojo/).
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | not tested | The terms of the license were not agreed to. |
+| `new-fields` | not tested | The terms of the license were not agreed to. |
+| `loop-moves-on` | not tested | The terms of the license were not agreed to. |
+| `refuses-misfit` | not tested | The terms of the license were not agreed to. |
+| `way-back` | not tested | The terms of the license were not agreed to. |
+
+The answers at a glance are still those of the pages listed below.
+
 ## At a glance
 
 | Question | Answer | In short |
