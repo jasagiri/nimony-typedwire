@@ -4,15 +4,38 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with ReScript 12.3.1, Vite 8.4.6, `@vitejs/plugin-react` 6.4.0, React 19.3.1 and Node.js 26.15.1. `rescript watch` compiles the saved file, and an unchanged Vite dev server applies React Fast Refresh to a page that happy-dom 21.0.4 loads in place of a browser. `docs/hot-reload/run.sh rescript` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | when the module hands its value on in import.meta.hot.data (through %raw): that counter went on from 31 to 64 and the one in React state from 30 to 62; a plain ref of the module starts again (31 to 31) |
+| `new-fields` | no | a new object has the field discount, the object made before has only price |
+| `loop-moves-on` | no | a running while loop goes on with the old body; a loop that calls itself by name again after an await (globalThis.again()) does get the new one, but the event loop starts that round, so it does not count |
+| `refuses-misfit` | no | accepted without a message: price is a number in the object made before and a string in a new one |
+| `way-back` | partly | no command: saving the old file is one more update, the counter in React state at 66 |
+
+Also seen while the test was made:
+
+- When the initial value written inside `useState(...)` changed, the component's state started again, without a message.
+- A component that renders no JSX was not fast refreshed: the page was loaded again. So was one compiled with the suffix `.res.js`; the project template uses `.res.mjs`.
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them.
+
+Not tried: a real browser.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | React Hook state, when safe |
-| Changed types get new fields | unknown | no migration documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | unsuitable modules lose Fast Refresh |
-| Way back | unknown | not documented |
+| Keeps the state | yes | values handed over in hot.data stay |
+| Changed types get new fields | no | old values are left as they were |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | a changed record is accepted silently |
+| Way back | partly | save the old file again |
 | Meant for production | no | development only |
 
 ## Tools

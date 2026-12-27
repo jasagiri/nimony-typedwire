@@ -1,0 +1,14 @@
+{
+  "name": "hot-reload-rescript",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vite": "8.4.6",
+    "@vitejs/plugin-react": "6.4.0",
+    "rescript": "12.3.1",
+    "@rescript/react": "0.15.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "happy-dom": "21.0.4"
+  }
+}

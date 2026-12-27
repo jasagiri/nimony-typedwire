@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+rescript: 12.3.1
+node: 26.15.1
+vite: 8.4.6
+keeps-state	yes	when the module hands its value on in import.meta.hot.data (through %raw): that counter went on from 31 to 64 and the one in React state from 30 to 62; a plain ref of the module starts again (31 to 31)
+new-fields	no	a new object has the field discount, the object made before has only price
+loop-moves-on	no	a running while loop goes on with the old body; a loop that calls itself by name again after an await (globalThis.again()) does get the new one, but the event loop starts that round, so it does not count
+refuses-misfit	no	accepted without a message: price is a number in the object made before and a string in a new one
+way-back	partly	no command: saving the old file is one more update, the counter in React state at 66
