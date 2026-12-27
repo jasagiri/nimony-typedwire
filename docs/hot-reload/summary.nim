@@ -116,7 +116,7 @@ proc main() =
   let dir = currentSourcePath().parentDir
   var entries: seq[Entry] = @[]
   for path in walkFiles(dir / "*.md"):
-    if path.extractFilename notin ["README.md", "README.ja.md"]: entries.add read(path)
+    if path.extractFilename notin ["README.md", "README.ja.md", "TESTS.md"]: entries.add read(path)
   entries.sort(proc (a, b: Entry): int = cmpIgnoreCase(a.language, b.language))
   var english = Words()
   update dir / "README.md", entries, english, check
