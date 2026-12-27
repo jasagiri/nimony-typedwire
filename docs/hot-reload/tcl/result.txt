@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+tcl: 9.0.4
+keeps-state	yes	the counter elsewhere went on from 1 to 2, price 5; the counter of the file, set only if info exists says it is not there, went from 1 to 2; one set with a plain set started again (1 before, 1 after)
+new-fields	no	a new object has discount 1; the old one has the method and answers: can't read "discount": no such variable
+loop-moves-on	partly	the loop goes on with [old]; one written with tailcall moves on, and ran 5000 rounds
+refuses-misfit	no	accepted: price is "5" in the old object and "5 EUR" in a new one
+way-back	partly	sourcing the old file again runs the old code with the count of now (8); there is no command for it

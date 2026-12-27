@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Tcl 9.0.4 (conda-forge). `docs/hot-reload/run.sh tcl` does it again, and the program and its versions are in [tcl/](tcl/). The changed file is sourced again in the running interpreter, from inside the running loop. Its procedures are replaced with `proc` and its class is changed with `oo::define`.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter outside the file and one that the file sets only if `info exists` says it is not there went on under the new procedure, and the object made before kept `price` 5. A variable set with a plain `set` at the top of the file started again. |
+| `new-fields` | no | A new object had `discount` 1. The old object had the new method, and it failed with "no such variable". |
+| `loop-moves-on` | partly | A plain loop went on with the old body. A loop that ends each round with `tailcall` to its own name ran the new body, over 5000 rounds. |
+| `refuses-misfit` | no | A change of `price` from a number to a list of two words was taken without a word; the old object kept "5". |
+| `way-back` | partly | Sourcing the old file again ran the old procedure with the count of now. There is no command for it, and nothing keeps the version before. |
+
+Where this differs from the text below: what reaches an existing object is the methods, not a value for a new variable. A running loop and a way back are not "unknown".
+
+Not tried: `oo::objdefine` for one object.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | variables survive, sourced file code reruns |
-| Changed types get new fields | partly | class changes reach existing instances |
-| A running loop moves on | unknown | not documented |
+| Changed types get new fields | no | new methods reach old objects, values do not |
+| A running loop moves on | partly | only a loop written with `tailcall` |
 | Refuses what does not fit | no | no compatibility check is documented |
-| Way back | unknown | not documented |
+| Way back | partly | source the old file again |
 | Meant for production | unknown | not stated |
 
 ## Tools
