@@ -1,0 +1,6 @@
+FROM ghcr.io/ponylang/ponyc:release@sha256:263159425958c99dd2e17f71c0123480190875bffd68c6b576f482aff3a15f9e
+RUN apk add --no-cache bash
+COPY . /t
+WORKDIR /t
+RUN ponyc -o bin -b shop v1
+CMD ["bash", "test.sh"]

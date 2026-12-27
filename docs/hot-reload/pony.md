@@ -4,6 +4,24 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with ponyc 0.78.2. Pony has no way to replace code in a running program, so the script builds while the program runs and then starts it again. Reproduce it with `docs/hot-reload/run.sh pony`; the program and the script are in [`pony/`](pony/), the output in [`pony/result.txt`](pony/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | Building the new program changed nothing in the running one; the new process counted from 1. |
+| `new-fields` | no | The object made before was gone with its process. |
+| `loop-moves-on` | no | The running loop kept its old body until its process was ended. |
+| `refuses-misfit` | yes | Nothing is refused, but the program is started again, so the new code never meets the old object. |
+| `way-back` | no | Building the older source and starting it counted from 1 again. |
+
+Differences from the pages below:
+
+- The page had refusing as unknown because nothing can be loaded. Code arrives only with a new process, which has no old object.
+
+Not tested: loading code through the C FFI, which the Pony sources read do not offer as a way to reload.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,7 +29,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | no | no code replacement |
 | Changed types get new fields | no | no code replacement |
 | A running loop moves on | no | no code replacement |
-| Refuses what does not fit | unknown | nothing can be loaded |
+| Refuses what does not fit | yes | a restart leaves no old object |
 | Way back | no | no code replacement |
 | Meant for production | no | no hot reload feature |
 

@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+ponyc: 0.78.2-c7a0a04
+keeps-state	no	building alone changed nothing in the running process; the new one counts from 1, the old one was at 62
+new-fields	no	the object made before is gone with its process; the new process makes its own: new price=5 discount=0
+loop-moves-on	no	the running timer loop went on with the old body until its process was ended
+refuses-misfit	yes	nothing is refused, but the program is started again, so the new code (misfit price=five) never meets the old object
+way-back	no	building the older source and starting it counts again from 1 (now 6)
