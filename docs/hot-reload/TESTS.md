@@ -18,13 +18,20 @@ The program counts, and it has an object that the first version made. It is one 
 
 | Key | What the test does | "yes" |
 |---|---|---|
-| `keeps-state` | replaces a function after the counter has moved | the new code runs, and the counter and the object go on from where they were |
+| `keeps-state` | replaces a function after a counter has moved that the replaced file itself starts at 0, and one that lives elsewhere | the new code runs, and both counters and the object go on from where they were |
 | `new-fields` | adds a field to the type of the object | the object made before has the field, with no code written for it |
 | `loop-moves-on` | changes the body of a loop that never returns and that is not told of the change | the loop runs the new body |
-| `refuses-misfit` | changes the type of a field that the object has | the change is refused, and the program goes on as before |
+| `refuses-misfit` | changes the type of a field that the object has | the change is refused and the program goes on as before, or the new code can never meet the old object |
 | `way-back` | returns to the version before with what the language or tool has for that | the old code runs again with the state of now |
 
 "Meant for production" is not a question for a test.
+
+## Where the line is
+
+- `keeps-state`: `partly` if only the counter elsewhere goes on, because the replaced file runs again from its top. A way of the language to prevent that, such as `defvar`, counts as `yes` when the test uses it; the third column names it.
+- `loop-moves-on`: this is about the loop itself. `partly` if it moves on only when it is written for that, as in Erlang with `?MODULE:loop()`. That a function which the loop calls is new in the next round is so nearly everywhere. It does not count, and the third column can say so.
+- `way-back`: `yes` for a command or call that is made for it. `partly` if the only way is to load the old source again, as in nimony. `no` if the state is lost by it.
+- These lines hold for all languages, nimony too.
 
 ## Rules
 
