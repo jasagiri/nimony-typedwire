@@ -28,8 +28,8 @@ The program counts, and it has an object that the first version made. It is one 
 
 ## Where the line is
 
-- `keeps-state`: `partly` if only the counter elsewhere goes on, because the replaced file runs again from its top. A way of the language to prevent that, such as `defvar`, counts as `yes` when the test uses it; the third column names it.
-- `loop-moves-on`: this is about the loop itself. `partly` if it moves on only when it is written for that, as in Erlang with `?MODULE:loop()`. That a function which the loop calls is new in the next round is so nearly everywhere. It does not count, and the third column can say so.
+- `keeps-state`: `partly` if only the counter elsewhere goes on, because the replaced file runs again from its top. A way of the language to prevent that, such as `defvar`, counts as `yes` when the test uses it; the third column names it. To put the counter into memory that the host owns is not such a way: then it is the counter elsewhere.
+- `loop-moves-on`: this is about the loop itself. `partly` if it moves on only when it is written for that, as in Erlang with `?MODULE:loop()`. That a function which the loop calls is new in the next round is so nearly everywhere. It does not count, and the third column can say so. Nor does a round that something else starts, such as an event loop, a timer, a task or a trampoline: that is again a function which is called by its name, and any language with a timer can do it. What counts is a loop that goes to its own next round, by a tail call that does not grow the stack.
 - `way-back`: `yes` for a command or call that is made for it. `partly` if the only way is to load the old source again, as in nimony. `no` if the state is lost by it.
 - These lines hold for all languages, nimony too.
 
