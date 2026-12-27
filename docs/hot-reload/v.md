@@ -4,15 +4,34 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with V 0.5.3 (the weekly.2026.50 release, c5e0272) and gcc, built with `v -live`. One thread stays in a loop while the source is saved. Reproduce it with `docs/hot-reload/run.sh v`; the program and the script are in [`v/`](v/), the output in [`v/result.txt`](v/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new code ran and the counter and a `__global` went on; the object on the heap kept its value. |
+| `new-fields` | no | A field added to the struct reads the variable behind the object (1234). |
+| `loop-moves-on` | no | A loop outside live functions ran the new body of the live function it calls, but its own body does not change. While a live function that loops forever was running, the next call of a live function did not return. |
+| `refuses-misfit` | no | Changing the `int` to an `f32` was accepted, and the old value reads as 7e-45. |
+| `way-back` | partly | `v -live` has no revert. Only loading the old source again: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- The page had the running loop as partly, because a loop can call a live function; what a loop calls does not count here.
+- When a struct that gained a field was followed by other fields in an outer struct, the new code read those at shifted places, and the counter read as garbage.
+
+Not tested: the arm64 live reload (macOS only) and `v watch`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | docs: heap and globals are kept |
 | Changed types get new fields | no | type changes need a restart |
-| A running loop moves on | partly | loop must call a live function |
+| A running loop moves on | no | only the live functions it calls are new |
 | Refuses what does not fit | no | no layout check documented |
-| Way back | no | only by reloading older source |
+| Way back | partly | only by reloading older source |
 | Meant for production | unknown | arm64 path is experimental |
 
 ## Tools

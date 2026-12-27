@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+v: 0.5.3 c5e0272
+keeps-state	yes	the counter went on from 2 to 4 in the new code, price is still 5
+new-fields	no	no field was added: the new code reads discount=1234, the value of the variable behind the object
+refuses-misfit	no	accepted: the int 5 is read as an f32, price=7e-45
+way-back	partly	v -live has no revert; only loading the old source again, which ran the old code with the counter going on at 8
+loop-moves-on	no	a loop that calls a live function runs the new body of that function, but not a body of its own; while a live function loops forever, the next call of a live function never returns
