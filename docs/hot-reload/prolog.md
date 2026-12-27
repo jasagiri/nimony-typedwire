@@ -4,15 +4,36 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 on 2026-12-27 with SWI-Prolog 11.0.4 (image swipl:11.0.4), with make/0. `docs/hot-reload/run.sh prolog` repeats it; the code is in [prolog/](prolog/).
+
+The program copies another version of the module file over the loaded one and calls make/0. One counter is in the file, asserted only if it is not there yet, and one is a clause of the program outside the file, and the cart is a term of library(record) made by the first version.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter that the file starts with a guarded assertz went on, as did one outside the file and the cart. One that a plain flag/3 directive sets started again. |
+| `new-fields` | no | The cart made before is still cart(5), a new one is cart(5,1). The accessors of the new version fail on the old term. |
+| `loop-moves-on` | partly | A loop made of a recursive call runs the new body. A repeat loop still runs the old one. |
+| `refuses-misfit` | no | A record with a string as price was loaded without a message. |
+| `way-back` | partly | There is no rollback command. Putting the old file back and calling make/0 ran the old code again, with the counters and the cart of now. |
+
+Differences from the documentation:
+
+- Asserted clauses survive a reload, so state kept that way stays.
+- A changed record type is neither converted nor refused.
+
+Not tried: Fixing code at a debugger break, global variables, and the atomic view of other threads beyond the two loops.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | reloaded predicates follow the file |
-| Changed types get new fields | unknown | no record layout case documented |
-| A running loop moves on | partly | inferred: recursive loops do, others unclear |
-| Refuses what does not fit | partly | some changes error or need restart |
-| Way back | unknown | not documented |
+| Keeps the state | yes | asserted clauses survive a reload |
+| Changed types get new fields | no | old terms keep their shape |
+| A running loop moves on | partly | recursive loops do, repeat loops do not |
+| Refuses what does not fit | no | a changed record loads silently |
+| Way back | partly | no rollback; reload the old file |
 | Meant for production | unknown | safe with threads; no policy |
 
 ## Tools

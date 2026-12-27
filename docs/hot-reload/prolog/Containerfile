@@ -1,0 +1,4 @@
+FROM docker.io/library/swipl:11.0.4
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

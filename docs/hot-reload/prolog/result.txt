@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+swi-prolog: 11.0.4
+keeps-state	yes	make/0 in the same process: a counter that the file starts with a guarded assertz went on from 2 to 3 (one set by a plain flag/3 directive went from 2 to 1), the one outside the file from 2 to 3, price 5
+loop-moves-on	partly	only a loop that calls its predicate again: the recursive loop runs [new], the repeat loop still runs [old]
+new-fields	no	the cart made before is still cart(5), a new one is cart(5,1), and even cart_price/2 of the new version fails on it
+way-back	partly	no rollback command: the old source file put back and make/0 ran the old code again, with the counters at 5 and 5 and price 5
+refuses-misfit	no	loaded without any message: the object made before is cart(5), a new one is cart("5 EUR",1)
