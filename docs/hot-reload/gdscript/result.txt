@@ -1,0 +1,15 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+gdscript: Godot 4.8-stable (official)
+keeps-state	yes	the counter of the object went on from 3 to 4, the static variable of the replaced script is 4, the counter outside it 4, price 5
+new-fields	yes	the old object has the field, holding 0 and not the 1 of the initializer, which a new object has
+loop-moves-on	no	a loop that waits for each frame runs no more after the reload, neither the old body nor the new one
+refuses-misfit	no	accepted: price is "" in the old object and "five" in a new one
+way-back	partly	no command for it: reloading the source of the first version runs the old code, the counter goes on from 5 to 6, price is 0
+broken: a source that does not parse: reload returns error 43
+broken: calling step() of the old object afterwards gives null
+thread: the loop runs in a thread, reloading the script
+handle_crash: Program crashed with signal 11
+thread: the process ended with exit code 139

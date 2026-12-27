@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 `Script.reload(true)` was run on Linux x86-64 in a headless Godot 4.8-stable, the official editor binary: the running program gave its script the source of another version and reloaded it. Script synchronisation from the editor was not run. Run it again with `docs/hot-reload/run.sh gdscript`; the code is in [`gdscript/`](gdscript/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new function ran in the same process; a member of the existing object, a static variable of the replaced script and a counter outside it went on. |
+| `new-fields` | yes | The object made before had the new member. It held 0, not the 1 of the initializer, which a new object had. |
+| `loop-moves-on` | no | A loop that waits for each frame was cancelled with a warning and ran no more. With the loop in a thread instead, the reload ended the process with signal 11. |
+| `refuses-misfit` | no | A member changed from `int` to `String` was accepted and held an empty string in the old object. A source that did not parse made `reload` return an error, and calling a function of the old object then failed. |
+| `way-back` | partly | There is no command for it. Reloading the first source ran the old code and the counter went on, but `price` was 0 after its two changes of type. |
+
+Not tried: the editor with a running project, and a remote device.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | members and statics kept by name |
 | Changed types get new fields | yes | instances get new members, empty values |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | compile errors rejected, types silently reset |
-| Way back | unknown | not documented |
+| A running loop moves on | no | a waiting loop is cancelled; a thread crashed |
+| Refuses what does not fit | no | types silently reset; a parse error breaks the script |
+| Way back | partly | reload the old source; reset values stay |
 | Meant for production | no | debug builds only |
 
 ## Tools
