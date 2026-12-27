@@ -4,6 +4,8 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+Not checked by running: the compiler is not public.
+
 ## At a glance
 
 | Question | Answer | In short |
