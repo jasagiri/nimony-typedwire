@@ -1,0 +1,10 @@
+FROM docker.io/library/debian:trixie-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils libc6-dev && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /tmp/zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz \
+ && echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  /tmp/zig.tar.xz" | sha256sum -c - \
+ && mkdir /opt/zig && tar -C /opt/zig --strip-components=1 -xJf /tmp/zig.tar.xz && rm /tmp/zig.tar.xz
+ENV PATH=/opt/zig:$PATH
+COPY . /t
+WORKDIR /t
+RUN zig build-exe host.zig -lc && for v in v1 v2 misfit; do zig build-lib -dynamic $v/game.zig -lc --name $v || exit 1; done
+CMD ["bash", "test.sh"]

@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+zig: 0.17.1
+keeps-state	partly	the state the host owns went on (counter 3, price 5); a global of the library started again (it says 1)
+new-fields	no	no field was added: the new code reads discount=1234, the value of the variable behind the object
+refuses-misfit	no	accepted: the i32 5 is read as an f32, price=7e-45
+way-back	partly	the practice has no revert; only loading the older library, which ran the old code with the counter going on at 5
+loop-moves-on	no	new calls run the new library, the thread in the loop still writes old; closing the old library under it ended the process (exit code 139)

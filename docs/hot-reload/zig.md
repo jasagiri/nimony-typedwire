@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with zig 0.17.1. The library reload practice: a host owns the state, loads a shared library, takes its functions, and closes the old library after loading the new one. Reproduce it with `docs/hot-reload/run.sh zig`; the program and the script are in [`zig/`](zig/), the output in [`zig/result.txt`](zig/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter and the object that the host owns went on; a global of the library started again. |
+| `new-fields` | no | A library that declares one more field reads the variable behind the object (1234). |
+| `loop-moves-on` | no | A thread inside the loop went on with the old body while new calls ran the new library. Closing the old library under it ended the process with a segmentation fault. |
+| `refuses-misfit` | no | Changing the `i32` to an `f32` was accepted, and the old value reads as 7e-45. |
+| `way-back` | partly | The practice has no revert. Only loading the older library: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- The page had the running loop as not documented.
+
+Not tested: rl, which falls back to the previous library after a crash, the compiler's hot code swapping proof of concept, and `--watch` restarts.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | partly | host heap survives, library globals reset |
 | Changed types get new fields | no | field changes need a restart |
-| A running loop moves on | unknown | not documented |
+| A running loop moves on | no | stays old; closing the old library under it crashes |
 | Refuses what does not fit | no | layout changes can corrupt memory |
-| Way back | partly | rl falls back after a crash |
+| Way back | partly | only by loading the older library |
 | Meant for production | no | development practice |
 
 ## Tools
