@@ -1,0 +1,17 @@
+FROM docker.io/library/debian:trixie-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git clang && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLo /tmp/odin.tar.gz https://github.com/odin-lang/Odin/releases/download/dev-2026-12a/odin-linux-amd64-dev-2026-12a-christmas.tar.gz \
+ && echo "891edd28dd430925b1d22de0d73e731eb9a74d049bf16ee50244e970b94c00c3  /tmp/odin.tar.gz" | sha256sum -c - \
+ && mkdir /opt/odin && tar -C /opt/odin --strip-components=1 -xzf /tmp/odin.tar.gz && rm /tmp/odin.tar.gz
+# The host of the hot reload template, as it is. Its game package needs a window and is not used.
+RUN git init -q /opt/template && cd /opt/template \
+ && git fetch -q --depth 1 https://github.com/karl-zylinski/odin-raylib-hot-reload-game-template 901bb85274b76272fce317a5b7b136d592b77ea6 \
+ && git checkout -q FETCH_HEAD
+ENV PATH=/opt/odin:$PATH
+COPY . /t
+WORKDIR /t
+RUN odin build /opt/template/source/main_hot_reload -out:host.bin -debug \
+ && mkdir -p build/hot_reload variants \
+ && for v in v1 v2 padded grown wider misfit; do odin build $v -build-mode:dll -out:variants/$v.so -debug || exit 1; done \
+ && cp variants/v1.so build/hot_reload/game.so
+CMD ["bash", "test.sh"]

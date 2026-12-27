@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+odin: dev-2026-12-nightly:0cb00f8
+template: odin-raylib-hot-reload-game-template 901bb85
+keeps-state	partly	the game memory went on (counter 3, price 5); a global of the library started again (it says 1)
+loop-moves-on	no	new calls run the new library, the thread in the loop still writes old
+way-back	partly	the template has no revert; only loading the older library, which ran the old code with the counter going on at 5
+new-fields	no	a field that fits in the padding reads the variable behind the object (1234); one that makes the game memory grow starts the state again (1 grown calls=1 price=5 discount=0)
+refuses-misfit	partly	refused only when the size of the game memory changes (i32 to i64: the state starts again, so the new code never meets it); an i32 changed to f32 is accepted and 5 reads as 7.00649e-45

@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with Odin dev-2026-12a and the host program of the hot reload template (commit 901bb85), unchanged, with a game package that reads commands instead of opening a window. Reproduce it with `docs/hot-reload/run.sh odin`; the program and the script are in [`odin/`](odin/), the output in [`odin/result.txt`](odin/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter and the object in the game memory went on; a global of the game library started again. |
+| `new-fields` | no | An added `i32` fitted in the padding of the game memory, was not noticed, and read the variable behind the object (1234). An added `i64` made the game memory grow, and the host started the state again. |
+| `loop-moves-on` | no | A thread inside the loop went on with the old body while new calls ran the new library. |
+| `refuses-misfit` | partly | Refused only when the size of the game memory changes: an `i32` changed to `i64` started the state again, so the new code never met it. An `i32` changed to `f32` was accepted and reads as 7.00649e-45. |
+| `way-back` | partly | The template has no revert. Only putting the older library back: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- A field that fits in padding does not change the size of the game memory, so the size check does not see it.
+
+Not tested: the other demo, `core:dynlib` alone, Windows and macOS, and the reload and reset keys of the game.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | yes | game memory survives, library globals reset |
+| Keeps the state | partly | game memory survives, library globals reset |
 | Changed types get new fields | no | size change restarts the state |
 | A running loop moves on | no | swap happens only between update calls |
 | Refuses what does not fit | partly | size check only |
-| Way back | unknown | not documented |
+| Way back | partly | only by putting the older library back |
 | Meant for production | no | development only |
 
 ## Tools
