@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(shop C CXX)
+include(/opt/jet-live/cmake/jet_live_setup.cmake)
+set(JET_LIVE_BUILD_EXAMPLE OFF)
+add_subdirectory(/opt/jet-live jet-live)
+add_executable(shop main.cpp shop.cpp)
+set_target_properties(shop PROPERTIES CXX_STANDARD 17)
+target_link_libraries(shop PRIVATE jet-live)

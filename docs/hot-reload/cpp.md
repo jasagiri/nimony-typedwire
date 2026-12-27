@@ -4,15 +4,36 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with jet-live (commit 394948e) and g++ 14.2.0, a debug build. The program keeps one thread in a loop while jet-live recompiles the saved file and patches the process. Reproduce it with `docs/hot-reload/run.sh cpp`; the program and the script are in [`cpp/`](cpp/), the output in [`cpp/result.txt`](cpp/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counters in `shop.cpp` and `main.cpp` and a global object with external linkage went on. Of a `static` struct in the changed file only the first member did; the others came back with their initial values. |
+| `new-fields` | no | A field added to the global object reads the variable behind it (1234). |
+| `loop-moves-on` | no | New calls ran the new code; the thread already inside the loop went on with the old body. |
+| `refuses-misfit` | no | Changing the `int` to a `float` was accepted, and the old value reads as 0.000000. |
+| `way-back` | partly | jet-live has no revert. Only loading the old source again: it ran the old code and the counter went on. |
+
+At a glance, the partly for new fields is from the documents (migration hooks and reinstancing), not from this run.
+
+Differences from the pages below:
+
+- The jet-live README says that static and global state is kept unchanged; members of a `static` struct after the first were not.
+- No crash was seen with the changed layout of the global object.
+
+Not tested: Live++, Visual Studio, Unreal Engine (Windows or a licence) and RuntimeCompiledCPlusPlus, whose undo of compiled constructors was not tried; objects on the heap.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | yes | globals and heap stay |
+| Keeps the state | partly | part of a static struct starts again |
 | Changed types get new fields | partly | user migration hooks or engine reinstancing |
 | A running loop moves on | no | a running function must be entered again |
-| Refuses what does not fit | partly | Visual Studio refuses, others may crash |
-| Way back | partly | only RuntimeCompiledCPlusPlus documents undo |
+| Refuses what does not fit | no | a changed type is applied; Visual Studio refuses |
+| Way back | partly | old source again; RuntimeCompiledCPlusPlus has undo |
 | Meant for production | no | development and debugging tools |
 
 ## Tools

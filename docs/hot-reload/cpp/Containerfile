@@ -1,0 +1,10 @@
+FROM docker.io/library/debian:trixie-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+RUN apt-get update && apt-get install -y --no-install-recommends g++ cmake make git ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN git init -q /opt/jet-live && cd /opt/jet-live \
+ && git fetch -q --depth 1 https://github.com/ddovod/jet-live 394948ee312d83c75ca415ff9042d664678f7b38 \
+ && git checkout -q FETCH_HEAD
+COPY . /t
+WORKDIR /t
+RUN mkdir app && cp v1/shop.cpp main.cpp shop.hpp CMakeLists.txt app/ \
+ && cmake -S app -B app/build -DCMAKE_BUILD_TYPE=Debug > cmake.log && cmake --build app/build -j4 > build.log
+CMD ["bash", "test.sh"]
