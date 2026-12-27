@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+gforth: 1.0.2
+keeps-state	yes	the counter outside went on from 1 to 2 , the one that the replaced file declares under [UNDEFINED] from 1 to 42 (the loop calls the word on every round), price 5 
+new-fields	no	the object made before is 8 bytes, the new structure 16 bytes; nothing was allocated for the new field in the old object
+loop-moves-on	no	the body of the running loop says old, the deferred word it calls says new
+way-back	partly	MARKER removed the newer words and left the deferred word on the removed one, it was set back with IS; the old code ran with the counter at 3 
+refuses-misfit	no	accepted: the field is now 16 bytes, the old object 8 , its price still reads 5 

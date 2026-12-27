@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Gforth 1.0.2, built from the release tarball. The word that changes was made with `DEFER`, and each new version was loaded into the running system while the loop of the first version was running. `docs/hot-reload/run.sh forth` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | after `IS` the new word ran; a counter outside and one that the replaced file declares under `[UNDEFINED]` both went on, and the object made before kept its value |
+| `new-fields` | no | the structure grew from 8 to 16 bytes, nothing was allocated for the new field in the object made before |
+| `loop-moves-on` | no | the body of the running word stayed; a deferred word that it calls ran the new code |
+| `refuses-misfit` | no | a field changed from one cell to two was accepted without an error |
+| `way-back` | partly | `MARKER` removed the newer words but left the deferred word on the removed definition; it had to be set back with `IS` |
+
+Where this differs from the pages: none in the answers that the page gave. `MARKER` does not set a deferred word back.
+
+Not tried: other Forth systems, and Gforth tasks (the new version was loaded from a hook that the loop calls).
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | variables keep values in the image |
-| Changed types get new fields | unknown | not documented |
-| A running loop moves on | partly | only through a deferred word |
+| Changed types get new fields | no | no room for it in the old object |
+| A running loop moves on | no | own body stays; deferred words update |
 | Refuses what does not fit | no | misuse is an ambiguous condition |
-| Way back | partly | MARKER drops later words |
+| Way back | partly | MARKER drops words, not deferred actions |
 | Meant for production | unknown | not documented |
 
 ## Tools

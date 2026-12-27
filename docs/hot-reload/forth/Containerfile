@@ -1,0 +1,9 @@
+FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+ADD --checksum=sha256:4e7573845cdf3af71df6103040ec9e54eddf71adbb744a51e75bc0d644ddbd7e \
+    https://www.complang.tuwien.ac.at/forth/gforth/gforth-1.0.2.tar.xz /tmp/gforth.tar.xz
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev make xz-utils m4 libtool-bin libltdl-dev libffi-dev libv4l-dev \
+ && mkdir /tmp/gforth && tar xJf /tmp/gforth.tar.xz -C /tmp/gforth --strip-components=1 \
+ && cd /tmp/gforth && ./configure && make && make install && rm -rf /tmp/gforth /tmp/gforth.tar.xz
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]
