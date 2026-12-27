@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Clojure 1.12.8 on Java 21. Each new version of the source was evaluated in the running program. `docs/hot-reload/run.sh clojure` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | the new function ran, the counter in an atom went on and the record made before kept its value |
+| `new-fields` | no | the record made before does not have the field and is not an instance of the new class |
+| `loop-moves-on` | no | the body of the running loop stayed; a function that the loop calls through its var ran the new code |
+| `refuses-misfit` | no | a type hint changed from `long` to `String` was accepted; the old record still holds a `Long` |
+| `way-back` | partly | evaluating the source of the version before runs the old code again with the state of now; there is no command for it |
+
+Where this differs from the pages: the loop row counts the body of the running loop, which does not change; only what it calls through a var does. A change of a field type is accepted without a message.
+
+Not tried: `tools.namespace`, `clj-reload`, `figwheel-main`, `shadow-cljs` and ClojureScript.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | redefining a var keeps other state |
 | Changed types get new fields | no | old records do not fit new class |
-| A running loop moves on | partly | only calls through the var update |
-| Refuses what does not fit | unknown | not documented |
-| Way back | unknown | not documented |
+| A running loop moves on | no | own body stays; calls through vars update |
+| Refuses what does not fit | no | accepts a changed field type |
+| Way back | partly | evaluate the old source again |
 | Meant for production | unknown | not documented for plain REPL |
 
 ## Tools

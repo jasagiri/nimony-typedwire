@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+clojure: 1.12.8
+java: 21.0.13.1
+keeps-state	yes	the counter went on from 1 to 2, price 5
+new-fields	no	a new record has the field, the old one does not and is not an instance of the new class: false
+loop-moves-on	no	the body of the running loop says ("old"); a function it calls through its var says ("new")
+refuses-misfit	no	accepted: price is Long in the old record and String in a new one
+way-back	partly	evaluating the source of the version before runs the old code again, the counter at 6; there is no command for it

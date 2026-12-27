@@ -1,0 +1,5 @@
+FROM docker.io/library/clojure:temurin-21-tools-deps-1.12.8.1691-trixie-slim@sha256:60421d796f7bbb3190944e204f0709909a8d860b643ea658f9b4bf61a4eedb3b
+COPY . /t
+WORKDIR /t
+RUN clojure -P && clojure -Spath > classpath
+CMD ["bash", "test.sh"]
