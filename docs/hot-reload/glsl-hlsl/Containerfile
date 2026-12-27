@@ -1,0 +1,6 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev libegl-dev libopengl-dev libgl-dev libegl1 libegl-mesa0=25.0.7-2+deb13u1 libgl1-mesa-dri=25.0.7-2+deb13u1 && rm -rf /var/lib/apt/lists/*
+COPY . /t
+WORKDIR /t
+RUN gcc -Wall -o host host.c -lEGL -lOpenGL
+CMD ["bash", "test.sh"]

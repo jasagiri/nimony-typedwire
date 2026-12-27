@@ -1,0 +1,20 @@
+#version 450
+layout(local_size_x = 1) in;
+
+layout(std430, binding = 0) buffer Item {
+    float price;
+} item;
+
+layout(std430, binding = 1) buffer Out {
+    int word;
+    int bias;
+    float price;
+} result;
+
+uniform int bias;
+
+void main() {
+    result.word = 4;
+    result.bias = bias;
+    result.price = float(item.price);
+}

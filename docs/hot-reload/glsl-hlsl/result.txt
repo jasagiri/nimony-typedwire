@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+glsl: OpenGL 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1, llvmpipe (LLVM 19.1.7, 256 bits)
+keeps-state	partly	the same program object 1, the counter of the application went on from 3 to 5, the buffer holds price 5, the uniform set to 7 reads 0
+new-fields	no	accepted: the buffer made before stays 4 bytes, the new member starts at byte 4, outside it; nothing fills it
+loop-moves-on	not tested	a shader has no loop that goes on forever; the loop of the application is CPU code that a new shader does not change
+refuses-misfit	no	a changed type of a buffer member is accepted, int 5 is read as float 7.00649e-45; what is refused is a shader that does not compile (tried), and then the program goes on
+way-back	partly	no rollback: relinking with the old shader runs the old code, the counter goes on from 9 to 11, the buffer holds 5, the uniform reads 0

@@ -4,6 +4,20 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a GLSL compute shader was replaced by relinking one program object in a running C program, on Linux x86-64 with OpenGL 4.5 of Mesa 25.0.7 and its software renderer llvmpipe. HLSL and Direct3D need Windows and were not run. Run it again with `docs/hot-reload/run.sh glsl-hlsl`; the code is in [`glsl-hlsl/`](glsl-hlsl/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter of the application and the buffer stayed; a uniform that had been set read 0 after the relink. |
+| `new-fields` | no | The relink was accepted while the buffer stayed 4 bytes; the new member lies outside it and nothing fills it. |
+| `loop-moves-on` | not tested | A shader has no loop that goes on forever, and the loop of the application is CPU code that a new shader does not change. |
+| `refuses-misfit` | no | A buffer member changed from `int` to `float` was accepted and the old 5 was read as 7.0e-45. A shader that did not compile was refused and the program went on, but a changed type is not such a case. |
+| `way-back` | partly | There is no rollback. Relinking with the old shader ran the old code with the counter and the buffer as they were; uniforms started at 0 again. |
+
+Not tried: keeping a second program object, Unreal Engine and a GPU driver.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +25,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | partly | CPU state stays; GL uniforms reset |
 | Changed types get new fields | no | application must rebind data itself |
 | A running loop moves on | no | only shaders change, not application loops |
-| Refuses what does not fit | partly | failed compile or link keeps old shader |
-| Way back | no | keep the old object yourself |
+| Refuses what does not fit | no | a changed member type is accepted |
+| Way back | partly | relink the old shader; uniforms reset |
 | Meant for production | partly | API allows it; tools are for development |
 
 ## Tools
