@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Lua 5.4.8 (conda-forge) and lume 2.3.0. `docs/hot-reload/run.sh lua` does it again, and the program and its versions are in [lua/](lua/). The changed module is saved over the old file and `lume.hotswap` is called, from inside the running loop.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | A counter outside the file and a global that the file sets with `x = x or 0` went on under the new function, and the object made before kept `price` 5. A `local` set at the top of the file started again, and a function held in a local still answered with the old code. |
+| `new-fields` | no | A new object had `discount` 1; the old one read nil. |
+| `loop-moves-on` | partly | A plain loop went on with the old body. A loop that ends each round with a tail call to `require("shop").loop_again` ran the new body, over 1000000 rounds. |
+| `refuses-misfit` | no | A change of `price` from a number to a table was taken without a word; the old object still had the number. |
+| `way-back` | partly | Loading the old file again ran the old function with the count of now. There is no command for it, and nothing keeps the version before. |
+
+Where this differs from the text below: the "partly" for new fields was about the module table, which is merged. An object made before gets nothing. A running loop and a way back are not "unknown".
+
+Not tried: lurker, which needs LOVE, and clearing `package.loaded` by hand.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | old tables kept, values are overwritten |
-| Changed types get new fields | partly | module tables are merged, instances untouched |
-| A running loop moves on | unknown | not documented |
+| Keeps the state | yes | data stays; unguarded values start again |
+| Changed types get new fields | no | module tables are merged, instances untouched |
+| A running loop moves on | partly | only a loop written as a tail call |
 | Refuses what does not fit | no | merges without any compatibility check |
-| Way back | unknown | not documented |
+| Way back | partly | load the old file again |
 | Meant for production | unknown | not stated |
 
 ## Tools
