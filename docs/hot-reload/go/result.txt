@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+go: go1.22.12
+got-reload: 03e2925
+keeps-state	yes	the counter of the reloaded package and the one of main both went on from 2 to 7 in the new code, price is still 5
+loop-moves-on	no	new calls run the new code, the goroutine already in the loop still writes old
+new-fields	no	the reload is refused, the type keeps its old fields: undefined method: Discount
+refuses-misfit	partly	a new body that does not type-check against the old type is refused; one that only prints it is accepted: misfit-print price=%!f(int=05)
+way-back	partly	got-reload has no revert; only loading the old source again, which ran the old code with the counter going on at 28

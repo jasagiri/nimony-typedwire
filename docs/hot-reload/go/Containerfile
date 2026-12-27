@@ -1,0 +1,9 @@
+FROM docker.io/library/golang:1.22.12-bookworm@sha256:1f298b0c9fecdf504389a0329236f948cc04a566a2bb32337207cbaaa2f8177c
+ENV GOTOOLCHAIN=local
+COPY . /t
+RUN mkdir -p /t/app/shop && cd /t/app && cp ../main.go . && cp ../v1/shop.go shop/ \
+ && go mod init app && go get github.com/got-reload/got-reload@03e29259cb9ceab0e0a7a894622010d42fba34cb \
+ && go get github.com/got-reload/got-reload/pkg/reloader/start@03e29259cb9ceab0e0a7a894622010d42fba34cb \
+ && go build ./... && go install github.com/got-reload/got-reload/cmd/got-reload
+WORKDIR /t
+CMD ["bash", "test.sh"]

@@ -4,6 +4,24 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with got-reload (commit 03e2925) and go 1.22.12. `got-reload run` runs the program, and the saved functions of one package are installed again through the Yaegi interpreter. Reproduce it with `docs/hot-reload/run.sh go`; the program and the script are in [`go/`](go/), the output in [`go/result.txt`](go/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new code ran; the counter of the reloaded package and one in `main` both went on, and the object kept its value. |
+| `new-fields` | no | New code that reads an added field is refused with `undefined method: Discount`; the type keeps its old fields. |
+| `loop-moves-on` | no | New calls ran the new code; the goroutine already inside the loop went on with the old body. |
+| `refuses-misfit` | partly | The `int` became a `float64`. A new body that multiplies it by 1.5 was refused; one that only prints it with `%.2f` was accepted and printed `%!f(int=05)`. |
+| `way-back` | partly | got-reload has no revert. Only loading the old source again: it ran the old code and the counter went on. |
+
+Differences from the pages below:
+
+- Refusing what does not fit is not documented; what was seen is the type check of the interpreter, against the types the program was built with.
+
+Not tested: air (a restart), hotreload, gomonkey and monkey, which can restore an original function, and goloader.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +29,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | yes | got-reload keeps package variables |
 | Changed types get new fields | no | field changes not supported |
 | A running loop moves on | no | never-returning functions cannot be redefined |
-| Refuses what does not fit | unknown | not documented |
-| Way back | partly | only test patching libraries restore originals |
+| Refuses what does not fit | partly | new code that fails to type-check against the old types |
+| Way back | partly | only by loading the old source again |
 | Meant for production | no | development use |
 
 ## Tools
