@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+swift: Swift version 6.4.4 (swift-6.4.4-RELEASE)
+keeps-state	yes	the counter of the replaced file went on from 13 to 27 and the one of the program from 13 to 27, in the same process; the object has price 5
+loop-moves-on	no	the running while loop writes old; a loop written as a call of itself, compiled with -O and run on a 64 KB stack, ended its process with exit code 139
+new-fields	no	a patch cannot add a stored property: extensions must not contain stored properties
+refuses-misfit	partly	a patch cannot change a stored property, but nothing says so: a patch that declares price as a String compiled and loaded without a message, and the program goes on with price 5
+way-back	partly	no command for it: a further replacement with the old body runs the old code, the counter goes on from 44 to 58

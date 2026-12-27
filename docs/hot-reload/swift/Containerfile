@@ -1,0 +1,4 @@
+FROM docker.io/library/swift:6.4.4-trixie
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

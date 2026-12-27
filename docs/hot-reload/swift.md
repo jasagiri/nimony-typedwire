@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 the dynamic replacement of the language (`@_dynamicReplacement`) was run on Linux x86-64 with Swift 6.4.4: each new version was compiled to a library and loaded into the running program with `dlopen`. InjectionNext and InjectionIII need Apple platforms and were not run. Run it again with `docs/hot-reload/run.sh swift`; the code is in [`swift/`](swift/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new function ran in the same process; a counter declared in the replaced file and one of the program went on, and the object kept its value. |
+| `new-fields` | no | The patch did not compile: `extensions must not contain stored properties`. |
+| `loop-moves-on` | no | The running loop went on with the old body. A loop written as a call of itself, compiled with `-O` and run on a 64 KB stack, ended the process with a stack overflow (exit code 139). |
+| `refuses-misfit` | partly | A patch cannot change a stored property. A patch that declares `price` as a `String` compiled and loaded without a message, and the program went on with the old value. |
+| `way-back` | partly | There is no command for it. A further replacement with the old body ran the old code, and the counter went on. |
+
+The function and the loop are declared `dynamic`. Not tried: HotReloadKit and Xcode Previews.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | objects stay; statics depend on settings |
+| Keeps the state | yes | objects stay; injected statics depend on settings |
 | Changed types get new fields | no | stored properties cannot change |
-| A running loop moves on | unknown | running functions not documented |
-| Refuses what does not fit | no | bad layout edits may crash |
-| Way back | unknown | no revert found |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | partly | replacement ignores it; injection may crash |
+| Way back | partly | load a replacement with the old body |
 | Meant for production | no | debug builds only |
 
 ## Tools
@@ -56,6 +70,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 - nimony refuses unfitting changes before applying them; the injection tools document unsupported edits and crash risks instead [^2][^3].
 - A nimony loop can continue in new code at its next round. The injection tools document no such step [^2].
 - nimony runs on Linux x86-64 and macOS arm64, while the injection tools target Apple platforms [^1][^2].
+- nimony needs no `dynamic` marks and no library written for each change, as the dynamic replacement run above did.
 
 ## Sources
 
