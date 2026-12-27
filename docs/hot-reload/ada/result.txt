@@ -1,0 +1,11 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+ada: GNATMAKE 14.2.0, gprbuild 2025.0.0-4
+keeps-state	partly	only what the host and the heap hold: the counter of the host went on from 3 to 4 and the object has price 5, the counter of the library went from 3 to 1
+new-fields	no	the object made before stays 4 bytes, a cart of the new version has 8; nothing converts it
+refuses-misfit	no	accepted: the new code reads the price 5 of the old object as 7.00649E-45
+way-back	partly	no command for it: loading the first library again runs the old code, the counter of the host goes on from 5 to 6, the counter of the library starts again at 1
+loop-moves-on	no	beside the loaded new library the running loop writes old
+unload: the loop writes old, unloading the library
+unload: dlclose returned 0
+unload: the second process ended with exit code 139

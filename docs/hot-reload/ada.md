@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 the plug-in pattern was run on Linux x86-64 with GNAT 14.2.0 and gprbuild 2025.0.0 of Debian: a host unloads a stand-alone library, which finalizes it, and loads the new one. Run it again with `docs/hot-reload/run.sh ada`; the code is in [`ada/`](ada/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter of the host and an object on the heap stayed; a counter inside the library started again. |
+| `new-fields` | no | The object made before kept its 4 bytes while the new type has 8. Nothing converts it. |
+| `loop-moves-on` | no | With the new library loaded beside the old one, the running loop stayed in the old code. Unloading the library while its loop ran ended the process with a segmentation fault (exit code 139). |
+| `refuses-misfit` | no | A field changed from `Integer` to `Float` was accepted: the new code read the old value 5 as 7.00649E-45. |
+| `way-back` | partly | There is no command for it. Loading the first library again ran the old code; the counter of the host went on, the one of the library started again. |
+
+Not tried: the Ada Web Server hotplug modules and partition restart with PolyORB.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | partly | host state stays; plug-in initializes again |
-| Changed types get new fields | unknown | no migration documented |
-| A running loop moves on | unknown | running code at unload not covered |
-| Refuses what does not fit | unknown | no check documented for plug-in reload |
-| Way back | unknown | no dedicated command documented |
+| Changed types get new fields | no | old objects keep their layout |
+| A running loop moves on | no | stays old; unloading it crashed the process |
+| Refuses what does not fit | no | a changed field type was accepted |
+| Way back | partly | load the first library again |
 | Meant for production | unknown | plug-ins aim at availability; reload is example |
 
 ## Tools

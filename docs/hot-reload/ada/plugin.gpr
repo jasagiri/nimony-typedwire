@@ -1,0 +1,11 @@
+--  The plug-in as a stand-alone library; V names the version.
+library project Plugin is
+   V := external ("V");
+   for Library_Name use "plugin";
+   for Library_Kind use "dynamic";
+   for Library_Interface use ("plugin");
+   for Library_Auto_Init use "true";
+   for Source_Dirs use (V);
+   for Object_Dir use "obj/" & V;
+   for Library_Dir use "out/" & V;
+end Plugin;

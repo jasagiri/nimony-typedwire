@@ -1,0 +1,7 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends gnat-14=14.2.0-19 gprbuild=2025.0.0-4 libc6-dev && rm -rf /var/lib/apt/lists/*
+RUN command -v gnatbind || ln -s /usr/bin/gnatbind-14 /usr/bin/gnatbind; command -v gnatmake || ln -s /usr/bin/gnatmake-14 /usr/bin/gnatmake; command -v gnatls || ln -s /usr/bin/gnatls-14 /usr/bin/gnatls; command -v gnatlink || ln -s /usr/bin/gnatlink-14 /usr/bin/gnatlink; ls /usr/bin/*gnat*
+COPY . /t
+WORKDIR /t
+RUN for v in v1 v2 misfit; do gprbuild -q -p -P plugin.gpr -XV=$v || exit 1; done && mkdir -p obj/host && gnatmake -q -D obj/host host.adb -o host -largs -ldl
+CMD ["bash", "test.sh"]
