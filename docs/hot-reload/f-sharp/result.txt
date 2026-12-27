@@ -1,0 +1,9 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+dotnet: 10.0.405
+FsiX.Daemon: 0.1.4
+keeps-state	yes	in the same process the counter of the replaced file went on from 21 to 58 and the one of Outside.fs from 21 to 58, price 5; only the changed functions are evaluated
+new-fields	no	a type declared again is another type; the object made before has no field discount
+loop-moves-on	partly	only a loop made of functions that call each other by name, with tail calls on; a running while loop goes on with the old body although FsiX reports it as reloaded
+refuses-misfit	yes	a type declared again is another type: a function that takes it does not compile against the object made before, and the program goes on
+way-back	partly	no command: evaluating the old definitions again patches them in, the counter at 83

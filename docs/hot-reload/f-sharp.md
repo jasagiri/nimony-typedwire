@@ -4,15 +4,35 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with the .NET SDK 10.0.405 and FsiX.Daemon 0.1.4, the third-party way that the table below says keeps the most state. A compiled program runs inside FsiX, and new definitions of its functions are evaluated while it runs. `docs/hot-reload/run.sh f-sharp` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | in the same process the counter of the replaced file went on from 21 to 58 and the one of Outside.fs from 21 to 58, price 5; only the changed functions are evaluated |
+| `new-fields` | no | a type declared again is another type; the object made before has no field discount |
+| `loop-moves-on` | partly | only a loop made of functions that call each other by name, with tail calls on; a running while loop goes on with the old body although FsiX reports it as reloaded |
+| `refuses-misfit` | yes | a type declared again is another type: a function that takes it does not compile against the object made before, and the program goes on |
+| `way-back` | partly | no command: evaluating the old definitions again patches them in, the counter at 83 |
+
+Where this differs from the pages read:
+
+- FsiX applies changes to a compiled .NET program, although the shipped tools do not. It reports a never-returning loop as reloaded, but the loop that is already running goes on with the old body.
+- A type declared again does not change the compiled objects, and a function that takes the new type does not compile against them.
+- FsiX 0.1.4 is built for .NET 10 and does not start on a machine with .NET 11 alone.
+
+Not tried: Elmish.HMR with Fable, `dotnet watch` for F#, the unreleased compiler support, and Windows.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | Fable HMR keeps the Elmish model |
-| Changed types get new fields | unknown | changed model types not checked |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | no | HMR does not check model type |
-| Way back | unknown | no revert found |
+| Keeps the state | yes | FsiX patches the compiled program |
+| Changed types get new fields | no | a type declared again is another type |
+| A running loop moves on | partly | only functions that call each other by name |
+| Refuses what does not fit | yes | an old object is not of the new type |
+| Way back | partly | evaluate the old definitions again |
 | Meant for production | no | DEBUG builds only |
 
 ## Tools

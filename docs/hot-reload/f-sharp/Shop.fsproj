@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- so that a loop made of two functions that call each other does not grow the stack -->
+    <Tailcalls>true</Tailcalls>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Outside.fs" />
+    <Compile Include="Shop.fs" />
+  </ItemGroup>
+</Project>
