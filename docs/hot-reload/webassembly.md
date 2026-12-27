@@ -4,15 +4,33 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Node.js 26.15.1 as the engine and wabt 1.0.39 to compile the text format. The host owns a shared memory and a function table, instantiates the replaced module again, and the element segment of the new instance writes its functions into the table. `docs/hot-reload/run.sh webassembly` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | only what is in the memory of the host goes on: its counter from 31 to 52, also one that the module starts there once, from 31 to 52; a global of the module starts again (31 to 21) |
+| `new-fields` | no | the new field of the old object reads 9, which is the price of the object behind it |
+| `loop-moves-on` | no | the running loop goes on with the old body; its thread is not reached |
+| `refuses-misfit` | no | accepted without a message: the bits of the integer 5 are read as the float 7.006492321624085e-45 |
+| `way-back` | partly | no command: instantiating the old module again puts the old functions back, the counter at 55 |
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them.
+
+Not tried: wasmCloud, the component model, a browser, and engines other than V8.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | no | new instance, unless host shares memory |
+| Keeps the state | partly | only memory that the host passes in |
 | Changed types get new fields | no | no migration documented |
-| A running loop moves on | unknown | not documented |
-| Refuses what does not fit | partly | only imports and element types checked |
-| Way back | unknown | no rollback documented |
+| A running loop moves on | no | the running thread keeps the old body |
+| Refuses what does not fit | no | imports are checked, data layout is not |
+| Way back | partly | instantiate the old module again |
 | Meant for production | partly | wasmCloud rolls out new instances |
 
 ## Tools
