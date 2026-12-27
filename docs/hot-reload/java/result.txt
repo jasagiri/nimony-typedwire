@@ -1,0 +1,10 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+java: OpenJDK 64-Bit Server VM 25.0.5.1+1-b635.117
+keeps-state	yes	the counter went on from 3 to 4, the static counter is 4, price 5
+new-fields	yes	the old object has the field, holding 0 and not the 1 of the initializer, which a new object has
+loop-moves-on	no	the loop goes on with [old]
+refuses-misfit	no	accepted: price is null in the old object and five in a new one
+way-back	partly	no rollback of its own: redefining with the kept class files of the first version runs the old code, the counter goes on from 5 to 6
+plain: v2 was refused, step() still returns old: class redefinition failed: attempted to change the schema (add/remove fields)
+plain: misfit was refused, step() still returns old: class redefinition failed: attempted to change the schema (add/remove fields)

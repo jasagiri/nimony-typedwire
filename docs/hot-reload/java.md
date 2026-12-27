@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a Java program was run on Linux x86-64 with JetBrains Runtime 25.0.5.1 (build 635.117) and `-XX:+AllowEnhancedClassRedefinition`; its classes were replaced with `Instrumentation.redefineClasses`. The same program was also run without that option, which is plain HotSwap. Run it again with `docs/hot-reload/run.sh java`; the code is in [`java/`](java/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The new method ran; the counter went on from 3 to 4, a static counter of the replaced class too, and the old object kept `price` 5. |
+| `new-fields` | yes | The object made before had the new field. It held 0, not the 1 of the initializer, which a new object had. Plain HotSwap refused the change. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | no | A field changed from `int` to `String` was accepted: the old object held null, a new one the initial value. Plain HotSwap refused the change and the old method went on to run. |
+| `way-back` | partly | There is no rollback of its own. Redefining with the kept class files of the first version ran the old code, and the counter went on. |
+
+The answers at a glance are those of the JetBrains Runtime. Not tried: HotswapAgent, JRebel (needs a license) and Spring Boot devtools.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | statics and instances stay |
-| Changed types get new fields | no | plain HotSwap cannot add fields |
+| Changed types get new fields | yes | JetBrains Runtime; value is zero; not HotSwap |
 | A running loop moves on | no | active frames keep old bytecodes |
-| Refuses what does not fit | yes | exception, nothing redefined |
-| Way back | unknown | no rollback documented; frames can be popped |
+| Refuses what does not fit | no | JetBrains Runtime accepts it; HotSwap refuses |
+| Way back | partly | redefine with the old class files |
 | Meant for production | no | purpose is debugging in development |
 
 ## Tools
@@ -55,6 +69,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 
 - nimony replaces code in a native program without a virtual machine or an agent, while the Java ways run in a JVM with an API, an agent or a special runtime [^1][^3][^4].
 - nimony can add fields to a global of an object type and keep its value, while plain HotSwap cannot add fields [^2].
+- nimony refuses a field that has another type, while JetBrains Runtime accepted it in the run above and left null in the old object.
 - In nimony a loop can go on in the new version at its next round, while Java active frames keep the original bytecodes [^1].
 
 ## Sources
