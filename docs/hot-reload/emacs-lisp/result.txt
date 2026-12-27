@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+emacs: 31.1
+keeps-state	yes	the counter (a defvar) went on from 1 to 2, price 5
+new-fields	no	reading the added field of the object made before: cl-defstruct error: args-out-of-range, EIEIO error: args-out-of-range
+loop-moves-on	no	the body of the running loop says ("old"); a function it calls by name says ("new")
+refuses-misfit	no	accepted: the old struct holds 5, a new one "5", and one made by a call that was expanded before the change 5
+way-back	partly	evaluating the source of the version before runs the old code again, the counter at 6

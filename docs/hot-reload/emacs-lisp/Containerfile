@@ -1,0 +1,7 @@
+FROM docker.io/library/debian:sid-20261218-slim@sha256:519babd7eb8bea95d110bfcd2c322c1a4ddb453dcba0aec454073917eec5d28a
+RUN echo 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261226T000000Z sid main' > /etc/apt/sources.list \
+ && rm -f /etc/apt/sources.list.d/debian.sources \
+ && apt-get update && apt-get install -y --no-install-recommends emacs-nox=1:31.1+1-5
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

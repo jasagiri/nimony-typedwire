@@ -4,13 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Emacs 31.1 in batch mode. Each new version of the source was evaluated in the running Emacs, and the loop ran in a thread of its own. `docs/hot-reload/run.sh emacs-lisp` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | the new function ran, the counter in a `defvar` went on and the struct made before kept its value |
+| `new-fields` | no | reading the added slot of the object made before signals `args-out-of-range`, for `cl-defstruct` and for EIEIO |
+| `loop-moves-on` | no | the body of the running loop stayed; a function that the loop calls by name ran the new code |
+| `refuses-misfit` | no | a slot type changed from `integer` to `string` was accepted, the old struct still holds a number |
+| `way-back` | partly | evaluating the source of the version before runs the old code again with the state of now |
+
+Where this differs from the pages: none that changes an answer of the page. A call of a `cl-defstruct` constructor that was expanded before the change still used the old default, as the page says of `defsubst`.
+
+Not tried: `unload-feature`, `eval-defun` and native compilation.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | defvar keeps values; eval-defun resets |
-| Changed types get new fields | unknown | old struct instances not documented |
-| A running loop moves on | unknown | not documented |
+| Changed types get new fields | no | old struct and EIEIO objects lack the slot |
+| A running loop moves on | no | own body stays; calls by name update |
 | Refuses what does not fit | no | defun redefines primitives silently |
 | Way back | partly | unload-feature for libraries |
 | Meant for production | unknown | not documented |
