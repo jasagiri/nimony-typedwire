@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Unison (`ucm`) 2.0.2, without the network. A compiled program was left running while the codebase was changed with `update`. Unison Cloud, which needs an account, was not used. `docs/hot-reload/run.sh unison` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | no | the running program went on with the old code; only a program compiled and started afterwards had the new code, and it counted from 1 |
+| `new-fields` | no | the object made before is in the running program, which keeps the old type |
+| `loop-moves-on` | no | the running loop kept its body |
+| `refuses-misfit` | yes | the new code runs only in programs started afterwards, so it never meets the object of the running one; `update` refused a changed field type alone, because code that uses the field no longer typechecked, and accepted it with that code changed too |
+| `way-back` | no | `undo` took the codebase back, but a program started afterwards ran the old code from the beginning: the state is lost |
+
+Where this differs from the pages: a running local program is never changed, so a changed type cannot reach its objects, and going back with `undo` does not keep its state. The loop was tried with a local program only, not with Unison Cloud daemons.
+
+Not tried: Unison Cloud (services and daemons, which need an account), and loading serialized code into a running program with the `Value` and `Code` builtins, which the pages read for this comparison do not describe as a way of updating.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | no | new code starts; keep data in storage |
 | Changed types get new fields | no | new type, new table, copy data |
-| A running loop moves on | unknown | daemon code replaced; details undocumented |
-| Refuses what does not fit | partly | code typechecks; stored data not checked |
-| Way back | partly | rollback claimed; old deployments remain |
+| A running loop moves on | no | the running loop keeps its body |
+| Refuses what does not fit | yes | new code never meets old objects |
+| Way back | no | undo exists; the state is lost |
 | Meant for production | yes | Unison Cloud |
 
 ## Tools

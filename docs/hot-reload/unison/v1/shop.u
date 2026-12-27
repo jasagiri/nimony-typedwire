@@ -1,0 +1,23 @@
+type Cart = { price : Nat }
+
+total : Cart -> Nat
+total c = Cart.price c
+
+say : Text ->{IO} ()
+say t =
+  _ = IO.putBytes.impl (IO.stdHandle StdOut) (Text.toUtf8 (t Text.++ "\n"))
+  ()
+
+word : Text
+word = "old"
+
+loop : Cart -> Nat ->{IO} ()
+loop cart n =
+  say (word Text.++ " " Text.++ Nat.toText n Text.++ " " Text.++ Nat.toText (total cart))
+  _ = IO.delay.impl 100000
+  loop cart (n Nat.+ 1)
+
+main : '{IO} ()
+main _ =
+  _ = IO.setBuffering.impl (IO.stdHandle StdOut) BufferMode.NoBuffering
+  loop (Cart 5) 1

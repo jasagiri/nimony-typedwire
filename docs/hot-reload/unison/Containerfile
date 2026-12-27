@@ -1,0 +1,10 @@
+FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+ADD --checksum=sha256:fbac62b4ef3938a35f18e75d6af2548836e8967ec5c91cddf0502f95816823fe \
+    https://github.com/unisonweb/unison/releases/download/release/2.0.2/ucm-linux-x64.tar.gz /tmp/ucm.tar.gz
+RUN mkdir /opt/ucm && tar xzf /tmp/ucm.tar.gz -C /opt/ucm && rm /tmp/ucm.tar.gz
+ENV PATH=/opt/ucm:$PATH LANG=C.UTF-8
+COPY base.md /opt/base.md
+RUN ucm transcript -S /opt/base /opt/base.md
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

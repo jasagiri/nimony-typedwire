@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+ucm version: release/2.0.2 (built on 2026-11-22)
+keeps-state	no	update changes the codebase: the running program went on with old (old 208 to old 218), a program started afterwards says new and counts from 1
+new-fields	no	the object made before is in the running program, which keeps the old type; a program started afterwards makes a new object
+loop-moves-on	no	the running loop went on with old; only a program started afterwards runs the new body
+refuses-misfit	yes	the new code runs only in programs that are started afterwards; the running one still says old. Of the type alone, update says: refused; with the code that uses it changed too: accepted
+way-back	no	there is a command, undo, which takes the codebase back; the program that then has the old code is a new one and counts from 1, the state is lost
