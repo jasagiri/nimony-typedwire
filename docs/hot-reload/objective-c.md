@@ -4,13 +4,27 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 the method replacement of the runtime was run on Linux x86-64 with GCC 14.2.0 and its GNU libobjc, not with the Apple runtime that the sources below describe. Each new version was a library loaded with `dlopen`, and `class_replaceMethod` put its implementations into the running classes. Run it again with `docs/hot-reload/run.sh objective-c`; the code is in [`objective-c/`](objective-c/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The new method ran in the same process; a counter and a value in the existing objects stayed. A static variable of the replaced file started again, because each new library has its own. |
+| `new-fields` | no | `class_addIvar` on the registered class returned NO. |
+| `loop-moves-on` | partly | The running `for` loop went on with the old body. A loop written as a message to itself in tail position, compiled to a jump with `-O2`, moved to the new body and did not fill its stack. |
+| `refuses-misfit` | no | A method whose return type changed from `int` to `char *` was accepted without an error, and read the old number 5 as a pointer. |
+| `way-back` | partly | Setting the pointers that `class_replaceMethod` had returned ran the old code again; the program has to keep them. |
+
+Not tried: the Apple runtime, InjectionIII, InjectionNext and NSBundle.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | yes | objects stay, implementations swap |
+| Keeps the state | partly | objects stay; statics of a new library restart |
 | Changed types get new fields | no | no new ivars on registered classes |
-| A running loop moves on | unknown | running methods not documented |
+| A running loop moves on | partly | only as a tail message to itself |
 | Refuses what does not fit | no | type mismatch is not checked |
 | Way back | partly | old IMP returned; caller saves it |
 | Meant for production | unknown | not stated for the runtime API |

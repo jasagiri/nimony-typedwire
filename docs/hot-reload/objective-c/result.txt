@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+objective-c: gcc-14 (Debian 14.2.0-19) 14.2.0, GNU libobjc
+keeps-state	partly	the counter in the object went on from 3 to 4, price 5; the static variable of the replaced file went from 3 to 1, the new library has its own
+new-fields	no	class_addIvar on the registered class returns NO; only the class of the new library has discount: yes
+loop-moves-on	partly	the running for loop writes old; a loop written as a message to itself in tail position, compiled to a jump, writes new after 24668 rounds on a 64 KB stack
+refuses-misfit	no	accepted without an error: -price now returns a char pointer, made of the int 5 of the old object: 0x5
+way-back	partly	the program keeps the pointers that class_replaceMethod returned and sets them again: step returns old, the counter goes on from 5 to 6, price 5
