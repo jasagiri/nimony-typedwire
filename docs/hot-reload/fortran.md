@@ -4,6 +4,22 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 with gfortran 15.2.0. A Fortran host opens a shared library with `dlopen` through `iso_c_binding`, looks its procedures up again after each load and closes the old library. Reproduce it with `docs/hot-reload/run.sh fortran`; the program and the script are in [`fortran/`](fortran/), the output in [`fortran/result.txt`](fortran/result.txt).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | The counter and the object that the host owns went on; a module variable of the library started again. |
+| `new-fields` | no | A library whose type has one more field reads the variable behind the object (1234). |
+| `loop-moves-on` | no | A thread inside the loop went on with the old body while new calls ran the new library. Closing the old library under it ended the process with a segmentation fault. |
+| `refuses-misfit` | no | Changing the `integer` to a `real` was accepted, and the old value reads as 7.00649E-45. |
+| `way-back` | partly | Nothing to go back with. Only loading the older library: it ran the old code and the counter went on. |
+
+No difference from the pages below was seen.
+
+Not tested: stdlib_load_library, libfde, LFortran and Intel Fortran.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -12,7 +28,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Changed types get new fields | no | no data migration in library reload |
 | A running loop moves on | no | new code needs a fresh symbol lookup |
 | Refuses what does not fit | no | library interface is not checked |
-| Way back | no | only by loading an older build |
+| Way back | partly | only by loading an older build |
 | Meant for production | unknown | no statement about live replacement |
 
 ## Tools

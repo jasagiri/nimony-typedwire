@@ -1,0 +1,6 @@
+FROM docker.io/library/gcc:15.2.0-trixie@sha256:c101370f78e4a30be178c11dd18aeee64c65d617908a98157db2392ca73ab04f
+COPY . /t
+WORKDIR /t
+RUN gfortran -Wall host.f90 -o host \
+ && for v in v1 v2 misfit; do gfortran -Wall -shared -fPIC -J $v $v/game.f90 -o lib$v.so || exit 1; done
+CMD ["bash", "test.sh"]
