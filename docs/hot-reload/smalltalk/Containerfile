@@ -1,0 +1,11 @@
+FROM docker.io/library/debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
+ADD --checksum=sha256:b51fac38dcd37181c4bd1730b28904b7eb36d512ae2ebba39f86c2a340d6ee40 \
+    https://files.pharo.org/get-files/140/pharo-vm-Linux-x86_64-stable.zip /tmp/vm.zip
+ADD --checksum=sha256:131109614ec7b781a3176bd2e3664b8b4b51baf1419c7eb64bd08bbad1f799b4 \
+    https://files.pharo.org/image/140/Pharo14.0-SNAPSHOT.build.830.sha.869e4afb96.arch.64bit.zip /tmp/image.zip
+RUN apt-get update && apt-get install -y --no-install-recommends unzip \
+ && unzip -q /tmp/vm.zip -d /opt/pharo && unzip -q /tmp/image.zip -d /opt/image && rm /tmp/vm.zip /tmp/image.zip \
+ && mv /opt/image/*.image /opt/image/Pharo.image && mv /opt/image/*.changes /opt/image/Pharo.changes
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

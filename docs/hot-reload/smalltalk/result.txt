@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+pharo: Pharo14.0.0SNAPSHOT (image build 830, 869e4afb96)
+keeps-state	yes	the counter in the object went on from 1 to 2, a class variable that the replaced file declares and starts at 0 from 1 to 2, price 5
+new-fields	yes	the object made before has the instance variable, holding nil
+loop-moves-on	partly	after the method was compiled the running activation went on with the old body (the method it sends was new); after the debugger restarted its frame it ran the new body
+way-back	yes	reverting the 3 logged changes (Epicea) gave the old method, the counter at 3, and the instance variable added by v2 is gone
+refuses-misfit	no	accepted: the old object holds 5 and a new one '5'

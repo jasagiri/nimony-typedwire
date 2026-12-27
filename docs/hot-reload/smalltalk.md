@@ -4,15 +4,31 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Pharo 14 (development image build 830, `869e4afb96`) headless with its stable VM. The source of each version was compiled into the running image. `docs/hot-reload/run.sh smalltalk` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | the new method ran; a counter in the object and a class variable that the replaced file declares both went on, and the object made before kept its value |
+| `new-fields` | yes | the object made before has the added instance variable, holding `nil` |
+| `loop-moves-on` | partly | the running activation went on with the old body while the method it sends was new; after its frame was restarted the way the debugger does it, it ran the new body |
+| `refuses-misfit` | no | another type of value for an instance variable was accepted; the old object still holds a number |
+| `way-back` | yes | reverting the changes that Epicea had logged while version 2 was loaded brought back the old methods and the old class, with the counter as it was |
+
+Where this differs from the pages: the change log reverts a loaded change in the running image, which is more than replaying lost code from the `.changes` file. Reverting the class drops the added variable and its value. The loop restarts its method from the top, so temporaries of the frame are not kept.
+
+Not tried: the debugger and browser windows (the same calls were made from a script), gDSU, which the page describes as validating updates, and Squeak.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | objects stay in the image |
 | Changed types get new fields | yes | instances migrate; new variables are nil |
-| A running loop moves on | partly | running activations keep old method |
-| Refuses what does not fit | partly | gDSU validates; default not documented |
-| Way back | partly | replay code from changes file |
+| A running loop moves on | partly | after the debugger restarts its frame |
+| Refuses what does not fit | partly | default accepts; gDSU not tried |
+| Way back | yes | revert logged changes (Epicea) |
 | Meant for production | partly | gDSU research targets production |
 
 ## Tools
