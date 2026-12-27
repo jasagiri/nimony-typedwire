@@ -64,6 +64,8 @@ Not tried: the debugger and browser windows (the same calls were made from a scr
 - A method can be fixed in the debugger while its program is stopped there, and execution continues [^1].
 - Lost code changes can be recovered from the changes file [^2].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+
 ## Where nimony is ahead
 
 - nimony refuses changes it cannot apply to heap values; Smalltalk drops the values of removed variables in the default migration [^6].

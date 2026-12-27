@@ -59,6 +59,8 @@ Not tried: the editor with a running project, and a remote device.
 - Godot updates every live instance, adding and removing members, and does it from the editor as a file is saved [^1][^3].
 - It also works on a remote device, such as a phone [^1].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved, and new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+
 ## Where nimony is ahead
 
 - nimony refuses a changed type that may have values on the heap. Godot keeps going and resets a member whose value no longer fits its type [^3].

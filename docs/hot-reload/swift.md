@@ -64,6 +64,8 @@ The function and the loop are declared `dynamic`. Not tried: HotReloadKit and Xc
 - Injection runs on save, and SwiftUI views can redraw themselves through a hook [^2].
 - Xcode Previews shows a view while you edit, without running the whole app [^9].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved.
+
 ## Where nimony is ahead
 
 - nimony can add fields to a global of an object type and keep its value. Injection does not support stored property changes [^1][^2].

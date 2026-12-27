@@ -68,6 +68,8 @@ Not tested: hot-lib-reloader, and crates other than the one with `main`.
 - The documentation says that Subsecond can restart a changed loop by unwinding to a call boundary, when the loop is inside that boundary [^1]; this was not seen with 0.7.10.
 - hot-lib-reloader gives the program hooks before and after each reload [^6].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. Nothing is called before a reload.
+
 ## Where nimony is ahead
 
 - nimony adds fields to a global object and keeps its value; Subsecond does not reload struct changes [^1].

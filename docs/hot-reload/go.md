@@ -70,6 +70,8 @@ Not tested: air (a restart), hotreload, gomonkey and monkey, which can restore a
 - air restarts the whole program, so any change of types is accepted [^2].
 - The patching libraries can restore an original function on request [^6][^8].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`, and starting the new version when a change does not fit.
+
 ## Where nimony is ahead
 
 - nimony adds fields to a global object in the running program; got-reload cannot change fields [^4].

@@ -70,6 +70,8 @@ Not tried: rapid, foreign-store, GHCi :reload, ghcid, a current GHC, and whether
 - ghc-hotswap frees old code after the last reference to it is gone [^12].
 - The host chooses the moment each request moves to new code [^2][^13].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: memory of old code that is used again once nothing leads to it.
+
 ## Where nimony is ahead
 
 - nimony replaces procs anywhere in the program without a host and plugin split; ghc-hotswap needs a fixed host and a fixed API [^1][^12].

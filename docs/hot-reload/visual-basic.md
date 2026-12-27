@@ -63,6 +63,8 @@ Not tried: Visual Studio and its debugger, Windows, and a direct call of `Metada
 - It can add methods and types to a running program, and you can edit while stopped in a debugger [^3][^6].
 - New fields can be added to classes whose instances already exist [^7].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+
 ## Where nimony is ahead
 
 - nimony does this for native code with no virtual machine.

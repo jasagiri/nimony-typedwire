@@ -67,6 +67,8 @@ Not tested: rl, which falls back to the previous library after a crash, the comp
 - The library reload practice unloads old code, so reloads do not pile it up [^7].
 - rl can fall back to the previous library when new code crashes [^8].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: memory of old code that is used again once nothing leads to it. It does not go back when new code crashes.
+
 ## Where nimony is ahead
 
 - nimony patches the running program without splitting it into a host and a library [^7].

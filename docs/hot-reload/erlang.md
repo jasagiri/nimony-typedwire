@@ -69,6 +69,8 @@ Not tried: The shell commands c and l, upgrade instructions that restart the run
 - The program can convert any state in code_change/3, not only add fields [^5][^9].
 - Release handling gives a described upgrade and downgrade of a whole system, also coordinated across nodes with sync_nodes [^3].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`, for one program and one version.
+
 ## Where nimony is ahead
 
 - nimony moves a loop to the new version at its next round without a special call form, when the code before the loop and the frame size stay the same. Erlang needs a fully qualified call [^1].

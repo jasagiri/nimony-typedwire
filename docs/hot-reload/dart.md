@@ -68,6 +68,8 @@ Not tried: Flutter (hot reload, hot restart and the web), and a loop without an 
 - It is part of the official toolchain and works on mobile, desktop and web debug targets [^1][^5].
 - Class changes need no special code in the program [^1].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+
 ## Where nimony is ahead
 
 - nimony reloads native code with no VM in the program; Flutter hot reload is limited to debug mode [^6].

@@ -72,6 +72,8 @@ Not tried: a browser, webpack, React Fast Refresh, Bun --hot and the LiveEdit of
 - Modules can take part in an update with accept and dispose handlers and hand data to the new version [^1][^3].
 - It works in browsers, normally without reloading the page [^2].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. There is no handler that disposes of the old version.
+
 ## Where nimony is ahead
 
 - nimony redirects the old procedures themselves, so existing references to a proc run the new code; Vite does not swap the originally imported module [^1].

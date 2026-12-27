@@ -63,6 +63,8 @@ Not tried: Zeitwerk and Rails reloading.
 - Ruby can change or remove methods of a class at run time with ordinary code, and existing instances of the same class object are affected [^2].
 - Rails reloads changed code by itself before the next request, with no command to run [^5].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved.
+
 ## Where nimony is ahead
 
 - nimony keeps the value of a global object that gets new fields. A Rails reload leaves old instances on the old class [^5].

@@ -32,6 +32,20 @@
 - **Way back**: there is no command for it. Reload the source of the version before.
 - **Platforms**: Linux x86-64 and macOS arm64. The native backend only, not the C backend.
 
+## Extensions that are not in the pull request
+
+The languages of this comparison can do things that the pull request cannot. We added some of them on a branch of its own, `live-extensions`, which builds on the pull request. The table above and the other tables do not count them. The tests of the live reload pass with them on Linux x86-64 and macOS arm64.
+
+| Extension | What it does | As in |
+|---|---|---|
+| `nifexec revert` | brings the version before back, without its source and without a build. The state stays | [Erlang](erlang.md), [C](c.md) (kernel live patches), [C++](cpp.md) (RuntimeCompiledCPlusPlus), [Go](go.md) (patching libraries) |
+| `nifexec reload --provisional:SECONDS`, `nifexec commit` | goes back to the version before unless the new one is confirmed in time. A program that crashes is not brought back | [Elixir](elixir.md) (Castle) |
+| Memory of old versions | is used again once nothing leads to them | [Haskell](haskell.md) (ghc-hotswap), [Zig](zig.md) |
+| `nifexec run --watch` | reloads when a source file is saved | [V](v.md), [Ruby](ruby.md) (Rails), [Swift](swift.md) (Injection), [Julia](julia.md) (Revise) |
+| New fields for objects on the heap | an object that a `ref` points to keeps its values and gets the new fields, zeroed, behind the ones it has. A build for reloading reserves 64 bytes for this behind each such object. Refused with inheritance, for a type that is an element of a `seq`, and if zero is no value of the new field | [Dart](dart.md), [C#](c-sharp.md), [Visual Basic](visual-basic.md), [GDScript](gdscript.md), [Smalltalk](smalltalk.md) |
+| `std/livereload` | `reloaded(seen)` tells the program that its code was replaced | [Nim 2](nim-2.md), [Rust](rust.md) (hot-lib-reloader), [JavaScript](javascript.md), [Clojure](clojure.md) |
+| `nifexec run --restart` | starts the new version when the running program cannot take it. The state is lost then | [Odin](odin.md), [Go](go.md) (air), [Delphi](delphi-object-pascal.md) (hotfpc) |
+
 ## What it does not do
 
 - The memory of old code is not used again, so a program can take a limited amount of reloads: 1 GB of code on Linux, 640 MB on macOS.

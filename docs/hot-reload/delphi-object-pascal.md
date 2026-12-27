@@ -63,6 +63,8 @@ The answer at a glance stays `partly` because of the gaps that the hotfpc docume
 - hotfpc also runs on Windows, Linux arm64 and macOS x86-64, and restarts the program by itself when a change cannot be swapped [^2][^11].
 - delphi-hotreload applies form file edits, such as added or removed components, to live forms without compiling, and restores parts of the screen after a restart [^5].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: starting the new version when a change does not fit.
+
 ## Where nimony is ahead
 
 - nimony can add fields to a global of object type and keep its value, while hotfpc restarts on a field addition and delphi-hotreload requires a restart for new fields [^5][^10].

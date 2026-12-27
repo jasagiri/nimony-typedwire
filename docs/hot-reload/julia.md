@@ -62,6 +62,8 @@ Not tried: redefinition typed into a session without Revise.
 - Revise applies saved edits by itself and also removes deleted definitions, with no reload command [^1].
 - It works inside a normal Julia session with no extra build step [^1].
 
+nimony has a part of this as an [extension](nimony.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved.
+
 ## Where nimony is ahead
 
 - nimony gives new fields to a global object and keeps its value. Julia leaves the old instance on the old type [^3].
