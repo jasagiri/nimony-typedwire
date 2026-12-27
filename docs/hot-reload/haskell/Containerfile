@@ -1,0 +1,17 @@
+# ghc-hotswap 0.1.0.0 needs the ghci package below 8.6.
+# The cabal of this image cannot read today's Hackage index, so the three
+# packages are built from their release files.
+FROM docker.io/library/haskell:8.4.4
+RUN set -e; cd /tmp; \
+    for p in unbounded-delays-0.1.1.1:59ad7e53bfe32ffbf0e703b31490d41d14c70e4745ed49e8adf592ed68dd6185 \
+             concurrent-extra-0.7.0.12:040e6db9e0147de9929661759930f1566a7250add4c7f65b04dc6e070c991df9 \
+             ghc-hotswap-0.1.0.0:219633fcb694eb008778e24b48181ee16ccd152b208446825fceb1aa556b08c9; do \
+      n=$(echo $p | cut -d: -f1); \
+      curl -fsSL -o $n.tar.gz https://hackage.haskell.org/package/$n/$n.tar.gz; \
+      echo "$(echo $p | cut -d: -f2)  $n.tar.gz" | sha256sum -c -; \
+      tar xzf $n.tar.gz; \
+      (cd $n && runhaskell Setup.*hs configure --global && runhaskell Setup.*hs build && runhaskell Setup.*hs install); \
+    done
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]

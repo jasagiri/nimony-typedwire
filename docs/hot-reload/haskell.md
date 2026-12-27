@@ -4,6 +4,26 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 on 2026-12-27 with ghc-hotswap 0.1.0.0 with GHC 8.4.4 (image haskell:8.4.4). The package needs the ghci package below 8.6, so a current GHC was not used. `docs/hot-reload/run.sh haskell` repeats it; the code is in [haskell/](haskell/).
+
+A host program holds a counter and a cart, the object file starts a counter of its own, and swapSO loads another object file that exports a record of functions. The type of the cart belongs to each object file, so the host holds it as Any.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | Only the counter of the host went on, and the new functions read the old cart. The counter that the object file itself starts at 0 started again. |
+| `new-fields` | no | The cart made before still has one field, a new one has two. The test counts the fields and does not read the missing one. |
+| `loop-moves-on` | partly | A loop that ends each round by looking itself up through the host runs the new body. A plain recursive loop still runs the old one. |
+| `refuses-misfit` | no | An object file whose cart has a string as price was loaded. An object file without the symbol was refused and the old code stayed. |
+| `way-back` | partly | There is no rollback command. Loading a kept copy of the old object file with swapSO ran the old code again, with the counter and the cart of the host. |
+
+Differences from the documentation:
+
+- A change of a type is not refused. Only a load error keeps the old code.
+
+Not tried: rapid, foreign-store, GHCi :reload, ghcid, a current GHC, and whether the old object is really unloaded.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +31,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | partly | host state stays; module values may not |
 | Changed types get new fields | no | no migration; restart or rebuild |
 | A running loop moves on | partly | only if each round re-reads the handle |
-| Refuses what does not fit | partly | load errors keep old code; no type check |
-| Way back | unknown | no rollback described |
+| Refuses what does not fit | no | load errors only; no type check |
+| Way back | partly | no rollback; load the old object |
 | Meant for production | partly | used at Meta; public library archived |
 
 ## Tools
