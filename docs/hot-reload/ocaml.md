@@ -4,6 +4,26 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 on 2026-12-27 with OCaml 5.5.2 with Dynlink, native plugins (image ocaml/opam:debian-13-ocaml-5.5). `docs/hot-reload/run.sh ocaml` repeats it; the code is in [ocaml/](ocaml/).
+
+A host program holds a counter and a table of functions, and each plugin starts a counter of its own. Each version is a plugin that registers itself, loaded with Dynlink.loadfile_private. The type of the cart is in a module of the host; the versions with another type are built against their own copy of it.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | partly | Only the counter of the host went on, and only calls through its table reach the new code. The counter that the plugin itself starts at 0 started again. |
+| `new-fields` | no | The plugin with a new field was refused: interface mismatch on Cart. |
+| `loop-moves-on` | partly | A loop whose last call goes through the table of the host runs the new body. A plain recursive loop still runs the old one. |
+| `refuses-misfit` | yes | The plugin with a string as price was refused and the program went on as before. |
+| `way-back` | partly | There is no rollback command. Loading the old plugin file again ran the old code, with the counter and the cart of the host. |
+
+Differences from the documentation:
+
+- A changed type of a shared record is refused, so the answer is yes. A type that only the plugin knows was not tested.
+
+Not tried: Hotcaml, dune build --watch, bytecode plugins.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +31,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | partly | host state stays if you design for it |
 | Changed types get new fields | no | changed interfaces are refused |
 | A running loop moves on | partly | only if it looks up new code |
-| Refuses what does not fit | partly | interface mismatch raises an error |
-| Way back | unknown | no rollback described |
+| Refuses what does not fit | yes | interface mismatch raises an error |
+| Way back | partly | no rollback; load the old plugin |
 | Meant for production | partly | plugins yes; hot reload not a goal |
 
 ## Tools

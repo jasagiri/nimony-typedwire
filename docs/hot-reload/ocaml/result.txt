@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 7.3.9-arch1-1 x86_64
+ocaml: 5.5.2
+keeps-state	partly	only the counter of the host goes on, from 2 to 3; the counter that the plugin starts at 0 went from 2 to 1; the cart has price 5
+loop-moves-on	partly	only a loop whose last call goes through the table of the host: that one runs [new], a plain recursive loop still runs [old]
+new-fields	no	a plugin with a new field in the type is refused: interface mismatch on Cart
+refuses-misfit	yes	refused, and the program went on as before: interface mismatch on Cart
+way-back	partly	no rollback command: loadfile_private of the old plugin file registered the old code again, with the host's counter at 6 and price 5; the plugin's own counter is at 1
