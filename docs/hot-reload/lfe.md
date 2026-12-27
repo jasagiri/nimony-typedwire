@@ -4,6 +4,26 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on Linux x86-64 on 2026-12-27 with LFE 2.2.2 (built from the release archive) on Erlang/OTP 29.2.1, with release_handler, .appup and relup. `docs/hot-reload/run.sh lfe` repeats it; the code is in [lfe/](lfe/).
+
+One program runs in one OS process. Its gen_server and its two loops are upgraded from release 1 to release 2 with release_handler:install_release, taken back to release 1, then upgraded to release 2 and to release 3, where the type of a field differs. The .appup, .rel and relup files are made by the script in harness/ with systools.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | The same process ran the new code. The counter that init/1 of the replaced module starts at 0 and one in an ETS table outside it both went on, and so did the record of the object. |
+| `new-fields` | partly | The record in the server state has the field because code_change/3 builds it. A record made before the upgrade raises badrecord. |
+| `loop-moves-on` | partly | A loop that calls itself with the module name runs the new body. A loop that calls itself locally still runs the old one. |
+| `refuses-misfit` | no | Release 3 changes the price from an integer to a pair of strings and converts nothing. It was installed without a complaint. |
+| `way-back` | yes | Installing release 1 again ran the old code with the counter of now. |
+
+Differences from the documentation:
+
+- Way back is not documented for LFE, but Erlang release handling works with compiled LFE modules.
+
+Not tried: The LFE shell commands (c) and (l), and upgrade instructions that restart the runtime system.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -12,7 +32,7 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Changed types get new fields | partly | by hand, as in Erlang |
 | A running loop moves on | partly | needs a fully qualified self call |
 | Refuses what does not fit | no | no data shape check described |
-| Way back | unknown | not documented for LFE |
+| Way back | yes | release downgrade, as in Erlang |
 | Meant for production | unknown | manual shows development use |
 
 ## Tools

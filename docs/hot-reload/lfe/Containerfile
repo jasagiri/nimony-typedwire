@@ -1,0 +1,8 @@
+FROM docker.io/library/erlang:29.2.1.0
+RUN curl -fsSL -o /tmp/lfe.tar.gz https://github.com/lfe/lfe/archive/refs/tags/v2.2.2.tar.gz \
+ && echo "19a51ad759a547c35535f8bbbafd982aab647ebfb15b438d233e4102fd8761a3  /tmp/lfe.tar.gz" | sha256sum -c - \
+ && mkdir /opt/lfe && tar -C /opt/lfe --strip-components=1 -xzf /tmp/lfe.tar.gz \
+ && make -C /opt/lfe compile
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]
