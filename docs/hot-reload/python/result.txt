@@ -2,7 +2,7 @@ date: 2026-12-27
 system: Linux 6.18.67-1-lts x86_64
 python: 3.14.11
 jurigged: 0.6.1
-keeps-state	yes	the counter went on from 1 to 6, price 5
+keeps-state	yes	the counter elsewhere went on from 1 to 5, the one in the file from 1 to 5, price 5
 new-fields	no	a new object has the field, the old one raises AttributeError
 loop-moves-on	no	the loop goes on with ['old']
 refuses-misfit	no	accepted: price is int in the old object and list in a new one

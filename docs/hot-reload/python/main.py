@@ -36,10 +36,13 @@ threading.Thread(target=shop.loop, args=(state, seen), daemon=True).start()
 until(lambda: "old" in seen, "the loop")
 assert shop.step(state) == "old"
 
-before = state["count"]
+before = state["count"], shop.calls
+assert before[0] == before[1] > 0
 save("v2")
-kept = state["count"] > before and cart.price == 5
-say("keeps-state", "yes" if kept else "no", f"the counter went on from {before} to {state['count']}, price {cart.price}")
+kept = state["count"] > before[0] and cart.price == 5
+own = shop.calls > before[1]
+say("keeps-state", "yes" if kept and own else "partly" if kept else "no",
+    f"the counter elsewhere went on from {before[0]} to {state['count']}, the one in the file from {before[1]} to {shop.calls}, price {cart.price}")
 
 assert hasattr(shop.Cart(), "discount")
 has = hasattr(cart, "discount")

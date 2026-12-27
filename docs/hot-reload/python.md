@@ -4,11 +4,27 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with Python 3.14.11 (the `python:3.14-slim` image) and jurigged 0.6.1. `docs/hot-reload/run.sh python` does it again, and the program and its versions are in [python/](python/). The new versions of the module are saved over the old file while one process runs.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | Both counters, the one that `shop.py` itself starts at 0 and the one elsewhere, went on from 1 to 5 under the new function, and the object made before kept `price` 5. |
+| `new-fields` | no | A new object had the added attribute; reading it on the old object raised AttributeError. |
+| `loop-moves-on` | no | The running loop went on with the old body. |
+| `refuses-misfit` | no | A change of `price` from int to list was taken without a word; the old object still had the int. |
+| `way-back` | partly | `Recoder.revert` took back a patch made with `Recoder.patch`, and the counter went on. It does not take back a change that came from a saved file. |
+
+Where this differs from the text below: keeping state is "yes" here, not "partly", because jurigged replaced the functions without running the module again. The "partly" described `importlib.reload`.
+
+Not tried: `importlib.reload`, IPython `%autoreload` and `sys.remote_exec`.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
-| Keeps the state | partly | module dictionary kept, module code runs again |
+| Keeps the state | yes | jurigged patches functions, data stays |
 | Changed types get new fields | no | old instances are not given new data |
 | A running loop moves on | no | running functions keep old code |
 | Refuses what does not fit | no | stale or broken objects are possible |
