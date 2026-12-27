@@ -1,0 +1,13 @@
+date: 2026-12-27
+system: Linux 6.18.67-1-lts x86_64
+haxe: 4.3.7, HashLink 1.16.0
+keeps-state	yes	the counter went on from 6 to 21, a static of the replaced class from 7 to 21, the old object has price=5
+new-fields	no	the reload is taken without an error, but the old object has price=5, a new one discount=1,price=5
+loop-moves-on	no	the running loop writes old
+refuses-misfit	no	not refused, the new code runs: the old object has price=5, a new one discount=1,price=five; the VM says: [HotReload] Type Cart has changed
+way-back	partly	no rollback of its own: compiling the first version again and reloading runs the old code, the counter goes on from 40 to 54
+master: keeps-state	yes	the counter went on from 6 to 20, a static of the replaced class from 6 to 20, the old object has discount=1,price=5
+master: new-fields	yes	the old object has discount=1,price=5, a new one discount=1,price=5
+master: loop-moves-on	no	the running loop writes old
+master: refuses-misfit	no	not refused, the new code runs: the old object has discount=1,price=five, a new one discount=1,price=five; the VM says: nothing
+master: way-back	partly	no rollback of its own: compiling the first version again and reloading runs the old code, the counter goes on from 39 to 53

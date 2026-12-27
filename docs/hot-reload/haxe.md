@@ -4,15 +4,29 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+On 2026-12-27 a Haxe 4.3.7 program was run on Linux x86-64 with `hl --hot-reload` and `hl.Api.checkReload()`, on HashLink 1.16.0 and, for comparison, on the VM built from the master branch at commit 458d8cc. Run it again with `docs/hot-reload/run.sh haxe`; the code is in [`haxe/`](haxe/).
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | 1.16: the new function ran in the same process; the counter and a static of the replaced class went on. master: the same. |
+| `new-fields` | no | 1.16: the reload was taken without an error, a new object had the field and the old one did not. master: the old object got the field with the value 1 of the initializer. |
+| `loop-moves-on` | no | The running loop went on with the old body, on both. |
+| `refuses-misfit` | no | 1.16: the VM logged that the type had changed and ran the new code; a new object held `"five"`, the old one 5. master: the change was applied without a message, and the old object held `"five"` instead of 5. |
+| `way-back` | partly | There is no rollback of its own. Compiling the first version again and reloading ran the old code, and the counter went on. |
+
+On master, a first version of the test did not reload at all while the running `main` function used the changed class: the VM said that the reload was delayed because of it. Not tried: hotreload-hx, haxe-modular, haxe-loader and cppia.
+
 ## At a glance
 
 | Question | Answer | In short |
 |---|---|---|
 | Keeps the state | yes | global storage is reused |
 | Changed types get new fields | no | not in 1.16; unreleased master upgrades objects |
-| A running loop moves on | no | inferred: only function entry is redirected |
-| Refuses what does not fit | partly | wiki says fails; source only logs |
-| Way back | unknown | not documented |
+| A running loop moves on | no | the running loop keeps the old body |
+| Refuses what does not fit | no | 1.16 logs the change and goes on |
+| Way back | partly | reload the version before |
 | Meant for production | no | experimental, meant for development |
 
 ## Tools

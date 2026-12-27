@@ -1,0 +1,16 @@
+FROM docker.io/library/haxe:4.3.7-trixie
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gcc g++ make cmake zlib1g-dev libpng-dev libjpeg-dev libturbojpeg0-dev libvorbis-dev libopenal-dev libuv1-dev libsqlite3-dev libmbedtls-dev libsdl3-dev && rm -rf /var/lib/apt/lists/*
+# HashLink 1.16, the release, from its binary on GitHub
+RUN curl -fsSL -o /tmp/hl.tar.gz https://github.com/HaxeFoundation/hashlink/releases/download/1.16/hashlink-1.16.0-linux-amd64.tar.gz \
+ && echo "f393286212fa58cd8466f25cc111dd9c3f2de288a5ad6c9eac3b15ec6b91d5ea  /tmp/hl.tar.gz" | sha256sum -c - \
+ && mkdir /opt/hl && tar -xzf /tmp/hl.tar.gz -C /opt/hl --strip-components=1 && rm /tmp/hl.tar.gz
+# the VM of the master branch at one commit, only to report what the newer hot reload does
+RUN curl -fsSL -o /tmp/hlm.tar.gz https://github.com/HaxeFoundation/hashlink/archive/458d8cc20b9ebb53fd4d37fb3bef916e9dd4208c.tar.gz \
+ && echo "3aa8e5d80399fc32ebfdada092838c75988d08f5ab8a26e7ad42541554340d2d  /tmp/hlm.tar.gz" | sha256sum -c - \
+ && mkdir /opt/hlsrc && tar -xzf /tmp/hlm.tar.gz -C /opt/hlsrc --strip-components=1 && rm /tmp/hlm.tar.gz \
+ && cmake -S /opt/hlsrc -B /opt/hlsrc/build -DCMAKE_BUILD_TYPE=Release \
+ && cmake --build /opt/hlsrc/build -j2 --target libhl hl \
+ && cp /opt/hlsrc/build/bin/hl /opt/hlsrc/build/bin/libhl* /opt/hlsrc/
+COPY . /t
+WORKDIR /t
+CMD ["bash", "test.sh"]
