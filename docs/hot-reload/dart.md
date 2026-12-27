@@ -4,6 +4,24 @@
 
 As of 2026-12-27, from the pages listed below. "Not documented" means that these pages do not say. nimony's live reload, which this is compared with, is [proposed and not merged](nimony.md).
 
+## Checked by running
+
+Run on 2026-12-27 on Linux x86-64 with the Dart SDK 3.14.5. The test saves the source and calls `reloadSources` of the VM service, which is what hot reload is made of; Flutter itself was not installed. `docs/hot-reload/run.sh dart` does it again.
+
+| Question | Answer | What was seen |
+|---|---|---|
+| `keeps-state` | yes | in the same process the counter that shop.dart starts at 0 went on from 22 to 54 and the one of main.dart from 22 to 54, price 5 |
+| `new-fields` | yes | the object made before has the field, with the value of its initializer (7) |
+| `loop-moves-on` | no | a running while loop goes on with the old body; a loop that calls itself by name again after an await (again()) does get the new one, but the event loop starts that round, so it does not count |
+| `refuses-misfit` | no | the reload is accepted, and then every call that reads the field throws: type 'int' is not a subtype of type 'String' of 'function result' |
+| `way-back` | partly | no command: reloading the source of the version before runs the old code, the counter at 107 |
+
+Where this differs from the pages read:
+
+- Nothing in what was run contradicts them. The change of a field type is a case of "accepted but wrong": the reload succeeds, and the error comes when the field is read. The pages name other changes that are refused; the answer "no" in both tables is about the type of a field.
+
+Not tried: Flutter (hot reload, hot restart and the web), and a loop without an await.
+
 ## At a glance
 
 | Question | Answer | In short |
@@ -11,8 +29,8 @@ As of 2026-12-27, from the pages listed below. "Not documented" means that these
 | Keeps the state | yes | fields and heap kept across reload |
 | Changed types get new fields | yes | existing instances get the new fields |
 | A running loop moves on | no | running frames keep the old function |
-| Refuses what does not fit | partly | some refused; some accepted but wrong |
-| Way back | no | only automatic rollback of failed reloads |
+| Refuses what does not fit | no | a changed field type is accepted, then throws |
+| Way back | partly | reload the source of the version before |
 | Meant for production | no | Debug mode only |
 
 ## Tools

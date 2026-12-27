@@ -1,0 +1,8 @@
+date: 2026-12-27
+system: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+dart: 3.14.5
+keeps-state	yes	in the same process the counter that shop.dart starts at 0 went on from 22 to 54 and the one of main.dart from 22 to 54, price 5
+new-fields	yes	the object made before has the field, with the value of its initializer (7)
+loop-moves-on	no	a running while loop goes on with the old body; a loop that calls itself by name again after an await (again()) does get the new one, but the event loop starts that round, so it does not count
+refuses-misfit	no	the reload is accepted, and then every call that reads the field throws: type 'int' is not a subtype of type 'String' of 'function result'
+way-back	partly	no command: reloading the source of the version before runs the old code, the counter at 107
