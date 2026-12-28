@@ -93,7 +93,7 @@ seq の中の口座。単位はユーロ。大域変数には Slot だけを置�
 
 - step 2 でも、差し替えの返事は `applied` になる。エラーはプログラムが受け止める。ここでは `main` の `try` がそれをしている。
 - 状態は最初から `Slot` に入れておく。ライブラリ nimony-typedwire が要り、PR には入っていない。
-- 出力は動画の収録そのもの (macOS arm64)。`$` の行の時刻は、打った時でなく、答えが出た時。時間や回数は、動かすたびに変わる。
+- 出力は動画の収録そのもの (macOS arm64)。`$` の行の時刻は、打った時でなく、答えが出た時。時間や回数は、動かすたびに変わる。step 2 は収録の後、`BadOperation` だけでなく理由も言うようになった。`reason(place)` の答えは `accounts[].euros: the field is gone`。
 
 05 や 16 のような番号は、ほかの例を指す: [01〜14](https://github.com/jasagiri/nimony/tree/live-examples/examples/live)、[15〜22](https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263)。
 

@@ -35,7 +35,7 @@ proc main() =
   open()
   while true:
     try: step()
-    except ErrorCode as e: echo "cannot read the state: ", $e
+    except ErrorCode: echo "cannot read the state: ", reason(place)
     flushFile stdout
     sleep 700
 

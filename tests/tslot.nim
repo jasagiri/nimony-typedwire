@@ -35,6 +35,13 @@ type V5 = object            # a V2 can be read as this, but upgraded it says mor
   fast: bool
 proc judged(old: V2): V5 = V5(ticks: old.ticks, log: old.log, speed: old.speed, fast: old.speed > 3)
 
+proc fromOther(old: Other): V3 = V3(ticks: "x", speed: 0)
+
+type Twin = object          # the fields of V1, perhaps with another meaning
+  ticks: int
+  log: seq[string]
+
+proc ticksOf(s: var Slot): int {.raises.} = current(s, V1).v.ticks
 proc speedOf(s: var Slot): int {.raises.} = current(s, V2).v.speed   # leaves the box when it returns
 
 proc errorOf(s: var Slot; what: int): ErrorCode =
@@ -45,6 +52,7 @@ proc errorOf(s: var Slot; what: int): ErrorCode =
     of 1: discard current(s, V3)
     of 3: discard save(s)
     of 4: discard current(s, V2)
+    of 5: discard current(s, fromOther)
     else: restore s, "junk", upgrade
   except ErrorCode as e: result = e
 
@@ -103,6 +111,37 @@ proc main() {.raises.} =
   assert current(j, judged).v.fast
   put j, V2(ticks: 1, log: @[], speed: 7)
   assert not current(j, V5).v.fast            # without a proc it is only read
+
+  # what did not fit is said, with its path, until a call succeeds
+  var w = Slot()
+  assert errorOf(w, 0) == BadOperation
+  assert reason(w) == "the slot is empty"
+  put w, V1(ticks: 1, log: @[])
+  assert reason(w) == ""
+  assert errorOf(w, 0) == BadOperation
+  assert reason(w) == "ticks: the field is gone"
+  assert errorOf(w, 5) == BadOperation        # neither V3 itself nor what `fromOther` takes
+  assert reason(w) == "ticks: was int64, is string; for the conversion: ticks: the field is gone"
+  assert ticksOf(w) == 1
+  assert reason(w) == ""
+  block:
+    let held = current(w, V1)
+    assert errorOf(w, 4) == BadOperation
+    assert reason(w) == "somebody still has what an earlier `current` returned"
+    assert held.v.ticks == 1
+
+  # a value that was only read as the new type: no proc has seen it
+  assert unconverted(w) == ""
+  assert speedOf(w) == 0
+  assert unconverted(w) == "speed: new field"
+  assert speedOf(w) == 0
+  assert unconverted(w) == "speed: new field" # until the next conversion
+  block: discard current(w, upgrade)
+  assert unconverted(w) == ""
+  put w, Twin(ticks: 1, log: @[])
+  assert unconverted(w) == ""
+  assert ticksOf(w) == 1
+  assert unconverted(w) == "the value: another type with the same fields"
 
   # straight from the first version: V1 is read as V2, then upgraded
   var u = Slot()

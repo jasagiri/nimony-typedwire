@@ -68,8 +68,8 @@ proc step() {.raises.} =
   inc s.v.ticks
 ```
 
-- 欄が増えただけなら `upgrade` は要らない (`current(place, State)`)。古い型の宣言も消してよい。
-- 合わない版に差し替えると `BadOperation` が上がり、状態は元のまま残る。合う版に差し替えれば続きから動く。
+- 欄が増えただけなら `upgrade` は要らない (`current(place, State)`)。古い型の宣言も消してよい。増えた欄には既定値が入る。変換の書き忘れに気づけるように、最初の 1 つを `unconverted(place)` が答える。
+- 合わない版に差し替えると `BadOperation` が上がり、状態は元のまま残る。どの欄が合わないかは `reason(place)` が答える (`accounts[].euros: the field is gone`)。合う版に差し替えれば続きから動く。
 - 状態の中で使う型も、変えるなら名前を変える (`Item` → `Thing`)。
 - `upgrade` が受ける型そのものの値は、新しい型として読める場合でも必ず `upgrade` を通る。
 - `current` が返す箱は毎回取り直す。古い箱を誰かが持っている間は変換せず `BadOperation` を上げる。そこへ書いた値が失われるため。箱は、取り出した手続きが終わると離れる。

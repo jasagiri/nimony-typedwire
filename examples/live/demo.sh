@@ -41,7 +41,7 @@ upgrade() {
   expect bank.txt "Ada 12 euros"
   echo "-- step2.nim: new types, no conversion"
   cp "$here/upgrade/step2.nim" bank.nim; answers 0 applied nifexec reload "$(cat main)"
-  expect bank.txt "cannot read the state"
+  expect bank.txt "cannot read the state: accounts[].euros: the field is gone"
   echo "-- step3.nim: with the conversion"
   cp "$here/upgrade/step3.nim" bank.nim; answers 0 applied nifexec reload "$(cat main)"
   expect bank.txt "Ada 1200 cents"

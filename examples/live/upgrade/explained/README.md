@@ -93,7 +93,7 @@ Converted once, inside the running program. The days go on where they stopped.
 
 - In step 2 the reload itself says `applied`. The program has to handle the error, here with `try` in `main`.
 - The state has to be in a `Slot` from the start. This needs the library nimony-typedwire; the pull request does not contain it.
-- The outputs are from the recording of the video (macOS arm64). The time at `$` is when the answer came, not when the command was given. Times and counts differ from run to run.
+- The outputs are from the recording of the video (macOS arm64). The time at `$` is when the answer came, not when the command was given. Times and counts differ from run to run. Since then step 2 says more than `BadOperation`: `reason(place)` answers `accounts[].euros: the field is gone`.
 
 Numbers such as 05 or 16 are other examples: [01 to 14](https://github.com/jasagiri/nimony/tree/live-examples/examples/live), [15 to 22](https://github.com/nim-lang/nimony/pull/3651#issuecomment-8109041263).
 

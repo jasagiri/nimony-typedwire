@@ -68,8 +68,8 @@ proc step() {.raises.} =
   inc s.v.ticks
 ```
 
-- If there are only new fields, no `upgrade` is needed (`current(place, State)`), and the declaration of the old type can go.
-- After a reload with a version that does not fit, `BadOperation` is raised and the state stays as it was. Reload a version that fits and the program goes on from there.
+- If there are only new fields, no `upgrade` is needed (`current(place, State)`), and the declaration of the old type can go. The new fields get their defaults; `unconverted(place)` names the first, so that a forgotten conversion can be noticed.
+- After a reload with a version that does not fit, `BadOperation` is raised and the state stays as it was. `reason(place)` names the field: `accounts[].euros: the field is gone`. Reload a version that fits and the program goes on from there.
 - A type used inside the state needs a new name as well when it changes (`Item` → `Thing`).
 - A value of the very type that `upgrade` takes always goes through `upgrade`, also when it could be read as the new type.
 - Take the box that `current` returns anew every time. While anybody still has the old one, `current` does not convert but raises `BadOperation`, as what is written to it would be lost. A box is let go when the proc that took it returns.
