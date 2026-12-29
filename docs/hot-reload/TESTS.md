@@ -1,11 +1,12 @@
 # How the languages were tested
 
-Each language that we could run has a directory of its own next to its page: `python/` belongs to `python.md`. It has everything that is needed to do it again.
+Each language has a directory of its own, and its `README.md` is the page of the language. For a language that we could run, the directory also has everything that is needed to do it again.
 
     docs/hot-reload/run.sh python     # needs podman or docker, or only a shell if there is a setup.sh
 
 | File | What it is |
 |---|---|
+| `README.md` | the page of the language |
 | `Containerfile` | the image with the runtime, with its version written out |
 | `setup.sh` | instead of the `Containerfile`: installs the runtime below `$PREFIX`, without root |
 | `v1/`, `v2/`, ... | the program before and after the change; other names say what is changed |

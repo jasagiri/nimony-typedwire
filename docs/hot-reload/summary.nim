@@ -1,5 +1,5 @@
-## Makes the tables of README.md and README.ja.md from the "At a glance" part of the other
-## files, so that a fact is written once. summary.ja.tsv has the Japanese for each of the short
+## Makes the tables of README.md and README.ja.md from the "At a glance" part of the README.md in
+## the directory of each language, so that a fact is written once. summary.ja.tsv has the Japanese for each of the short
 ## notes; one that is missing or not used any more is an error.
 ##
 ##   nim r docs/hot-reload/summary.nim           # writes them
@@ -31,7 +31,7 @@ const
 
 type
   Entry = object
-    file, language, group: string
+    dir, language, group: string
     answers: array[Questions.len, tuple[answer, short: string]]
   Words = object
     ## A text in English -> the same in the language of the page. Empty for the English one.
@@ -42,7 +42,7 @@ type
 proc fail(file, what: string) {.noreturn.} = quit file & ": " & what
 
 proc read(path: string): Entry =
-  result = Entry(file: path.extractFilename)
+  result = Entry(dir: path.parentDir.extractFilename)
   for line in lines(path):
     if line.startsWith("# Hot reload in "): result.language = line.substr(len("# Hot reload in "))
     let group = line.find("Group: ")
@@ -51,13 +51,13 @@ proc read(path: string): Entry =
       let cells = line.split(" | ")
       let q = Questions.find(cells[0].substr(2))
       if q >= 0:
-        if cells.len != 3 or cells[1] notin Answers: fail result.file, "cannot read: " & line
-        if result.answers[q].answer.len > 0: fail result.file, "answered twice: " & Questions[q]
+        if cells.len != 3 or cells[1] notin Answers: fail result.dir, "cannot read: " & line
+        if result.answers[q].answer.len > 0: fail result.dir, "answered twice: " & Questions[q]
         result.answers[q] = (cells[1], cells[2].strip(leading = false, chars = {' ', '|'}))
-  if result.language.len == 0: fail result.file, "no title"
-  if result.group notin Groups: fail result.file, "unknown group: " & result.group
+  if result.language.len == 0: fail result.dir, "no title"
+  if result.group notin Groups: fail result.dir, "unknown group: " & result.group
   for q, a in result.answers:
-    if a.answer.len == 0: fail result.file, "no answer: " & Questions[q]
+    if a.answer.len == 0: fail result.dir, "no answer: " & Questions[q]
 
 proc japanese(file: string): Words =
   result = Words(file: file.extractFilename, known: Japanese.toTable)
@@ -73,7 +73,7 @@ proc tr(w: var Words; text: string): string =
   result = w.known.getOrDefault(text)
 
 proc row(e: Entry; w: var Words): string =
-  result = "| [" & e.language & "](" & e.file & ")"
+  result = "| [" & e.language & "](" & e.dir & "/README.md)"
   for a in e.answers: result.add " | " & (if a.answer == "yes": "**" & w.tr("yes") & "**" else: w.tr(a.answer)) & ": " & w.tr(a.short)
   result.add " |\n"
 
@@ -85,7 +85,7 @@ proc tables(entries: seq[Entry]; w: var Words): string =
   var count: array[Questions.len, array[Answers.len, int]]
   result = "## " & w.tr("nimony") & "\n\n" & head
   for e in entries:
-    if e.file == "nimony.md": result.add row(e, w)
+    if e.dir == "nimony": result.add row(e, w)
     else:
       inc others
       for q, a in e.answers: inc count[q][Answers.find(a.answer)]
@@ -96,7 +96,7 @@ proc tables(entries: seq[Entry]; w: var Words): string =
   for g in Groups:
     result.add "\n## " & w.tr(g) & "\n\n" & head
     for e in entries:
-      if e.group == g and e.file != "nimony.md": result.add row(e, w)
+      if e.group == g and e.dir != "nimony": result.add row(e, w)
 
 proc update(readme: string; entries: seq[Entry]; w: var Words; check: bool) =
   let name = readme.extractFilename
@@ -115,8 +115,9 @@ proc main() =
   if paramCount() > 0 and not check: quit "usage: summary [--check]"
   let dir = currentSourcePath().parentDir
   var entries: seq[Entry] = @[]
-  for path in walkFiles(dir / "*.md"):
-    if path.extractFilename notin ["README.md", "README.ja.md", "TESTS.md"]: entries.add read(path)
+  for path in walkDirs(dir / "*"):
+    if not fileExists(path / "README.md"): fail path.extractFilename, "no README.md"
+    entries.add read(path / "README.md")
   entries.sort(proc (a, b: Entry): int = cmpIgnoreCase(a.language, b.language))
   var english = Words()
   update dir / "README.md", entries, english, check
