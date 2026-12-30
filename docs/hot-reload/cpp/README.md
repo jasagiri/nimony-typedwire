@@ -73,7 +73,7 @@ Not tested: Live++, Visual Studio, Unreal Engine (Windows or a licence) and Runt
 - Unreal recreates existing instances of its reflected types after a structural change [^9].
 - RuntimeCompiledCPlusPlus can undo to an earlier compiled version [^12].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: going back to the version before with `nifexec revert`.
 
 ## Where nimony is ahead
 

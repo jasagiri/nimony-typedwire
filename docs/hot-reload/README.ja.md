@@ -20,7 +20,8 @@ nimony の live reload は[提案の段階](https://github.com/nim-lang/nimony/p
 - 「不明」は、読んだページに書かれておらず、試してもいないという意味です。「いいえ」という意味ではありません。
 - 方法が複数ある言語では、状態がいちばん多く残る方法について答えています。
 - 再起動は安全で単純な方法です。最初の列が「いいえ」でも、欠点とは限りません。
-- 2026-12-27 の時点の内容です。ほかの 71 言語のうち 62 言語は、実際に動かして確かめました。見えたことは各ページの「Checked by running」に、使ったプログラムと結果は同じディレクトリにあります。もう一度試す方法と答えの分け方は [TESTS.md](TESTS.md) (英語) にあります。
+- nimony の表は 2 行あります。提案中の PR でできることと、別の枝にある[予定の変更](nimony/README.md#planned-changes) (英語) が入った場合です。
+- nimony は 2026-12-30、ほかの言語は 2026-12-27 の時点の内容です。ほかの 71 言語のうち 62 言語は、実際に動かして確かめました。見えたことは各ページの「Checked by running」に、使ったプログラムと結果は同じディレクトリにあります。もう一度試す方法と答えの分け方は [TESTS.md](TESTS.md) (英語) にあります。
 - 残りの 9 言語 (ABAP、APL、Beef、COBOL (CICS)、IEC 61131-3、Jai、MATLAB、Mojo、PL/SQL) は、文書とソースコードだけによるもので、動かせなかった理由を各ページに書いています。
 - IDE が要るデバッガのように、文書にはあっても動かせなかった方法がある言語では、表の答えが試験の結果と違うことがあります。その場合はページにそう書いています。「本番用」は、すべて文書によるものです。
 - 誤りを見つけたら issue で知らせてください。
@@ -31,6 +32,7 @@ nimony の live reload は[提案の段階](https://github.com/nim-lang/nimony/p
 | 言語 | 状態が残る | 変えた型に新しいフィールドが付く | 実行中のループが新しいコードへ移る | 合わない変更を断る | 前の版へ戻せる | 本番用 |
 |---|---|---|---|---|---|---|
 | [nimony](nimony/README.md) | **はい**: グローバル変数・ヒープ・スレッドが残る | 一部: グローバル変数には付く。ヒープに値がある型の変更は断る | 一部: ループより前のコードが変わらないとき | **はい**: 理由を示して断る。プログラムが隠した番地は見えない | 一部: 前の版のソースを差し替える | いいえ: 提案の段階で、まだマージされていない |
+| [nimony (予定の変更が入った後)](nimony/README.md) | **はい**: グローバル変数・ヒープ・スレッドが残る | 一部: `ref` の先と、グローバル変数の `seq` の要素にも付く。条件がある | 一部: ループより前のコードが変わらないとき | **はい**: 理由を示して断る。プログラムが隠した番地は見えない | **はい**: `nifexec revert`。状態は残る | いいえ: 提案の段階で、まだマージされていない |
 
 ## ほかの 71 言語の集計
 
@@ -42,6 +44,69 @@ nimony の live reload は[提案の段階](https://github.com/nim-lang/nimony/p
 | 合わない変更を断る | 11 | 15 | 44 | 1 |
 | 前の版へ戻せる | 8 | 51 | 6 | 6 |
 | 本番用 | 7 | 11 | 31 | 22 |
+
+## ほかの言語にあるものと nimony の対応
+
+各言語のページの「進んでいる点」(2026-12-27 の時点) をまとめ、2026-12-30 の nimony での対応を書いた表です。**予定の変更が入れば対応**は、別の枝で作ってあり、まだ公開しておらず、どれが入るかは決まっていないものです ([一覧](nimony/README.md#planned-changes)、英語)。公開済みの道具がある言語は、それだけでも提案の段階の nimony より進んでいますが、その点は表に入れていません。
+
+### 解決策がある
+
+| できること | 状態 | 方法 | 言語 |
+|---|---|---|---|
+| 新しい版に替わる時を選ぶ | **提案中の PR で対応** | プログラムが `maybeHotCodeReload` を呼び、`nifexec reload --at-call` はそれを待つ | [C++](cpp/README.md), [Erlang](erlang/README.md), [Haskell](haskell/README.md), [Nim 2](nim-2/README.md) |
+| 新しい版が来る前に後始末をする | **提案中の PR で対応** | `hotCodeReloadPending` で、待っている版があるかが分かる | [Ada](ada/README.md), [Clojure and ClojureScript](clojure/README.md), [Jai](jai/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [Rust](rust/README.md) |
+| 既にあるオブジェクトにも効くメソッドの上書きの追加と取り消し | **提案中の PR で対応** | クラスの表も書き換えるので、既にあるオブジェクトから新しい上書きが呼ばれる | [Beef](beef/README.md), [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Ruby](ruby/README.md), [Visual Basic](visual-basic/README.md) |
+| 型・手続き・クロージャ・中断できる呼び出しを足す | **提案中の PR で対応** | 新しいコードを古いコードの隣に読み込む | [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Objective-C](objective-c/README.md), [Visual Basic](visual-basic/README.md) |
+| 状態を新しい版に渡す。残す値を選ぶ | **提案中の PR で対応** | グローバル変数とヒープが残る | [Elm](elm/README.md), [JavaScript](javascript/README.md), [Racket](racket/README.md), [TypeScript](typescript/README.md) |
+| 失敗した変更がプログラムを変えない | **提案中の PR で対応** | 理由を示して断る | [GLSL / HLSL shaders](glsl-hlsl/README.md), [Java](java/README.md), [Lua](lua/README.md), [OCaml](ocaml/README.md), [R](r/README.md) |
+| 依存を追い、変わった所だけをコンパイルする | **提案中の PR で対応** | リンクは全体をやり直す | [Clojure and ClojureScript](clojure/README.md), [Common Lisp](common-lisp/README.md) |
+| 最適化・インライン化したコードを差し替える | **提案中の PR で対応** | 変わったコードを取り込んだ呼び出し側も一緒に差し替える | [C++](cpp/README.md), [Self](self/README.md) |
+| 実行中のループと古いクロージャが新しいコードになる | **提案中の PR で対応** | ループは、その前のコードが変わらないとき | [Haxe](haxe/README.md), [Rust](rust/README.md) |
+| 定義を消す | **提案中の PR で対応** | ソースから消したものは、新しいコードから呼べない | [Emacs Lisp](emacs-lisp/README.md), [Julia](julia/README.md) |
+| 命令 1 つで差し替える。同じ OS の別の機械でも | **提案中の PR で対応** | ビルドの結果を写して `nifexec reload` | [GDScript](gdscript/README.md), [LFE](lfe/README.md), [Odin](odin/README.md), [Prolog](prolog/README.md), [Unison](unison/README.md) |
+| 前の版へ戻す | **予定の変更が入れば対応** | `nifexec revert` で、古いソースもビルドも要らない | [C](c/README.md), [C++](cpp/README.md), [Erlang](erlang/README.md), [Forth](forth/README.md), [Go](go/README.md), [Objective-C](objective-c/README.md), [PL/SQL](pl-sql/README.md) |
+| 確かめるまで仮の版にする | **予定の変更が入れば対応** | `nifexec reload --provisional` | [Elixir](elixir/README.md) |
+| 当てられない変更は再起動で受ける | **予定の変更が入れば対応** | `nifexec run --restart`。そのとき状態は失われる | [Delphi / Object Pascal](delphi-object-pascal/README.md), [Elm](elm/README.md), [Go](go/README.md), [Luau](luau/README.md), [Odin](odin/README.md), [PHP](php/README.md), [Scala](scala/README.md) |
+| 保存したら差し替える | **予定の変更が入れば対応** | `nifexec run --watch` | [GDScript](gdscript/README.md), [Julia](julia/README.md), [MATLAB](matlab/README.md), [Prolog](prolog/README.md), [Ruby](ruby/README.md), [Swift](swift/README.md), [V](v/README.md) |
+| ヒープのオブジェクトに新しいフィールドを付ける | **予定の変更が入れば対応** | `ref` の先のオブジェクトと、グローバル変数の `seq` の要素。新しいフィールドの値はゼロで、条件がある | [APL](apl/README.md), [C#](c-sharp/README.md), [Dart](dart/README.md), [GDScript](gdscript/README.md), [Groovy](groovy/README.md), [Haxe](haxe/README.md), [IEC 61131-3](iec-61131-3/README.md), [Java](java/README.md), [Kotlin](kotlin/README.md), [MATLAB](matlab/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| グローバル変数のフィールドを消す | **予定の変更が入れば対応** | `nifexec reload --drop-fields`。フィールドが持っていたメモリは解放しない | [GDScript](gdscript/README.md), [IEC 61131-3](iec-61131-3/README.md), [MATLAB](matlab/README.md) |
+| コードが替わったことをプログラムに知らせる | **予定の変更が入れば対応** | `std/livereload` の `reloaded` | [Clojure and ClojureScript](clojure/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [Rust](rust/README.md), [Swift](swift/README.md) |
+| Windows x86-64 | **予定の変更が入れば対応** | Windows 11 で試験に合格。ライブラリ・シグナル・C コンパイラが要る試験は除く | [Ada](ada/README.md), [C#](c-sharp/README.md), [C++](cpp/README.md), [Fortran](fortran/README.md), [Jai](jai/README.md), [Nim 2](nim-2/README.md), [Odin](odin/README.md), [V](v/README.md) |
+| Linux arm64 | **予定の変更が入れば対応** | 枝がある。試験の結果はまだ確かめていない | [Delphi / Object Pascal](delphi-object-pascal/README.md), [Nim 2](nim-2/README.md) |
+| 既にある値を任意の形に変換する | **プログラムで書けば対応** | 新しい型に別の名前を付け、新しい版のコードが値を移す。typedwire は型の版の間でこれを行う | [APL](apl/README.md), [C++](cpp/README.md), [Common Lisp](common-lisp/README.md), [Elixir](elixir/README.md), [Erlang](erlang/README.md), [IEC 61131-3](iec-61131-3/README.md), [Julia](julia/README.md), [Scheme](scheme/README.md) |
+
+### 対応できない
+
+| できること | 理由 | 言語 |
+|---|---|---|
+| 対話画面で定義を 1 つ変える。ビルド無しでソースを読み込む | 動いているプログラムの中に、コンパイラかインタプリタが要る | [Bash](bash/README.md), [Clojure and ClojureScript](clojure/README.md), [Common Lisp](common-lisp/README.md), [Crystal](crystal/README.md), [Emacs Lisp](emacs-lisp/README.md), [F#](f-sharp/README.md), [Forth](forth/README.md), [Fortran](fortran/README.md), [Groovy](groovy/README.md), [Julia](julia/README.md), [LFE](lfe/README.md), [Lua](lua/README.md), [Mojo](mojo/README.md), [Objective-C](objective-c/README.md), [Perl](perl/README.md), [PowerShell](powershell/README.md), [Python](python/README.md), [R](r/README.md), [Scheme](scheme/README.md), [SuperCollider](supercollider/README.md), [Tcl](tcl/README.md) |
+| 止まっている呼び出しを新しいコードへ移す。やり直す | 古い機械語の途中に当たる場所が新しいほうに無く、済んだ副作用も戻せない | [APL](apl/README.md), [C#](c-sharp/README.md), [Java](java/README.md), [Rust](rust/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| 利用者・セッション・プロセス・問い合わせごとに版を選ぶ | 古い手続きを呼ぶと、全員が一斉に新しいほうへ行く。古いコードで終わるのは実行中の呼び出しだけ | [COBOL](cobol-cics/README.md), [Elixir](elixir/README.md), [Erlang](erlang/README.md), [Gleam](gleam/README.md), [Haskell](haskell/README.md), [LFE](lfe/README.md), [PL/SQL](pl-sql/README.md), [Prolog](prolog/README.md), [Unison](unison/README.md), [WebAssembly](webassembly/README.md) |
+| 多くの機械やサーバーを順に更新する | 配備の道具の仕事で、`nifexec` が扱うのは 1 つのプログラム | [ABAP](abap/README.md), [Erlang](erlang/README.md), [Luau](luau/README.md), [PHP](php/README.md), [Unison](unison/README.md), [WebAssembly](webassembly/README.md) |
+| 古いコードのメモリを使い直す | 作らないと決めた。古いコードの番地は、パイプの中のように探せない所にもありうる。試すと、代わりに別の手続きが走った。使い直さなければ、上限に達したときに断るだけで済む | [Emacs Lisp](emacs-lisp/README.md), [Forth](forth/README.md), [Haskell](haskell/README.md), [PL/SQL](pl-sql/README.md), [Zig](zig/README.md) |
+| クラッシュの後、前の版で続ける | 落ちたスレッドは呼び出しの途中で、続きが無い | [Zig](zig/README.md) |
+| 同じ名前のまま、型のどんな変更も受け入れる | 作らないと決めた。安全と示せない変更は断る。新しい名前を付ける方法が上にある | [Common Lisp](common-lisp/README.md), [Dart](dart/README.md), [Kotlin](kotlin/README.md), [Python](python/README.md) |
+| 改名したフィールドの値を残す | あるフィールドが消えて別のものが増えた場合と区別できない | [Haxe](haxe/README.md) |
+| 継承元や、オブジェクト 1 つだけのメソッドを変える | オブジェクトは、作られたときのクラスのメソッド表を指している | [MATLAB](matlab/README.md), [Self](self/README.md), [Tcl](tcl/README.md) |
+| 実行中に自分のコードを作ってコンパイルする | 差し替えとは別の機能 | [D](d/README.md), [Groovy](groovy/README.md) |
+| 画面を描き直す・下見する。音をなめらかに切り替える | 画面や音のライブラリの仕事。上の機能を使って作れる | [C++](cpp/README.md), [Delphi / Object Pascal](delphi-object-pascal/README.md), [F#](f-sharp/README.md), [JavaScript](javascript/README.md), [Kotlin](kotlin/README.md), [ReScript](rescript/README.md), [SuperCollider](supercollider/README.md), [Swift](swift/README.md), [TypeScript](typescript/README.md) |
+| 共有データ・表・ソースの版を管理する | データベース・サーバー・版管理の仕事 | [ABAP](abap/README.md), [PL/SQL](pl-sql/README.md), [Smalltalk](smalltalk/README.md) |
+| 隔離された環境・バイトコード・コンパイルするドライバ | ネイティブコードとは別の動かし方 | [GLSL / HLSL shaders](glsl-hlsl/README.md), [OCaml](ocaml/README.md), [WebAssembly](webassembly/README.md) |
+
+### まだ調べていない
+
+| できること | 分かっていること | 言語 |
+|---|---|---|
+| 既にあるクラスに新しいメソッドを足す | メソッド表に空きを取れば、できそうに見える。コンパイラの変更で、試していない | [Beef](beef/README.md), [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Objective-C](objective-c/README.md), [Ruby](ruby/README.md), [Visual Basic](visual-basic/README.md) |
+| 差し替えたコードのデバッグ情報 | 詳しく調べていない。Linux では `nifexec` と同時にデバッガを付けられない | [Beef](beef/README.md), [C#](c-sharp/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| `nifexec` 無しで起動したプログラムを差し替える | Linux ではできるかもしれない。試していない | [C](c/README.md) |
+| 値が 1 つも無い間は型を自由に変える | 無いことを示す必要がある。示せるかは調べていない | [Beef](beef/README.md) |
+| 新しいフィールドに型の既定値を入れる | 今は、変数の定数の初期値かゼロで始まる。コンパイラの変更で、試していない | [Haxe](haxe/README.md) |
+| 断られた理由をプログラムの中で表示する | 試していない。今は `nifexec reload` が表示する | [Lua](lua/README.md) |
+| あるモジュールが変わったかを聞く | 試していない | [Nim 2](nim-2/README.md) |
+| 差し替えさせない手続きを決める | 試していない | [Bash](bash/README.md) |
+| 状態を最初からにする命令 | 試していない。今は `nifexec run` を起動し直す | [Odin](odin/README.md) |
+| スマートフォン・ブラウザ・ゲーム機・そのほかの環境 | 調べていない | [C#](c-sharp/README.md), [C++](cpp/README.md), [Dart](dart/README.md), [Delphi / Object Pascal](delphi-object-pascal/README.md), [GDScript](gdscript/README.md), [Java](java/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [PureScript](purescript/README.md), [Rust](rust/README.md), [Swift](swift/README.md) |
 
 ## ネイティブ
 

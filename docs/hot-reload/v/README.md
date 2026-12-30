@@ -66,7 +66,7 @@ Not tested: the arm64 live reload (macOS only) and `v watch`.
 - The shared library path goes through the C backend and has Windows support in its code [^2][^5].
 - Reload is part of the program itself: saving a file is enough to trigger the rebuild and swap [^1][^2].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a reload when a source file is saved.
 
 ## Where nimony is ahead
 

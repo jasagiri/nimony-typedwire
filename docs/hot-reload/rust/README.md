@@ -68,7 +68,7 @@ Not tested: hot-lib-reloader, and crates other than the one with `main`.
 - The documentation says that Subsecond can restart a changed loop by unwinding to a call boundary, when the loop is inside that boundary [^1]; this was not seen with 0.7.10.
 - hot-lib-reloader gives the program hooks before and after each reload [^6].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. Nothing is called before a reload.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a way for the program to learn that its code was replaced. The pull request lets it ask before a reload whether one waits, with `hotCodeReloadPending`.
 
 ## Where nimony is ahead
 

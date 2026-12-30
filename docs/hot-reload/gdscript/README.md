@@ -59,7 +59,7 @@ Not tried: the editor with a running project, and a remote device.
 - Godot updates every live instance, adding and removing members, and does it from the editor as a file is saved [^1][^3].
 - It also works on a remote device, such as a phone [^1].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a reload when a source file is saved, and new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a reload when a source file is saved, and new fields for objects behind a `ref`, and for the elements of a `seq` that a global holds, not with inheritance.
 
 ## Where nimony is ahead
 

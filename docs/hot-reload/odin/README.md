@@ -66,7 +66,7 @@ Not tested: the other demo, `core:dynlib` alone, Windows and macOS, and the relo
 - When the state struct changes size, the template restarts the game state on its own [^2].
 - A key press can force a reload or a full reset [^3].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: starting the new version when a change does not fit.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: starting the new version when a change does not fit.
 
 ## Where nimony is ahead
 

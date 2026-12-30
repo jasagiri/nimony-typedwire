@@ -17,6 +17,7 @@ OPcache and worker restarts serve production	OPcache とワーカーの再起動
 Tdef and Pdef with waits only	待ちを含む Tdef と Pdef だけ
 Unison Cloud	Unison Cloud
 Upgrades are not type checked	アップグレードは型検査されない
+`nifexec revert`; the state stays	`nifexec revert`。状態は残る
 a changed class is accepted silently	変えたクラスは黙って受け付ける
 a changed field type is accepted, then throws	型の変更は受理され、読むと例外になる
 a changed field type was accepted	フィールドの型の変更を受け付けた
@@ -49,6 +50,7 @@ active frames keep old bytecodes	実行中のフレームは古いバイトコ�
 add the old method slots again	古いメソッドのスロットを足し直す
 added fields start at the default value	追加したフィールドは既定値で始まる
 after the debugger restarts its frame	デバッガがフレームを再開したあと
+also behind a `ref` and in a `seq` of a global, with conditions	`ref` の先と、グローバル変数の `seq` の要素にも付く。条件がある
 an old object is not of the new type	古いオブジェクトは新しい型にならない
 application must rebind data itself	アプリケーションがデータを結び直す必要がある
 arm64 path is experimental	arm64 の経路は実験段階

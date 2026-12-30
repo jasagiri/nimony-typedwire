@@ -68,7 +68,7 @@ Not tested: std/dynlib, hotreload-nim, the devel compiler (which refuses instead
 - Code can register beforeCodeReload and afterCodeReload handlers, and can ask whether any module or a given module changed [^1].
 - The program chooses the moment of the reload by calling performCodeReload() itself [^1].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. It cannot choose the moment.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a way for the program to learn that its code was replaced. The pull request has a place where the program lets a new version in, `maybeHotCodeReload`, and `hotCodeReloadPending` says before that whether one waits.
 
 ## Where nimony is ahead
 

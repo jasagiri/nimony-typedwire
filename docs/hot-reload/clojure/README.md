@@ -65,7 +65,7 @@ Not tried: `tools.namespace`, `clj-reload`, `figwheel-main`, `shadow-cljs` and C
 - Reload tools follow the dependencies between namespaces [^3].
 - ClojureScript tools give hooks that let the program stop and start parts around a reload [^5][^6].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. Nothing is called before a reload.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a way for the program to learn that its code was replaced. The pull request lets it ask before a reload whether one waits, with `hotCodeReloadPending`.
 
 ## Where nimony is ahead
 

@@ -64,7 +64,7 @@ Not tried: the debugger and browser windows (the same calls were made from a scr
 - A method can be fixed in the debugger while its program is stopped there, and execution continues [^1].
 - Lost code changes can be recovered from the changes file [^2].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: new fields for objects behind a `ref`, and for the elements of a `seq` that a global holds, not with inheritance.
 
 ## Where nimony is ahead
 

@@ -20,7 +20,8 @@ nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651)
 - "unknown" means that the pages we read do not say, and that we did not test it. It does not mean "no".
 - An answer is about the way that keeps the most state, where a language has several.
 - Restarting is safe and simple, so a "no" in the first column is not always a drawback.
-- As of 2026-12-27. We ran 62 of the 71 other languages: the page of each says under "Checked by running" what we saw, and its directory has the programs and the result. [TESTS.md](TESTS.md) says how to repeat it and where the line between the answers is.
+- The table for nimony has two lines: what the pull request does, and what it would do with the [planned changes](nimony/README.md#planned-changes), which are on branches.
+- nimony is as of 2026-12-30, the other languages are as of 2026-12-27. We ran 62 of the 71 other languages: the page of each says under "Checked by running" what we saw, and its directory has the programs and the result. [TESTS.md](TESTS.md) says how to repeat it and where the line between the answers is.
 - The other 9 are from documentation and source code only, and their pages say why: ABAP, APL, Beef, COBOL (CICS), IEC 61131-3, Jai, MATLAB, Mojo and PL/SQL.
 - Where the documentation describes a way that we could not run, such as a debugger that needs an IDE, the table can differ from the result of the test. The page then says so. "Meant for production" is always from the documentation.
 - If something is wrong, please open an issue.
@@ -31,6 +32,7 @@ nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651)
 | Language | Keeps the state | Changed types get new fields | A running loop moves on | Refuses what does not fit | Way back | Meant for production |
 |---|---|---|---|---|---|---|
 | [nimony](nimony/README.md) | **yes**: globals, heap and threads stay | partly: globals do; types with values on the heap are refused | partly: when the code before the loop stays the same | **yes**: with the reason; it cannot see addresses the program hides | partly: reload the source of the version before | no: a proposal that is not merged |
+| [nimony with the planned changes](nimony/README.md) | **yes**: globals, heap and threads stay | partly: also behind a `ref` and in a `seq` of a global, with conditions | partly: when the code before the loop stays the same | **yes**: with the reason; it cannot see addresses the program hides | **yes**: `nifexec revert`; the state stays | no: a proposal that is not merged |
 
 ## The other 71 languages in numbers
 
@@ -42,6 +44,69 @@ nimony's live reload is [proposed](https://github.com/nim-lang/nimony/pull/3651)
 | Refuses what does not fit | 11 | 15 | 44 | 1 |
 | Way back | 8 | 51 | 6 | 6 |
 | Meant for production | 7 | 11 | 31 | 22 |
+
+## What other languages have, and nimony's answer
+
+What the pages of the languages name as their lead (as of 2026-12-27), and what nimony has for it as of 2026-12-30. "with a planned change" means that there is a branch for it; it is not published, and it is not decided which of these changes will come ([list](nimony/README.md#planned-changes)). A language whose tools are released is ahead of a proposal by that alone; the tables leave this out.
+
+### There is a solution
+
+| What it is | State | How | Languages |
+|---|---|---|---|
+| Choose when the new version is applied | in the pull request | The program calls `maybeHotCodeReload`, and `nifexec reload --at-call` waits for that | [C++](cpp/README.md), [Erlang](erlang/README.md), [Haskell](haskell/README.md), [Nim 2](nim-2/README.md) |
+| Clean up before a new version comes | in the pull request | `hotCodeReloadPending` says whether one waits | [Ada](ada/README.md), [Clojure and ClojureScript](clojure/README.md), [Jai](jai/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [Rust](rust/README.md) |
+| Add and remove overrides of methods, for existing objects too | in the pull request | An override is found through the tables of the classes, which are changed too | [Beef](beef/README.md), [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Ruby](ruby/README.md), [Visual Basic](visual-basic/README.md) |
+| Add types, procs, closures and suspended calls | in the pull request | The new code is loaded beside the old one | [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Objective-C](objective-c/README.md), [Visual Basic](visual-basic/README.md) |
+| Hand the state to the new version, or keep the values one chooses | in the pull request | Globals and the heap stay | [Elm](elm/README.md), [JavaScript](javascript/README.md), [Racket](racket/README.md), [TypeScript](typescript/README.md) |
+| A change that fails leaves the program as it was | in the pull request | The reload is refused with the reason | [GLSL / HLSL shaders](glsl-hlsl/README.md), [Java](java/README.md), [Lua](lua/README.md), [OCaml](ocaml/README.md), [R](r/README.md) |
+| Follow the dependencies and compile only what changed | in the pull request | The whole program is linked again | [Clojure and ClojureScript](clojure/README.md), [Common Lisp](common-lisp/README.md) |
+| Replace optimized and inlined code | in the pull request | Every caller of the changed code is replaced with it | [C++](cpp/README.md), [Self](self/README.md) |
+| A running loop and old closures get the new code | in the pull request | For a loop, if the code before it stays the same | [Haxe](haxe/README.md), [Rust](rust/README.md) |
+| Remove definitions | in the pull request | New code cannot call what is gone from the source | [Emacs Lisp](emacs-lisp/README.md), [Julia](julia/README.md) |
+| Reload with one command, also on another machine of the same system | in the pull request | `nifexec reload`, after the files of the build are copied | [GDScript](gdscript/README.md), [LFE](lfe/README.md), [Odin](odin/README.md), [Prolog](prolog/README.md), [Unison](unison/README.md) |
+| Go back to the version before | with a planned change | `nifexec revert`, without the old source and without a build | [C](c/README.md), [C++](cpp/README.md), [Erlang](erlang/README.md), [Forth](forth/README.md), [Go](go/README.md), [Objective-C](objective-c/README.md), [PL/SQL](pl-sql/README.md) |
+| A version that stays only when it is confirmed | with a planned change | `nifexec reload --provisional` | [Elixir](elixir/README.md) |
+| Take a change that cannot be applied by a restart | with a planned change | `nifexec run --restart`; the state is lost then | [Delphi / Object Pascal](delphi-object-pascal/README.md), [Elm](elm/README.md), [Go](go/README.md), [Luau](luau/README.md), [Odin](odin/README.md), [PHP](php/README.md), [Scala](scala/README.md) |
+| Reload when a file is saved | with a planned change | `nifexec run --watch` | [GDScript](gdscript/README.md), [Julia](julia/README.md), [MATLAB](matlab/README.md), [Prolog](prolog/README.md), [Ruby](ruby/README.md), [Swift](swift/README.md), [V](v/README.md) |
+| New fields for objects on the heap | with a planned change | Objects behind a `ref` and the elements of a `seq` of a global; the new fields are zeroed, and there are conditions | [APL](apl/README.md), [C#](c-sharp/README.md), [Dart](dart/README.md), [GDScript](gdscript/README.md), [Groovy](groovy/README.md), [Haxe](haxe/README.md), [IEC 61131-3](iec-61131-3/README.md), [Java](java/README.md), [Kotlin](kotlin/README.md), [MATLAB](matlab/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| Remove fields of a global | with a planned change | `nifexec reload --drop-fields`; what the field owned is not freed | [GDScript](gdscript/README.md), [IEC 61131-3](iec-61131-3/README.md), [MATLAB](matlab/README.md) |
+| Tell the program that its code was replaced | with a planned change | `reloaded` of `std/livereload` | [Clojure and ClojureScript](clojure/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [Rust](rust/README.md), [Swift](swift/README.md) |
+| Windows x86-64 | with a planned change | Its tests pass on Windows 11, without those that need libraries, signals or a C compiler | [Ada](ada/README.md), [C#](c-sharp/README.md), [C++](cpp/README.md), [Fortran](fortran/README.md), [Jai](jai/README.md), [Nim 2](nim-2/README.md), [Odin](odin/README.md), [V](v/README.md) |
+| Linux arm64 | with a planned change | There is a branch; its tests are still to be confirmed | [Delphi / Object Pascal](delphi-object-pascal/README.md), [Nim 2](nim-2/README.md) |
+| Convert existing values to any other shape | written in the program | The new type gets a name of its own, and code of the new version moves the values. typedwire does this between versions of a type | [APL](apl/README.md), [C++](cpp/README.md), [Common Lisp](common-lisp/README.md), [Elixir](elixir/README.md), [Erlang](erlang/README.md), [IEC 61131-3](iec-61131-3/README.md), [Julia](julia/README.md), [Scheme](scheme/README.md) |
+
+### Not possible
+
+| What it is | Why | Languages |
+|---|---|---|
+| Change one definition at a prompt, or load source without a build | This takes a compiler or an interpreter inside of the running program | [Bash](bash/README.md), [Clojure and ClojureScript](clojure/README.md), [Common Lisp](common-lisp/README.md), [Crystal](crystal/README.md), [Emacs Lisp](emacs-lisp/README.md), [F#](f-sharp/README.md), [Forth](forth/README.md), [Fortran](fortran/README.md), [Groovy](groovy/README.md), [Julia](julia/README.md), [LFE](lfe/README.md), [Lua](lua/README.md), [Mojo](mojo/README.md), [Objective-C](objective-c/README.md), [Perl](perl/README.md), [PowerShell](powershell/README.md), [Python](python/README.md), [R](r/README.md), [Scheme](scheme/README.md), [SuperCollider](supercollider/README.md), [Tcl](tcl/README.md) |
+| Move a stopped call into new code, or run it again | The new machine code has no place that belongs to the middle of the old one, and what the call has done cannot be undone | [APL](apl/README.md), [C#](c-sharp/README.md), [Java](java/README.md), [Rust](rust/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| Each user, session, process or query chooses its version | All callers of an old proc get the new one at once. Only calls in progress finish in the old code | [COBOL](cobol-cics/README.md), [Elixir](elixir/README.md), [Erlang](erlang/README.md), [Gleam](gleam/README.md), [Haskell](haskell/README.md), [LFE](lfe/README.md), [PL/SQL](pl-sql/README.md), [Prolog](prolog/README.md), [Unison](unison/README.md), [WebAssembly](webassembly/README.md) |
+| Upgrade many machines or servers in order | This is the work of a deployment tool, `nifexec` handles one program | [ABAP](abap/README.md), [Erlang](erlang/README.md), [Luau](luau/README.md), [PHP](php/README.md), [Unison](unison/README.md), [WebAssembly](webassembly/README.md) |
+| Use the memory of old code again | Decided against: an address of old code can be where no search finds it, such as in a pipe. When we tried it, another proc ran in its place. Without it a program reaches the limit and the reload is refused | [Emacs Lisp](emacs-lisp/README.md), [Forth](forth/README.md), [Haskell](haskell/README.md), [PL/SQL](pl-sql/README.md), [Zig](zig/README.md) |
+| Go on in the version before after a crash | The thread that crashed is in the middle of a call and has nothing to go on with | [Zig](zig/README.md) |
+| Accept any change of a type under the same name | Decided against: what cannot be shown to be safe is refused. The way is a new name, see above | [Common Lisp](common-lisp/README.md), [Dart](dart/README.md), [Kotlin](kotlin/README.md), [Python](python/README.md) |
+| Keep the value of a field that is renamed | It looks the same as one field that is gone and another one that is new | [Haxe](haxe/README.md) |
+| Change what a class inherits from, or the methods of a single object | An object points to the method table that its class had when it was made | [MATLAB](matlab/README.md), [Self](self/README.md), [Tcl](tcl/README.md) |
+| Programs that write and compile their own code while they run | This is another feature than a reload | [D](d/README.md), [Groovy](groovy/README.md) |
+| Redraw a user interface, preview it, or fade sounds | This belongs to the library for the interface or the sound. It can use what is above | [C++](cpp/README.md), [Delphi / Object Pascal](delphi-object-pascal/README.md), [F#](f-sharp/README.md), [JavaScript](javascript/README.md), [Kotlin](kotlin/README.md), [ReScript](rescript/README.md), [SuperCollider](supercollider/README.md), [Swift](swift/README.md), [TypeScript](typescript/README.md) |
+| Versions of shared data, tables or the source | This belongs to the database, to the server or to version control | [ABAP](abap/README.md), [PL/SQL](pl-sql/README.md), [Smalltalk](smalltalk/README.md) |
+| A sandbox, bytecode or a driver that compiles | Another way to run programs than native code | [GLSL / HLSL shaders](glsl-hlsl/README.md), [OCaml](ocaml/README.md), [WebAssembly](webassembly/README.md) |
+
+### Not examined yet
+
+| What it is | What we know | Languages |
+|---|---|---|
+| New methods for a class that exists | It seems possible with room left free in the method tables; that is a change of the compiler, and not tried | [Beef](beef/README.md), [C#](c-sharp/README.md), [Groovy](groovy/README.md), [Objective-C](objective-c/README.md), [Ruby](ruby/README.md), [Visual Basic](visual-basic/README.md) |
+| Debug information for replaced code | Not examined closely. On Linux no debugger can be attached beside `nifexec` | [Beef](beef/README.md), [C#](c-sharp/README.md), [Smalltalk](smalltalk/README.md), [Visual Basic](visual-basic/README.md) |
+| Patch a program that was started without `nifexec` | Perhaps on Linux; not tried | [C](c/README.md) |
+| Change a type freely while no value of it exists | One has to show that there is none; not examined whether that can be done | [Beef](beef/README.md) |
+| The default value of the type for a new field | Today it starts at the constant initial value of the variable, or zeroed; a change of the compiler, not tried | [Haxe](haxe/README.md) |
+| Show the reason of a refusal inside of the program | Not tried; `nifexec reload` prints it | [Lua](lua/README.md) |
+| Ask whether a certain module changed | Not tried | [Nim 2](nim-2/README.md) |
+| Protect a proc from being replaced | Not tried | [Bash](bash/README.md) |
+| A command that starts with fresh state | Not tried; today one starts `nifexec run` again | [Odin](odin/README.md) |
+| Phones, browsers, game consoles and other systems | Not examined | [C#](c-sharp/README.md), [C++](cpp/README.md), [Dart](dart/README.md), [Delphi / Object Pascal](delphi-object-pascal/README.md), [GDScript](gdscript/README.md), [Java](java/README.md), [JavaScript](javascript/README.md), [Nim 2](nim-2/README.md), [PureScript](purescript/README.md), [Rust](rust/README.md), [Swift](swift/README.md) |
 
 ## Native
 

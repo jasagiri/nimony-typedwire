@@ -71,7 +71,7 @@ Not tried: IEx r and recompile, Phoenix.CodeReloader, Castle and Distillery.
 - State of any shape can be converted by code_change/3, in both directions [^3].
 - Castle can upgrade and downgrade a running release with a provisional state until commit [^5].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a provisional version that goes back unless it is committed in time.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a provisional version that goes back unless it is committed in time.
 
 ## Where nimony is ahead
 

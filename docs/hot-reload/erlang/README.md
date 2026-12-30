@@ -69,7 +69,7 @@ Not tried: The shell commands c and l, upgrade instructions that restart the run
 - The program can convert any state in code_change/3, not only add fields [^5][^9].
 - Release handling gives a described upgrade and downgrade of a whole system, also coordinated across nodes with sync_nodes [^3].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`, for one program and one version.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: going back to the version before with `nifexec revert`, for one program and one version.
 
 ## Where nimony is ahead
 

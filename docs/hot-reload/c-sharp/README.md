@@ -72,7 +72,7 @@ Not tried: Visual Studio and its debugger (so no remap of a running frame; the "
 - It works with a debugger that can move a paused frame into new code [^9].
 - It runs on more platforms, including Windows [^1].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: new fields for objects behind a `ref`, not with inheritance and not for elements of a `seq`.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: new fields for objects behind a `ref`, and for the elements of a `seq` that a global holds, not with inheritance.
 
 ## Where nimony is ahead
 

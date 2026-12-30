@@ -70,7 +70,7 @@ Not tried: rapid, foreign-store, GHCi :reload, ghcid, a current GHC, and whether
 - ghc-hotswap frees old code after the last reference to it is gone [^12].
 - The host chooses the moment each request moves to new code [^2][^13].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: memory of old code that is used again once nothing leads to it.
+nimony does not use the memory of old code again. The program can choose the moment for all of its code with `maybeHotCodeReload`, not for each request.
 
 ## Where nimony is ahead
 

@@ -72,7 +72,7 @@ Not tried: a browser, webpack, React Fast Refresh, Bun --hot and the LiveEdit of
 - Modules can take part in an update with accept and dispose handlers and hand data to the new version [^1][^3].
 - It works in browsers, normally without reloading the page [^2].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: a way for the program to learn that its code was replaced. There is no handler that disposes of the old version.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: a way for the program to learn that its code was replaced. The pull request has no handler that disposes of the old version, but the program can ask with `hotCodeReloadPending` whether a new one waits and clean up then.
 
 ## Where nimony is ahead
 

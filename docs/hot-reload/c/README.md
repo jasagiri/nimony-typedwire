@@ -74,7 +74,7 @@ Not tested: the kernel tools (livepatch, kpatch, Ksplice), which need root on th
 - The patching tools have a dedicated way to remove a patch and return to the previous code [^3][^13][^18].
 - Ksplice and libcare patch a running target from outside, without a reload tool built in from the start [^10][^17].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: going back to the version before with `nifexec revert`.
 
 ## Where nimony is ahead
 

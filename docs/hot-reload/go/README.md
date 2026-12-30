@@ -70,7 +70,7 @@ Not tested: air (a restart), hotreload, gomonkey and monkey, which can restore a
 - air restarts the whole program, so any change of types is accepted [^2].
 - The patching libraries can restore an original function on request [^6][^8].
 
-nimony has a part of this as an [extension](../nimony/README.md#extensions-that-are-not-in-the-pull-request) that is not in its pull request: going back to the version before with `nifexec revert`, and starting the new version when a change does not fit.
+nimony has a part of this as a [planned change](../nimony/README.md#planned-changes) that is not in its pull request: going back to the version before with `nifexec revert`, and starting the new version when a change does not fit.
 
 ## Where nimony is ahead
 

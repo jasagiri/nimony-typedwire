@@ -1,0 +1,44 @@
+now	Choose when the new version is applied	The program calls `maybeHotCodeReload`, and `nifexec reload --at-call` waits for that	新しい版に替わる時を選ぶ	プログラムが `maybeHotCodeReload` を呼び、`nifexec reload --at-call` はそれを待つ	cpp erlang haskell nim-2
+now	Clean up before a new version comes	`hotCodeReloadPending` says whether one waits	新しい版が来る前に後始末をする	`hotCodeReloadPending` で、待っている版があるかが分かる	ada clojure jai javascript nim-2 rust
+now	Add and remove overrides of methods, for existing objects too	An override is found through the tables of the classes, which are changed too	既にあるオブジェクトにも効くメソッドの上書きの追加と取り消し	クラスの表も書き換えるので、既にあるオブジェクトから新しい上書きが呼ばれる	beef c-sharp groovy ruby visual-basic
+now	Add types, procs, closures and suspended calls	The new code is loaded beside the old one	型・手続き・クロージャ・中断できる呼び出しを足す	新しいコードを古いコードの隣に読み込む	c-sharp groovy objective-c visual-basic
+program	Convert existing values to any other shape	The new type gets a name of its own, and code of the new version moves the values. typedwire does this between versions of a type	既にある値を任意の形に変換する	新しい型に別の名前を付け、新しい版のコードが値を移す。typedwire は型の版の間でこれを行う	apl common-lisp cpp elixir erlang iec-61131-3 julia scheme
+now	Hand the state to the new version, or keep the values one chooses	Globals and the heap stay	状態を新しい版に渡す。残す値を選ぶ	グローバル変数とヒープが残る	elm javascript racket typescript
+now	A change that fails leaves the program as it was	The reload is refused with the reason	失敗した変更がプログラムを変えない	理由を示して断る	glsl-hlsl java lua ocaml r
+now	Follow the dependencies and compile only what changed	The whole program is linked again	依存を追い、変わった所だけをコンパイルする	リンクは全体をやり直す	clojure common-lisp
+now	Replace optimized and inlined code	Every caller of the changed code is replaced with it	最適化・インライン化したコードを差し替える	変わったコードを取り込んだ呼び出し側も一緒に差し替える	cpp self
+now	A running loop and old closures get the new code	For a loop, if the code before it stays the same	実行中のループと古いクロージャが新しいコードになる	ループは、その前のコードが変わらないとき	haxe rust
+now	Remove definitions	New code cannot call what is gone from the source	定義を消す	ソースから消したものは、新しいコードから呼べない	emacs-lisp julia
+now	Reload with one command, also on another machine of the same system	`nifexec reload`, after the files of the build are copied	命令 1 つで差し替える。同じ OS の別の機械でも	ビルドの結果を写して `nifexec reload`	gdscript lfe odin prolog unison
+planned	Go back to the version before	`nifexec revert`, without the old source and without a build	前の版へ戻す	`nifexec revert` で、古いソースもビルドも要らない	c cpp erlang forth go objective-c pl-sql
+planned	A version that stays only when it is confirmed	`nifexec reload --provisional`	確かめるまで仮の版にする	`nifexec reload --provisional`	elixir
+planned	Take a change that cannot be applied by a restart	`nifexec run --restart`; the state is lost then	当てられない変更は再起動で受ける	`nifexec run --restart`。そのとき状態は失われる	delphi-object-pascal elm go luau odin php scala
+planned	Reload when a file is saved	`nifexec run --watch`	保存したら差し替える	`nifexec run --watch`	gdscript julia matlab prolog ruby swift v
+planned	New fields for objects on the heap	Objects behind a `ref` and the elements of a `seq` of a global; the new fields are zeroed, and there are conditions	ヒープのオブジェクトに新しいフィールドを付ける	`ref` の先のオブジェクトと、グローバル変数の `seq` の要素。新しいフィールドの値はゼロで、条件がある	apl c-sharp dart gdscript groovy haxe iec-61131-3 java kotlin matlab smalltalk visual-basic
+planned	Remove fields of a global	`nifexec reload --drop-fields`; what the field owned is not freed	グローバル変数のフィールドを消す	`nifexec reload --drop-fields`。フィールドが持っていたメモリは解放しない	gdscript iec-61131-3 matlab
+planned	Tell the program that its code was replaced	`reloaded` of `std/livereload`	コードが替わったことをプログラムに知らせる	`std/livereload` の `reloaded`	clojure javascript nim-2 rust swift
+planned	Windows x86-64	Its tests pass on Windows 11, without those that need libraries, signals or a C compiler	Windows x86-64	Windows 11 で試験に合格。ライブラリ・シグナル・C コンパイラが要る試験は除く	ada c-sharp cpp fortran jai nim-2 odin v
+planned	Linux arm64	There is a branch; its tests are still to be confirmed	Linux arm64	枝がある。試験の結果はまだ確かめていない	delphi-object-pascal nim-2
+impossible	Change one definition at a prompt, or load source without a build	This takes a compiler or an interpreter inside of the running program	対話画面で定義を 1 つ変える。ビルド無しでソースを読み込む	動いているプログラムの中に、コンパイラかインタプリタが要る	bash clojure common-lisp crystal emacs-lisp f-sharp forth fortran groovy julia lfe lua mojo objective-c perl powershell python r scheme supercollider tcl
+impossible	Move a stopped call into new code, or run it again	The new machine code has no place that belongs to the middle of the old one, and what the call has done cannot be undone	止まっている呼び出しを新しいコードへ移す。やり直す	古い機械語の途中に当たる場所が新しいほうに無く、済んだ副作用も戻せない	apl c-sharp java rust smalltalk visual-basic
+impossible	Each user, session, process or query chooses its version	All callers of an old proc get the new one at once. Only calls in progress finish in the old code	利用者・セッション・プロセス・問い合わせごとに版を選ぶ	古い手続きを呼ぶと、全員が一斉に新しいほうへ行く。古いコードで終わるのは実行中の呼び出しだけ	cobol-cics elixir erlang gleam haskell lfe pl-sql prolog unison webassembly
+impossible	Upgrade many machines or servers in order	This is the work of a deployment tool, `nifexec` handles one program	多くの機械やサーバーを順に更新する	配備の道具の仕事で、`nifexec` が扱うのは 1 つのプログラム	abap erlang luau php unison webassembly
+impossible	Use the memory of old code again	Decided against: an address of old code can be where no search finds it, such as in a pipe. When we tried it, another proc ran in its place. Without it a program reaches the limit and the reload is refused	古いコードのメモリを使い直す	作らないと決めた。古いコードの番地は、パイプの中のように探せない所にもありうる。試すと、代わりに別の手続きが走った。使い直さなければ、上限に達したときに断るだけで済む	emacs-lisp forth haskell pl-sql zig
+impossible	Go on in the version before after a crash	The thread that crashed is in the middle of a call and has nothing to go on with	クラッシュの後、前の版で続ける	落ちたスレッドは呼び出しの途中で、続きが無い	zig
+impossible	Accept any change of a type under the same name	Decided against: what cannot be shown to be safe is refused. The way is a new name, see above	同じ名前のまま、型のどんな変更も受け入れる	作らないと決めた。安全と示せない変更は断る。新しい名前を付ける方法が上にある	common-lisp dart kotlin python
+impossible	Keep the value of a field that is renamed	It looks the same as one field that is gone and another one that is new	改名したフィールドの値を残す	あるフィールドが消えて別のものが増えた場合と区別できない	haxe
+impossible	Change what a class inherits from, or the methods of a single object	An object points to the method table that its class had when it was made	継承元や、オブジェクト 1 つだけのメソッドを変える	オブジェクトは、作られたときのクラスのメソッド表を指している	matlab self tcl
+impossible	Programs that write and compile their own code while they run	This is another feature than a reload	実行中に自分のコードを作ってコンパイルする	差し替えとは別の機能	d groovy
+impossible	Redraw a user interface, preview it, or fade sounds	This belongs to the library for the interface or the sound. It can use what is above	画面を描き直す・下見する。音をなめらかに切り替える	画面や音のライブラリの仕事。上の機能を使って作れる	cpp delphi-object-pascal f-sharp javascript kotlin rescript supercollider swift typescript
+impossible	Versions of shared data, tables or the source	This belongs to the database, to the server or to version control	共有データ・表・ソースの版を管理する	データベース・サーバー・版管理の仕事	abap pl-sql smalltalk
+impossible	A sandbox, bytecode or a driver that compiles	Another way to run programs than native code	隔離された環境・バイトコード・コンパイルするドライバ	ネイティブコードとは別の動かし方	glsl-hlsl ocaml webassembly
+open	New methods for a class that exists	It seems possible with room left free in the method tables; that is a change of the compiler, and not tried	既にあるクラスに新しいメソッドを足す	メソッド表に空きを取れば、できそうに見える。コンパイラの変更で、試していない	beef c-sharp groovy objective-c ruby visual-basic
+open	Debug information for replaced code	Not examined closely. On Linux no debugger can be attached beside `nifexec`	差し替えたコードのデバッグ情報	詳しく調べていない。Linux では `nifexec` と同時にデバッガを付けられない	beef c-sharp smalltalk visual-basic
+open	Patch a program that was started without `nifexec`	Perhaps on Linux; not tried	`nifexec` 無しで起動したプログラムを差し替える	Linux ではできるかもしれない。試していない	c
+open	Change a type freely while no value of it exists	One has to show that there is none; not examined whether that can be done	値が 1 つも無い間は型を自由に変える	無いことを示す必要がある。示せるかは調べていない	beef
+open	The default value of the type for a new field	Today it starts at the constant initial value of the variable, or zeroed; a change of the compiler, not tried	新しいフィールドに型の既定値を入れる	今は、変数の定数の初期値かゼロで始まる。コンパイラの変更で、試していない	haxe
+open	Show the reason of a refusal inside of the program	Not tried; `nifexec reload` prints it	断られた理由をプログラムの中で表示する	試していない。今は `nifexec reload` が表示する	lua
+open	Ask whether a certain module changed	Not tried	あるモジュールが変わったかを聞く	試していない	nim-2
+open	Protect a proc from being replaced	Not tried	差し替えさせない手続きを決める	試していない	bash
+open	A command that starts with fresh state	Not tried; today one starts `nifexec run` again	状態を最初からにする命令	試していない。今は `nifexec run` を起動し直す	odin
+open	Phones, browsers, game consoles and other systems	Not examined	スマートフォン・ブラウザ・ゲーム機・そのほかの環境	調べていない	c-sharp cpp dart delphi-object-pascal gdscript java javascript nim-2 purescript rust swift
