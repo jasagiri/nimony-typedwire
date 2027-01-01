@@ -1,5 +1,5 @@
 # The server. It is changed while a client is connected (also by tests/live.sh).
-import std/[syncio, socket, streamio, threadpool, ioring]
+import std/[syncio, socket, streamio, threadpool, ioring, livereload]
 import typedwire/calls
 
 {.feature: "untyped".}
@@ -20,12 +20,20 @@ proc serve(fd: cint) {.passive.} =
   try: serveCalls(r, w, offer)
   except ErrorCode as e: echo "connection lost: ", $e
 
+proc takeOver() {.passive.} =
+  ## A new version takes over here, and nowhere else. A task of its own, as a worker that nobody
+  ## asks has to take one, too.
+  while true:
+    maybeHotCodeReload()
+    sleepAsync afterMs(50)
+
 proc main() {.passive.} =
   try:
     var l = listen(7399)
     echo "ready"
     echo "listening"
     flushFile stdout
+    submit delay(takeOver())
     while true:
       var peer = PeerAddr()
       let fd = acceptAsync(l.fd, peer, never)

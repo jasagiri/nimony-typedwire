@@ -1,7 +1,7 @@
 # Keeps one connection to every worker of tests/roll.sh and asks them all the time. A
 # call that fails or a connection that ends is what must not happen. Changed by the test
 # while it runs.
-import std/[syncio, cmdline, os, streamio, ioring]
+import std/[syncio, cmdline, os, streamio, ioring, livereload]
 import "../../src/typedwire/calls"
 
 {.feature: "untyped".}
@@ -36,6 +36,7 @@ proc main() {.passive.} =
       let sum = ask(a) + ask(b) + ask(c)
       asked = asked + 3
       report sum
+      maybeHotCodeReload()   # a new version takes over here, and nowhere else
       sleep 5
   except ErrorCode as e: quit "FAILED: " & $e
 

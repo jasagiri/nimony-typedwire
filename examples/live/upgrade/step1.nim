@@ -1,6 +1,6 @@
 {.feature: "untyped".}
 {.feature: "assumeSync".}   # one thread
-import std/[syncio, os]
+import std/[syncio, os, livereload]
 import typedwire/slots
 
 type
@@ -31,6 +31,7 @@ proc main() =
     try: step()
     except ErrorCode: echo "cannot read the state: ", reason(place)
     flushFile stdout
+    maybeHotCodeReload()   # a new version takes over here, and nowhere else
     sleep 700
 
 main()

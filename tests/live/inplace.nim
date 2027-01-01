@@ -1,5 +1,5 @@
 # A version of the program that tests/live.sh changes while it runs.
-import std/[syncio, os]
+import std/[syncio, os, livereload]
 import "../../../src/typedwire/slots"
 
 {.feature: "untyped".}
@@ -31,5 +31,6 @@ proc main() {.noinline.} =
   put slot, State()
   while true:
     step()
+    maybeHotCodeReload()   # a new version takes over here, and nowhere else
     sleep 5
 main()

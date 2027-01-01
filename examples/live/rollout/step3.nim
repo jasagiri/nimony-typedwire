@@ -1,4 +1,4 @@
-import std/[syncio, cmdline, strutils, socket, streamio, threadpool, ioring]
+import std/[syncio, cmdline, strutils, socket, streamio, threadpool, ioring, livereload]
 import typedwire/[calls, rollout]
 
 {.feature: "untyped".}
@@ -27,12 +27,20 @@ proc serve(fd: cint) {.passive.} =
   try: serveCalls(r, w, offer)
   except ErrorCode as e: echo "connection lost: ", $e
 
+proc takeOver() {.passive.} =
+  ## A new version takes over here, and nowhere else. A task of its own, as a worker that nobody
+  ## asks has to take one, too.
+  while true:
+    maybeHotCodeReload()
+    sleepAsync afterMs(50)
+
 proc main(port: int) {.passive.} =
   if port < 1 or port > 65535: quit "usage: roll_worker PORT"
   try:
     var l = listen(uint16(port))
     echo "on port ", port
     flushFile stdout
+    submit delay(takeOver())
     while true:
       var peer = PeerAddr()
       let fd = acceptAsync(l.fd, peer, never)
