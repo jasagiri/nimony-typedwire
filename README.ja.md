@@ -12,7 +12,8 @@ nimony のプログラムどうし、または同じプログラムの新旧の�
 |---|---|
 | 同じ | そのまま読む (`Same`) |
 | 受け取る側に欄や enum の値が増えた、順番が変わった | 名前で読む。無い欄は型の既定値 (`Grown`) |
-| 欄が消えた、型が変わった | 断る (`Differs`)。`migrate` を渡してあれば、それを通す |
+| `case` の枝が増えた | そのまま読める。古い値は古い枝のまま (`Grown`) |
+| 欄か枝が消えた、型が変わった | 断る (`Differs`)。`migrate` を渡してあれば、それを通す |
 
 `std/channels` もストリーム越しに値を送れるが、メモリの中身をそのまま送るので、型の照合をせず、`string` や `seq` を含む型は扱わない。
 
@@ -73,6 +74,7 @@ proc step() {.raises.} =
 - 状態の中で使う型も、変えるなら名前を変える (`Item` → `Thing`)。
 - `upgrade` が受ける型そのものの値は、新しい型として読める場合でも必ず `upgrade` を通る。
 - `current` が返す箱は毎回取り直す。古い箱を誰かが持っている間は変換せず `BadOperation` を上げる。そこへ書いた値が失われるため。箱は、取り出した手続きが終わると離れる。
+- `case` を持つ object も同じように変換できる。枝が増えただけなら `upgrade` は要らない。枝が消えたか分かれたときは要り、中の `case` に `else` を書かなければ、コンパイラが古い枝の書き忘れを止める。2 つの型はどちらも閉じたままで、外から枝を足すことはしない。
 - `Slot` に錠は無い。ほかの大域変数と同じように守る。
 - `save`・`restore` で、新しいプロセスやファイルへ渡せる (差し替えでは変わらない、戻らないループを変えるとき)。
 
@@ -230,6 +232,7 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 ## 構成
 
 - `src/typedwire/shape.nim`: 型の構造を文字にする、2 つの構造を比べる、指紋
+- `src/typedwire/variants.nim`: `case` を持つ object の枝
 - `src/typedwire/wire.nim`: 値とバイト列。どの機械でも little endian、詰め物なし
 - `src/typedwire/link.nim`: 接続と照合
 - `src/typedwire/calls.nim`: 計算を頼む・引き受ける
@@ -243,7 +246,8 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 
 ## 制限
 
-- 扱う型は bool・char・整数・小数・string・穴の無い enum・seq・array・object・tuple。`ref`・`ptr`・手続き・`set` はコンパイルが通らない。
+- 扱う型は bool・char・整数・小数・string・穴の無い enum・seq・array・object・tuple。object は `case` を持てる (入れ子も、選択子に名前が無いものも)。ただし選択子が range か整数のもの、継承元の object にある `case`、名前の無い `case` が 2 つ以上のもの、枝の組み合わせが 1024 を超えるものは、コンパイルが通らない。`ref`・`ptr`・手続き・`set` はコンパイルが通らない。
+- 2027-01-01 より前の typedwire は `case` を知らないので、構造を読めずに断る。`case` の無い型は、構造もバイト列も前と同じ。
 - 構造だけを比べる。名前と型が同じまま意味を変えた欄 (秒からミリ秒など) は見分けられない。名前を変える。
 - 数の幅の違い (int32 と int64) は断る。
 - 渡せる `migrate` は 1 つ。
@@ -256,14 +260,14 @@ NVIDIA RTX 2000 Ada・Apple M2・Intel Iris Xe の GPU と、macOS・WSL2 の CP
 ## 確かめた環境 (2026-12-23)
 
 - Linux x86-64: `nimony c` と `nimony n`
-- macOS arm64: `nimony c`
+- macOS arm64: `nimony c`。試験は `nimony n` でも通る (2027-01-01)
 - GPU: 「GPU へ渡す」の表 (NVIDIA は 2026-12-24)
 - Linux から頼み、Mac の CPU と GPU が答える (`ssh` の転送)
 - macOS arm64 と Linux x86-64 の間 (両方向、`ssh` の転送)
 - 差し替え (`tests/live.sh`。`examples/live/demo.sh`: 2026-12-27、`tests/roll.sh` は 2026-12-26、働き手はすべて 1 台の中): Linux x86-64 と macOS arm64
 - WSL2 (Ubuntu 24.04) では、Linux で組んだ `examples/spread_worker.nim` だけを動かした
 
-ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (23 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0。変異検査は 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。
+ファジング (`tests/fuzz.sh`、macOS): 型の構造の文字列は 5 文字までの総当たり (27 文字種)、そのほか 5 つの対象に 200 万件ずつ流し、最後の版の発見は 0 (2027-01-01)。変異検査は、`case` に対応する前の版で 549 件で検出 451・生存 63・コンパイル不能 35 (Linux、`slots.nim` を除く)。
 
 壊れた入力の試験 (`tests/tversions.nim`) は、値の全部の長さでの切断、1 バイトずつの 4 通りの置き換え、終わらない入れ子、不正な構造の文字列を通す。
 

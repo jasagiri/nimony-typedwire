@@ -20,6 +20,14 @@ type
     xs: seq[Vec]
   Rows = object
     xs: seq[Row]
+  Kind = enum circle, square, label
+  Figure = object
+    case kind: Kind
+    of circle: r: float32
+    of square: w, h: float32
+    of label: text: string
+  Figures = object
+    xs: seq[Figure]
 
 proc time[T](what: string; n: int; x: T) {.raises.} =
   let t0 = getMonoTime().ticks
@@ -46,6 +54,11 @@ proc main() {.raises.} =
   var c = Rows()
   for i in 0 ..< n: c.xs.add Row(id: i, name: "row" & $i, at: Vec(x: 1.0'f32, y: 2.0'f32))
   time "seq[Row]", n, c
+  var d = Figures()
+  for i in 0 ..< n:
+    if i mod 2 == 0: d.xs.add Figure(kind: circle, r: float32(i))
+    else: d.xs.add Figure(kind: square, w: 1.0'f32, h: 2.0'f32)
+  time "seq[Figure]", n, d
   let t0 = getMonoTime().ticks
   var sum = 0
   for i in 0 ..< 100000: sum += shapeOf(Rows).len

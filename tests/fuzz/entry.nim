@@ -23,6 +23,22 @@ type
     none: seq[Empty]
     pair: array[2, uint16]
     kids: seq[Value]
+    arms: seq[Arm]
+  Arm = object
+    name: string
+    case mode: Mode
+    of idle: n: int = 5
+    of walk:
+      s: string
+      case on: bool
+      of true: back: seq[Arm]
+      of false: discard
+    of run: word: Word
+  Word = object
+    case
+    of Num: x: int
+    of Text: t: string
+    of Nothing: discard
   Old = object
     id: int
 
@@ -64,6 +80,27 @@ proc text(sh: Shape; n: int; open: var seq[int]; res: var string) =
       res.add ";"
     open.shrink(open.len - 1)
     res.add "}"
+  of skVariants:
+    res.add "?"
+    open.add n
+    var known: seq[int] = @[]
+    for w in node.kids:
+      res.add "{"
+      for i in 0 ..< sh.nodes[w].kids.len:
+        let kid = sh.nodes[w].kids[i]
+        res.add $sh.nodes[w].names[i].len & ":" & sh.nodes[w].names[i] & "="
+        if sh.nodes[kid].kind != skChoice and contains(known, kid): res.add "@"
+        else: text(sh, kid, open, res)
+        known.add kid
+        res.add ";"
+      res.add "}"
+    open.shrink(open.len - 1)
+    res.add "."
+  of skChoice:
+    res.add "!"
+    if node.size == 1: res.add "b"
+    else: res.add $node.names[0].len & ":" & node.names[0] & "="
+    res.add $node.ords[0]
 
 proc fuzzShape(input: string): string =
   result = ""
@@ -171,7 +208,9 @@ proc example(which: int): string =
   ## A valid input for each target, to start from.
   let v = Value(id: -3, small: -1, flag: true, mode: run, name: "abc", xs: @[1'i32, -2'i32],
                 pos: @[Vec(x: 1.5'f32, y: 0.0'f32)], none: @[Empty()], pair: [1'u16, 2'u16],
-                kids: @[Value(id: 4)])
+                kids: @[Value(id: 4)],
+                arms: @[Arm(name: "i", mode: idle, n: 1), Arm(name: "r", mode: run, word: Word.Text(t: "w")),
+                        Arm(name: "w", mode: walk, s: "s", on: true, back: @[Arm(mode: run, word: Word.Nothing())])])
   let shape = shapeOf(Value)
   case which
   of 0: result = shape

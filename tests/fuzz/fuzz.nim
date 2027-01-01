@@ -34,7 +34,7 @@ let corpus = currentSourcePath().parentDir / "corpus"
 
 proc everyShortShape(longest: int): int =
   ## All texts up to a length over the letters that mean something.
-  const Letters = "bsi148u[](<>){}:=;^0 -a"
+  const Letters = "bsi148u[](<>){}:=;^0 -a?!@."
   var found = 0
   proc go(s: string) =
     let r = check(0, s)
@@ -63,7 +63,7 @@ for i, name in Names:
   var buf = newString(1 shl 16)
   buf.setLen example(cint(i), addr buf[0], cint(buf.len))
   let config = FuzzConfig(runs: parseInt(args[0]), seed: 1, maxLen: 1200, slowAfterMs: 500,
-    dictionary: @["1:a=", "i8", "{", "}", ";", "[", "]", "^1", "^2", "<1:a=0;>", "(2 b)", "2:id=i8;",
+    dictionary: @["1:a=", "i8", "{", "}", ";", "[", "]", "^1", "^2", "<1:a=0;>", "(2 b)", "?{", "}.", "!b0", "!b1", "!1:x=1", "@", "2:id=i8;",
                   "\0\0\0\0", "\1\0\0\0", "\xFF\xFF\xFF\xFF", "\xFF\xFF\xFF\x7F", "total"])
   let report = fuzzIsolated(name, [buf, ""], config, hangAfterMs = 3000)
   echo name, ": ", report.runs, " inputs, ", report.corpusSize, " kept, ", report.edges, " edges, ",

@@ -12,7 +12,8 @@ Right after connecting, both ends show each other the structure of their types. 
 |---|---|
 | the same | read as it is (`Same`) |
 | the reader has more fields or enum values, or another order | read by name; a missing field gets the default of its type (`Grown`) |
-| a field is gone or has another type | refused (`Differs`), unless a `migrate` was given: then the value goes through it |
+| its `case` got a new branch | read as it is; old values have the old branches (`Grown`) |
+| a field or a branch is gone, or has another type | refused (`Differs`), unless a `migrate` was given: then the value goes through it |
 
 `std/channels` can send values over a stream too, but it sends the memory as it is: it does not compare the types, and it does not take types that contain a `string` or a `seq`.
 
@@ -73,6 +74,7 @@ proc step() {.raises.} =
 - A type used inside the state needs a new name as well when it changes (`Item` → `Thing`).
 - A value of the very type that `upgrade` takes always goes through `upgrade`, also when it could be read as the new type.
 - Take the box that `current` returns anew every time. While anybody still has the old one, `current` does not convert but raises `BadOperation`, as what is written to it would be lost. A box is let go when the proc that took it returns.
+- An object with a `case` converts like any other. A new branch needs no `upgrade`; one that is gone or split does, and a `case` without `else` in it makes the compiler ask for every old branch. The two types stay two closed types: nothing is added to either from outside.
 - A `Slot` has no lock. Guard it like any other global variable.
 - `save` and `restore` pass it to a new process or a file (for changes a reload cannot make, such as a loop that never returns).
 
@@ -230,6 +232,7 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 ## Structure
 
 - `src/typedwire/shape.nim`: the structure of a type as text, comparing two of them, the fingerprint
+- `src/typedwire/variants.nim`: the branches of an object with a `case`
 - `src/typedwire/wire.nim`: values and bytes; little endian on every machine, no padding
 - `src/typedwire/link.nim`: the connection and the comparison
 - `src/typedwire/calls.nim`: asking for computations and taking them on
@@ -243,7 +246,8 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 
 ## Limitations
 
-- Supported types: bool, char, integers, floats, string, enums without holes, seq, array, object and tuple. `ref`, `ptr`, procs and `set` do not compile.
+- Supported types: bool, char, integers, floats, string, enums without holes, seq, array, object and tuple. An object may have a `case`, also nested or without a name for its selector; not over a range or an integer, not in the object it inherits from, not two without a name, and with at most 1024 combinations of branches. Anything else does not compile. `ref`, `ptr`, procs and `set` do not compile.
+- A version of typedwire from before 2027-01-01 does not know `case`: it cannot read the structure and refuses. Types without a `case` have the same structure and bytes as before.
 - Only the structure is compared. A field that kept its name and type but changed its meaning (seconds to milliseconds, say) goes unnoticed. Rename it.
 - Numbers of different width (int32 and int64) are refused.
 - Only one `migrate` can be given.
@@ -256,14 +260,14 @@ Linux x86-64 with 8 threads (11th generation Core, Iris Xe), TCP within the mach
 ## Where it was tested (2026-12-23)
 
 - Linux x86-64: `nimony c` and `nimony n`
-- macOS arm64: `nimony c`
+- macOS arm64: `nimony c`; the tests also with `nimony n` (2027-01-01)
 - GPUs: see [To the GPU](#to-the-gpu) (NVIDIA: 2026-12-24)
 - Asked from Linux, answered by the CPU and the GPU of a Mac (over `ssh`)
 - Between macOS arm64 and Linux x86-64, in both directions (over `ssh`)
 - Live reload (`tests/live.sh`; `examples/live/demo.sh`: 2026-12-27; `tests/roll.sh`: 2026-12-26, all workers on one machine): Linux x86-64 and macOS arm64
 - On WSL2 (Ubuntu 24.04) only `examples/spread_worker.nim`, built on Linux, was run
 
-Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 23 kinds) as the structure of a type, and 2 million inputs for each of 5 other targets; the last version has no findings. Mutation testing: of 549 mutants 451 were caught, 63 survived and 35 did not compile (Linux, without `slots.nim`).
+Fuzzing (`tests/fuzz.sh`, macOS): every text of up to 5 characters (of 27 kinds) as the structure of a type, and 2 million inputs for each of 5 other targets; the last version has no findings (2027-01-01). Mutation testing, before objects with a `case` were supported: of 549 mutants 451 were caught, 63 survived and 35 did not compile (Linux, without `slots.nim`).
 
 The test for damaged input (`tests/tversions.nim`) cuts values at every length, replaces every byte in 4 ways, and tries endless nesting and malformed structures.
 

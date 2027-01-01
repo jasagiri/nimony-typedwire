@@ -7,16 +7,23 @@
 
 {.feature: "untyped".}
 
-import shape
+import shape, variants, identity
 
 const MaxNesting = 1000
 
 type
+  Known = object
+    ## What does not change from one value of a type with a `case` to the next.
+    id: TypeId
+    all: seq[Picks]
+    usual: Picks
+    became: seq[int]        ## node of the shape -> variant, -1: not known, or the value decides
   Src* = object
     ## Where `load` reads.
     data*: string
     pos*: int
     depth: int
+    known: seq[Known]
 
 func fail() {.raises.} = raise ProtocolError
 
@@ -76,7 +83,9 @@ proc store*[I, T](d: var string; x: array[I, T]) =
   for it in x: store(d, it)
 
 proc store*[T: object | tuple](d: var string; x: T) =
-  for name, f in fieldPairs(x): store(d, f)
+  for name, f in fieldPairs(x):
+    when name == NoName: putBytes d, uint64(ord(f)), 4
+    else: store(d, f)
 
 # --------------------------------------------------------------------- load --
 
@@ -152,10 +161,122 @@ proc load*[T](s: var Src; sh: Shape; n: int; x: var seq[T]) {.raises.} =
 proc load*[I, T](s: var Src; sh: Shape; n: int; x: var array[I, T]) {.raises.} =
   for i in low(x) .. high(x): load(s, sh, sh.nodes[n].kids[0], x[i])
 
-proc load*[T: object | tuple](s: var Src; sh: Shape; n: int; x: var T) {.raises.} =
-  for k in 0 ..< sh.nodes[n].kids.len:
+proc pass(s: var Src; sh: Shape; n: int) {.raises.}
+
+proc through(s: var Src; sh: Shape; n: int; toTheEnd: bool): int {.raises.} =
+  ## Reads on until it is known which variant this is, and returns that.
+  var left = sh.nodes[n].kids
+  var k = 0
+  while left.len > 1 or (toTheEnd and k < sh.nodes[left[0]].kids.len):
+    # parseShape made sure that they go on alike up to a selector
+    let first = sh.nodes[left[0]].kids[k]
+    if sh.nodes[first].kind != skChoice: pass(s, sh, first)
+    else:
+      let size = sh.nodes[first].size
+      let u = getBytes(s, size)
+      let o = if size == 1: int64(u) else: signedOf(u, size)
+      var next: seq[int] = @[]
+      for w in left:
+        if sh.nodes[sh.nodes[w].kids[k]].ords[0] == o: next.add w
+      if next.len == 0: fail()
+      left = next
+    inc k
+  result = left[0]
+
+proc pass(s: var Src; sh: Shape; n: int) {.raises.} =
+  ## Goes past a value without making one. What it lets through, `load` still judges.
+  let node = sh.nodes[n]
+  case node.kind
+  of skBool, skChar: discard getBytes(s, 1)
+  of skInt, skUInt, skFloat, skChoice: discard getBytes(s, node.size)
+  of skEnum: discard getBytes(s, 4)
+  of skString:
+    let count = getLen(s)
+    s.pos = s.pos + count
+  of skArray:
+    for _ in 0 ..< node.size: pass(s, sh, node.kids[0])
+  of skSeq:
+    let count = getLen(s)
+    inc s.depth
+    if s.depth > MaxNesting: fail()
+    for _ in 0 ..< count:
+      let before = s.pos
+      pass(s, sh, node.kids[0])
+      if s.pos == before: discard getBytes(s, 1)
+    dec s.depth
+  of skObject:
+    for kid in node.kids: pass(s, sh, kid)
+  of skVariants: discard through(s, sh, n, toTheEnd = true)
+
+proc knownOf[T](s: var Src; sh: Shape; t: typedesc[T]): int =
+  let id = idOf(T)
+  for i in 0 ..< s.known.len:
+    if same(s.known[i].id, id): return i
+  result = s.known.len
+  let all = picksOf(T)
+  var became: seq[int] = @[]
+  for _ in 0 ..< sh.nodes.len: became.add -1
+  s.known.add Known(id: id, all: all, usual: usualPicks(T, all), became: became)
+
+proc choose(s: var Src; sh: Shape; w, known: int): int {.raises.} =
+  ## Which variant the value of the object or variant `w` becomes. `s` stays where it is.
+  result = s.known[known].became[w]
+  if result >= 0: return
+  let all = s.known[known].all
+  let usual = s.known[known].usual
+  var said: Picks = @[]           # by fields that are no selector in the program that wrote them
+  let start = s.pos
+  var last = -1
+  for k in 0 ..< sh.nodes[w].kids.len:
+    if sh.nodes[sh.nodes[w].kids[k]].kind in {skEnum, skBool} and usual.find(sh.nodes[w].names[k]) >= 0: last = k
+  for k in 0 .. last:
+    let kid = sh.nodes[w].kids[k]
+    if sh.nodes[kid].kind in {skEnum, skBool} and usual.find(sh.nodes[w].names[k]) >= 0:
+      var value = ""
+      if sh.nodes[kid].kind == skBool: value = if getBytes(s, 1) == 1'u64: "true" else: "false"
+      else:
+        let o = signedOf(getBytes(s, 4), 4)
+        for i in 0 ..< sh.nodes[kid].ords.len:
+          if sh.nodes[kid].ords[i] == o: value = sh.nodes[kid].names[i]
+      said.add Pick(name: sh.nodes[w].names[k], value: value)
+    else: pass(s, sh, kid)
+  s.pos = start
+  for i in 0 ..< all.len:
+    var fits = leadsTo(sh, w, all[i], usual)
+    for p in said:
+      let at = all[i].find(p.name)
+      if at >= 0 and all[i][at].value != p.value: fits = false
+    if fits:
+      if last < 0: s.known[known].became[w] = i
+      return i
+  fail()
+
+proc loadFields[T](s: var Src; sh: Shape; w: int; x: var T; known: int) {.raises.} =
+  for k in 0 ..< sh.nodes[w].kids.len:
+    let kid = sh.nodes[w].kids[k]
     for name, f in fieldPairs(x):
-      if sh.nodes[n].names[k] == name: load(s, sh, sh.nodes[n].kids[k], f)
+      if sh.nodes[w].names[k] == name:
+        when name == NoName: pass(s, sh, kid)
+        elif typeof(f) is enum or typeof(f) is bool:
+          if known >= 0 and s.known[known].usual.find(name) >= 0:
+            # the branch came with its value; the selector must not be assigned on its own
+            var v = f
+            load(s, sh, kid, v)
+            if v != f: fail()
+          else: load(s, sh, kid, f)
+        else: load(s, sh, kid, f)
+
+proc load*[T: object | tuple](s: var Src; sh: Shape; n: int; x: var T) {.raises.} =
+  var w = n
+  if sh.nodes[n].kind == skVariants:
+    let start = s.pos
+    w = through(s, sh, n, toTheEnd = false)
+    s.pos = start
+  when variantCount(T) > 0:
+    let known = knownOf(s, sh, T)
+    x = variantAt(T, choose(s, sh, w, known))
+    loadFields(s, sh, w, x, known)
+  else: loadFields(s, sh, w, x, -1)
 
 # --------------------------------------------------------------- whole values --
 
