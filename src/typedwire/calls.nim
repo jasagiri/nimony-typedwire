@@ -1,8 +1,8 @@
 ## Asking another program to compute: by name, version and types.
 ##
-## The serving program lists what it offers in an ordinary proc:
+## The serving program lists what it offers in a `.passive` proc:
 ##
-##   proc offer(c: var Call) {.nimcall.} =
+##   proc offer(c: var Call) {.passive.} =
 ##     case c.name
 ##     of "mean":
 ##       c.answer(1, meanOfInts)        # proc (x: Ints): float
@@ -18,6 +18,8 @@
 ##
 ## A proc and not a table, because a reload of running code replaces procs but
 ## does not run module-level code again: what `offer` gains is on offer at once.
+## `.passive`, because such a call is where a new version can take over for certain:
+## replacing an ordinary proc is an extra of `nifexec` that another loader may not have.
 ##
 ## The version is for the MEANING of a computation, which no compiler sees. The
 ## types are compared like those of a link: the side that reads may have more fields or
@@ -130,7 +132,7 @@ proc shake(r: var Reader; w: var Writer) {.passive, raises.} =
 proc patience(ms: int): Deadline =
   if ms <= 0: never else: afterMs(ms)
 
-proc serveCalls*(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.nimcall.};
+proc serveCalls*(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.passive.};
                  maxFrame = 16 * 1024 * 1024; idleMs = 60_000) {.passive, raises.} =
   ## Answer one request after the other until the peer closes. Raises
   ## `ProtocolError` when it does not speak this protocol, and `TimeoutError` when

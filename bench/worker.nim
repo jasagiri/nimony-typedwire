@@ -9,7 +9,7 @@ import work
 proc echoIt(x: Blob): Blob {.nimcall, raises.} = x
 proc spin(x: Load): Sum {.nimcall, raises.} = burn(x)
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "echo": c.answer(1, echoIt)
   of "spin": c.answer(1, spin)

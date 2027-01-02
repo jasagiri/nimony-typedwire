@@ -10,7 +10,7 @@ type Num = object
 
 proc twice(x: Num): Num {.nimcall, raises.} = Num(n: x.n * 2)
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "twice": c.answer(1, twice)
   else: discard

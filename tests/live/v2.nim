@@ -25,7 +25,7 @@ proc upgrade(old: StateV1): StateV2 =
 
 var slot = Slot()
 
-proc step() {.noinline.} =
+proc step() {.passive.} =
   try:
     let s = current(slot, upgrade)
     inc s.v.ticks
@@ -34,7 +34,7 @@ proc step() {.noinline.} =
     echo "state unreadable: ", $e
   flushFile stdout
 
-proc main() {.noinline.} =
+proc main() {.passive.} =
   put slot, State()
   while true:
     step()

@@ -52,13 +52,13 @@ proc skewed(q: ClockQuestion): ClockReading {.nimcall, raises.} =
   result = readClock()
   result.wall = result.wall + ahead * Millisecond
 
-proc offerSkewed(c: var Call) {.nimcall.} =
+proc offerSkewed(c: var Call) {.passive.} =
   if c.name == ClockCall: c.answer(1, skewed)
-proc offerNothing(c: var Call) {.nimcall.} = discard
-proc offerOther(c: var Call) {.nimcall.} =
+proc offerNothing(c: var Call) {.passive.} = discard
+proc offerOther(c: var Call) {.passive.} =
   if c.name == ClockCall: c.answer(2, skewed)
 
-proc serve(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.nimcall.}) {.passive.} =
+proc serve(r: sink Reader; w: sink Writer; offer: proc (c: var Call) {.passive.}) {.passive.} =
   try: serveCalls(r, w, offer)
   except ErrorCode as e: got.add "server raised " & $e
   discard atomicFetchSub(left, 1)
@@ -93,7 +93,7 @@ proc client(r: sink Reader; w: sink Writer; skews: bool) {.passive.} =
   except ErrorCode as e: got.add "client raised " & $e
   discard atomicFetchSub(left, 1)
 
-proc talk(offer: proc (c: var Call) {.nimcall.}; skews: bool) =
+proc talk(offer: proc (c: var Call) {.passive.}; skews: bool) =
   got = ""
   left = 2
   var (r1, w1) = pipe()

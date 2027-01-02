@@ -87,7 +87,7 @@ Ask another program for a computation by name, version and types.
 ```nim
 import typedwire/calls
 
-proc offer(c: var Call) {.nimcall.} =          # the side that is asked
+proc offer(c: var Call) {.passive.} =          # the side that is asked
   case c.name
   of "move":
     c.answer(1, moveHere)                      # proc (x: Scene): Moved {.nimcall, raises.}
@@ -101,7 +101,7 @@ call(k, "move", 2, scene, moved)
 
 - The types of the argument and the answer are compared before the computation runs. The side that reads may have more fields than it is sent, but not fewer: a caller that does not know a new field of the answer is refused, with a reason (`reason(k)`).
 - The version is the version of the meaning. Its author raises it when the computation changes while the types stay the same.
-- `offer` is a proc and not a table so that a live reload can add a computation on the spot. A peer that is already connected can ask for it with its next `call` (`tests/live.sh`).
+- `offer` is a proc and not a table so that a live reload can add a computation on the spot. A peer that is already connected can ask for it with its next `call` (`tests/live.sh`). It is `.passive` because a call of such a proc is where a new version takes over; that an ordinary proc is replaced too is not something every way of reloading promises.
 - Nothing is retried when the connection breaks. The asking side cannot know whether the computation ran.
 
 ## Give several machines a new version, one after the other

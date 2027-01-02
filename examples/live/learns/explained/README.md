@@ -14,7 +14,7 @@ The left lane is the code of the server: the number is the step whose code new c
 
 | What changes | What stays | Why it can stay |
 |---|---|---|
-| `offer` of the server, and the new proc `square` | The client, and its one connection | `offer` is an ordinary proc, called for every request. A table filled at the start would have stayed as it was |
+| `offer` of the server, and the new proc `square` | The client, and its one connection | `offer` is called anew for every request. A table filled at the start would have stayed as it was |
 
 ## Step by step
 

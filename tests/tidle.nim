@@ -38,7 +38,7 @@ proc long(x: Num): Text {.nimcall, raises.} =
 
 proc slowAndLong(x: Num): Text {.nimcall, raises.} = long(slow(x))
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "twice": c.answer(1, twice)
   of "slow": c.answer(1, slow)

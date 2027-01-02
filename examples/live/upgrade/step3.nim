@@ -25,7 +25,7 @@ proc upgrade(old: BankV1): BankV2 =
 
 var place = Slot()
 
-proc step() {.raises.} =
+proc step() {.passive, raises.} =
   let bank = current(place, upgrade)
   inc bank.v.day
   var line = "day " & $bank.v.day
@@ -37,7 +37,7 @@ proc open() =
   put place, BankV1(day: 0, accounts: @[
     AccountV1(name: "Ada", euros: 12), AccountV1(name: "Bob", euros: 7)])
 
-proc main() =
+proc main() {.passive.} =
   open()
   while true:
     try: step()

@@ -11,7 +11,7 @@ type Num = object
 proc twice(x: Num): Num {.nimcall, raises.} = Num(n: x.n * 2)
 proc square(x: Num): Num {.nimcall, raises.} = Num(n: x.n * x.n)
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "twice": c.answer(1, twice)
   of "square": c.answer(1, square)

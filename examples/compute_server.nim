@@ -31,7 +31,7 @@ when defined(gpu):
     close k
     close d
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "move":
     c.answer(1, moveHere)

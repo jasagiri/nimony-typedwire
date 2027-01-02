@@ -47,7 +47,7 @@ else:
     check x
     result = Found(by: name, longest: search(x))
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   if c.name == "collatz": c.answer(1, searched)
 
 proc serve(fd: cint) {.passive.} =

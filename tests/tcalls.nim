@@ -48,7 +48,7 @@ proc longer(x: Ints): Texts {.nimcall, raises.} =
   for i in 0 ..< x.xs[0]: s.add 'x'
   result = Texts(xs: @[s])
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of "longer": c.answer(1, longer)
   of "add":

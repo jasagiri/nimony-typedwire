@@ -16,7 +16,7 @@ proc versionHere(q: VersionQuestion): VersionAnswer {.nimcall, raises.} =
 proc tax(p: Price): Total {.nimcall, raises.} =
   Total(cents: p.cents + (p.cents + 5) div 10)
 
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   case c.name
   of VersionCall: c.answer(1, versionHere)
   of "tax": c.answer(1, tax)

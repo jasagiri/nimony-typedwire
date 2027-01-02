@@ -87,7 +87,7 @@ proc step() {.raises.} =
 ```nim
 import typedwire/calls
 
-proc offer(c: var Call) {.nimcall.} =          # 頼まれる側
+proc offer(c: var Call) {.passive.} =          # 頼まれる側
   case c.name
   of "move":
     c.answer(1, moveHere)                      # proc (x: Scene): Moved {.nimcall, raises.}
@@ -101,7 +101,7 @@ call(k, "move", 2, scene, moved)
 
 - 引数と答えの型は、計算を動かす前に照合する。読む側の欄は、送られてくるものより多くてよいが、少ないのはいけない。たとえば、答えに足された欄を知らない呼び手は断られる。理由は `reason(k)` で読める。
 - 版は意味の版。型が同じまま計算の中身を変えたときに、書く人が上げる。
-- `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。つないだままの相手も、次の `call` から頼める (`tests/live.sh`)。
+- `offer` が表でなく手続きなのは、差し替え (HCR) で新しい計算をその場で足せるようにするため。つないだままの相手も、次の `call` から頼める (`tests/live.sh`)。`.passive` なのは、その呼び出しが新しい版への境目になるため。普通の手続きの差し替えは、どの仕組みでもできるとは限らない。
 - 切れたときに自動でやり直さない。動いたかどうかは、頼む側には分からない。
 
 ## 複数の機械に、新しい版を 1 台ずつ入れる

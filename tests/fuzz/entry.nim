@@ -161,7 +161,7 @@ proc fuzzSaved(input: string): string =
 # ------------------------------------------------------------------- stream --
 
 proc total(x: Value): Old {.nimcall, raises.} = Old(id: x.xs.len)
-proc offer(c: var Call) {.nimcall.} =
+proc offer(c: var Call) {.passive.} =
   if c.name == "total": c.answer(1, total)
 
 var left = 0
